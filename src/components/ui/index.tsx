@@ -10,17 +10,31 @@ import { useThumbs } from '../../store/thumbStore'
 import { lazadaUrl, shopKeyword, shopeeUrl } from '../../lib/shop'
 import { trackEvent } from '../../lib/analytics'
 
-export function Logo({ size = 'md' }: { size?: 'sm' | 'md' }) {
-  const box = size === 'sm' ? 'h-8 w-8' : 'h-9 w-9'
+/** The JatToe desk mark: the desk's two front faces form the letters J and T. */
+export function LogoMark({ className = 'h-9 w-9' }: { className?: string }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5" aria-label="JATTOE หน้าแรก">
-      <span className={`${box} grid place-items-center rounded-xl bg-gradient-to-br from-primary to-secondary shadow-lg shadow-primary/30`}>
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="white" aria-hidden>
-          <path d="M3 13h18v2H3zM5 15h1.6v5H5zM17.4 15H19v5h-1.6zM7 5h10v6.5H7z" />
-        </svg>
-      </span>
-      <span className="font-display text-lg font-extrabold tracking-tight">
-        JAT<span className="text-gradient">TOE</span>
+    <svg viewBox="0 0 64 64" className={className} fill="none" stroke="#f26a1b" strokeWidth={3.6} strokeLinejoin="round" strokeLinecap="round" aria-hidden>
+      <path d="M22 4 L40 10.5 L40 24.5 L22 18 Z" />
+      <path d="M31 21.5 L31 27 M27.5 26 L34.5 28.6" />
+      <path d="M4 27 L26 18 L60 31 L38 40 Z" />
+      <path d="M4 27 L4 33 L38 46 L38 40 M38 46 L60 37 L60 31" />
+      <path d="M28 42.2 L28 55 L25 59 L19 59 L15 56 L15 51" />
+      <path d="M49 41.5 L49 60" />
+    </svg>
+  )
+}
+
+export function Logo({ size = 'md' }: { size?: 'sm' | 'md' }) {
+  return (
+    <Link to="/" className="flex items-center gap-2" aria-label="JatToe หน้าแรก">
+      <LogoMark className={size === 'sm' ? 'h-8 w-8' : 'h-10 w-10'} />
+      <span className="font-logo text-[1.45rem] leading-none tracking-tight text-white">
+        JatT
+        <span className="relative inline-block">
+          o
+          <span className="absolute right-[-0.04em] top-1/2 h-[0.2em] w-[0.2em] -translate-y-1/2 bg-[#f26a1b]" aria-hidden />
+        </span>
+        e
       </span>
     </Link>
   )

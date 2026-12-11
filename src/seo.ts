@@ -102,7 +102,7 @@ const guidePages: PageMeta[] = GUIDES.map((g) => ({
       datePublished: g.updated,
       dateModified: g.updated,
       author: { '@type': 'Organization', name: 'JATTOE' },
-      publisher: { '@type': 'Organization', name: 'JATTOE', logo: { '@type': 'ImageObject', url: '/favicon.svg' } },
+      publisher: { '@type': 'Organization', name: 'JATTOE', logo: { '@type': 'ImageObject', url: '/logo.png' } },
       image: '/og-image.png',
       mainEntityOfPage: `/guides/${g.slug}`,
     },
@@ -253,7 +253,7 @@ export function jsonLd() {
       description: PAGES[0].description,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'THB' },
     },
-    { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/`, logo: `${SITE_URL}/favicon.svg` },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/`, logo: `${SITE_URL}/logo.png` },
   ]
 }
 

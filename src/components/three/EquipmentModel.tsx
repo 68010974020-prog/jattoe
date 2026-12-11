@@ -1265,6 +1265,492 @@ function NeonSign({ w, h, d, color }: { w: number; h: number; d: number; color: 
   )
 }
 
+/* ---------- accessories (gadgets on the desk) ---------- */
+
+function Webcam({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const bodyH = h * 0.42
+  const y = h - bodyH / 2
+  return (
+    <group>
+      <Cyl r={d * 0.42} h={0.006} p={[0, 0.003, 0]} c={DARK} />
+      <Cyl r={0.004} h={y - bodyH / 2} p={[0, (y - bodyH / 2) / 2, 0]} c={METAL} metal={0.6} />
+      <RBox s={[w, bodyH, d * 0.7]} p={[0, y, 0]} c={color} r={bodyH * 0.45} rough={0.4} />
+      <Cyl r={bodyH * 0.34} h={0.006} p={[0, y, d * 0.35 + 0.002]} rot={[Math.PI / 2, 0, 0]} c="#0a0b0e" rough={0.1} metal={0.5} />
+      <Cyl r={bodyH * 0.2} h={0.004} p={[0, y, d * 0.35 + 0.005]} rot={[Math.PI / 2, 0, 0]} c="#1d3b6e" rough={0.05} metal={0.8} />
+      <mesh position={[w * 0.32, y, d * 0.35 + 0.002]}>
+        <circleGeometry args={[0.002, 10]} />
+        <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={2} toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
+function Gamepad({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const accent = isLight(color) ? '#1b1c22' : '#e5e7eb'
+  const top = h * 0.75
+  return (
+    <group>
+      <RBox s={[w * 0.62, h * 0.55, d * 0.62]} p={[0, h * 0.35, -d * 0.08]} c={color} r={h * 0.25} rough={0.45} />
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * w * 0.3, h * 0.33, d * 0.12]} scale={[1, 0.62, 1.35]} castShadow>
+          <sphereGeometry args={[w * 0.17, 24, 16]} />
+          <Mat c={color} rough={0.45} />
+        </mesh>
+      ))}
+      {[[-0.14, 0.1], [0.08, 0.2]].map(([x, z], i) => (
+        <group key={i} position={[x * w, top, z * d - d * 0.08]}>
+          <Cyl r={w * 0.045} h={h * 0.12} p={[0, 0, 0]} c="#16171c" />
+          <Cyl r={w * 0.055} h={h * 0.06} p={[0, h * 0.08, 0]} c="#2a2c33" rough={0.9} />
+        </group>
+      ))}
+      {['#22c55e', '#ef4444', '#3b82f6', '#eab308'].map((c, i) => (
+        <Cyl key={c} r={w * 0.022} h={h * 0.08} p={[w * 0.2 + [0, 0.05, 0, -0.05][i] * w, top - h * 0.02, -d * 0.12 + [-0.06, 0, 0.06, 0][i] * d]} c={c} rough={0.3} />
+      ))}
+      <Box s={[w * 0.09, h * 0.06, w * 0.03]} p={[-w * 0.2, top - h * 0.03, -d * 0.12]} c={accent} />
+      <Box s={[w * 0.03, h * 0.06, w * 0.09]} p={[-w * 0.2, top - h * 0.03, -d * 0.12]} c={accent} />
+    </group>
+  )
+}
+
+function Console({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const core = isLight(color) ? '#15161b' : '#2b2e36'
+  return (
+    <group>
+      <RBox s={[w * 1.6, h * 0.03, d * 0.5]} p={[0, h * 0.015, 0]} c={DARK} r={0.004} />
+      <RBox s={[w * 0.56, h * 0.97, d * 0.96]} p={[0, h * 0.515, 0]} c={core} r={0.01} />
+      {[-1, 1].map((s) => (
+        <RBox key={s} s={[w * 0.22, h * 0.97, d]} p={[s * w * 0.39, h * 0.515, 0]} c={color} r={0.02} rough={0.35} />
+      ))}
+      <Glow s={[0.004, h * 0.8]} p={[-w * 0.27, h * 0.52, d / 2 + 0.002]} c="#3b82f6" intensity={2.5} />
+      <Glow s={[0.004, h * 0.8]} p={[w * 0.27, h * 0.52, d / 2 + 0.002]} c="#3b82f6" intensity={2.5} />
+    </group>
+  )
+}
+
+function Tablet({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  return (
+    <group>
+      <RBox s={[w, h, d]} p={[0, h / 2, 0]} c={color} r={Math.min(h * 0.45, 0.01)} rough={0.5} />
+      <mesh position={[w * 0.06, h + 0.0006, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[w * 0.72, d * 0.78]} />
+        <Mat c={shade(color, -0.06)} rough={0.85} />
+      </mesh>
+      {[0, 1, 2, 3].map((i) => (
+        <RBox key={i} s={[w * 0.06, 0.003, d * 0.1]} p={[-w * 0.4, h + 0.0015, (-0.3 + i * 0.2) * d]} c="#2a2c33" r={0.001} />
+      ))}
+      <group position={[w * 0.18, h + 0.005, d * 0.05]} rotation={[0, 0.5, Math.PI / 2]}>
+        <Cyl r={0.0045} r2={0.003} h={Math.min(0.15, d * 0.8)} p={[0, 0, 0]} c="#2a2c33" metal={0.3} />
+      </group>
+    </group>
+  )
+}
+
+function Phone({ w, h, d, color, variant }: { w: number; h: number; d: number; color: string; variant: number }) {
+  const tilt = -0.28
+  const pw = w * 0.86
+  const ph = h * 0.86
+  return (
+    <group>
+      <RBox s={[w, 0.008, d]} p={[0, 0.004, 0]} c={METAL} r={0.003} metal={0.6} rough={0.35} />
+      <RBox s={[w * 0.5, h * 0.75, 0.006]} p={[0, h * 0.38, -d * 0.25]} rot={[tilt, 0, 0]} c={METAL} r={0.002} metal={0.6} rough={0.35} />
+      <RBox s={[w, 0.012, 0.012]} p={[0, 0.014, d * 0.18]} c={METAL} r={0.004} metal={0.6} />
+      <group position={[0, ph / 2 + 0.012, d * 0.05]} rotation={[tilt, 0, 0]}>
+        <RBox s={[pw, ph, 0.009]} p={[0, 0, 0]} c={color} r={0.004} rough={0.3} metal={0.4} />
+        <Screen w={pw * 0.92} h={ph * 0.94} z={0.0047} variant={variant} />
+      </group>
+    </group>
+  )
+}
+
+function MacroPad({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const cols = w > d * 1.5 ? 5 : 3
+  const rows = w > 0.15 && cols === 5 ? 3 : cols === 3 ? 2 : 3
+  const kw = (w * 0.82) / cols
+  const kd = (d * 0.7) / rows
+  const keyColors = ['#2f7bff', '#8b5cf6', '#ec4899', '#22c55e', '#f59e0b', '#06b6d4']
+  return (
+    <group rotation={[0.12, 0, 0]} position={[0, 0, 0]}>
+      <RBox s={[w, h * 0.6, d]} p={[0, h * 0.3, 0]} c={color} r={0.006} rough={0.4} />
+      {Array.from({ length: rows * cols }).map((_, i) => {
+        const cx = (i % cols) - (cols - 1) / 2
+        const cz = Math.floor(i / cols) - (rows - 1) / 2
+        return (
+          <group key={i} position={[cx * kw, h * 0.6, cz * kd + d * 0.05]}>
+            <RBox s={[kw * 0.82, h * 0.3, kd * 0.82]} p={[0, h * 0.15, 0]} c="#0f1014" r={0.002} />
+            <Glow s={[kw * 0.66, kd * 0.66]} p={[0, h * 0.3 + 0.0008, 0]} rot={[-Math.PI / 2, 0, 0]} c={keyColors[(i * 7) % keyColors.length]} intensity={1.6} />
+          </group>
+        )
+      })}
+    </group>
+  )
+}
+
+function HeadphoneStand({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const r = Math.min(w, d) / 2
+  return (
+    <group>
+      <Cyl r={r} h={0.014} p={[0, 0.007, 0]} c={color} rough={0.4} metal={0.3} />
+      <mesh position={[0, 0.0145, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[r * 0.82, r * 0.92, 40]} />
+        <meshStandardMaterial color="#8b5cf6" emissive="#8b5cf6" emissiveIntensity={2.2} toneMapped={false} />
+      </mesh>
+      <Cyl r={0.008} h={h - 0.03} p={[0, (h - 0.03) / 2 + 0.014, 0]} c={color} metal={0.5} rough={0.3} />
+      <mesh position={[0, h - 0.035, 0]} rotation={[0, 0, 0]} castShadow>
+        <torusGeometry args={[Math.min(w * 0.42, 0.06), 0.009, 12, 24, Math.PI]} />
+        <Mat c={color} metal={0.5} rough={0.3} />
+      </mesh>
+    </group>
+  )
+}
+
+function DeskFan({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const r = Math.min(w, h) * 0.42
+  const cy = h - r - 0.005
+  return (
+    <group>
+      <Cyl r={Math.min(w, d) * 0.4} h={0.02} p={[0, 0.01, 0]} c={color} rough={0.4} />
+      <Cyl r={0.01} h={cy} p={[0, cy / 2, 0]} c={color} rough={0.4} />
+      <group position={[0, cy, 0]}>
+        <mesh castShadow>
+          <torusGeometry args={[r, 0.006, 10, 40]} />
+          <Mat c={color} rough={0.4} />
+        </mesh>
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Box key={i} s={[r * 2, 0.002, 0.002]} p={[0, 0, d * 0.12]} rot={[0, 0, (i * Math.PI) / 6]} c={shade(color, -0.2)} />
+        ))}
+        <Fan r={r * 0.92} p={[0, 0, 0]} c={isLight(color) ? '#cbd5e1' : '#3b4252'} />
+        <Cyl r={r * 0.32} h={d * 0.4} p={[0, 0, -d * 0.2]} rot={[Math.PI / 2, 0, 0]} c={color} rough={0.4} />
+      </group>
+    </group>
+  )
+}
+
+function PenCup({ w, h, color }: { w: number; h: number; color: string }) {
+  const r = w / 2
+  const pens = ['#2f7bff', '#ef4444', '#1b1c22', '#f59e0b', '#22c55e']
+  return (
+    <group>
+      <Cyl r={r} h={h * 0.62} p={[0, h * 0.31, 0]} c={color} rough={0.6} seg={24} />
+      <Cyl r={r * 0.86} h={0.002} p={[0, h * 0.62, 0]} c={shade(color, -0.25)} seg={24} />
+      {pens.map((c, i) => {
+        const a = (i / pens.length) * Math.PI * 2
+        return <Cyl key={c} r={0.0045} h={h * 0.75} p={[Math.cos(a) * r * 0.45, h * 0.6, Math.sin(a) * r * 0.45]} rot={[Math.sin(a) * 0.18, 0, -Math.cos(a) * 0.18]} c={c} seg={10} />
+      })}
+    </group>
+  )
+}
+
+function PhotoFrame({ w, h, d, color, seed }: { w: number; h: number; d: number; color: string; seed: number }) {
+  const tilt = -0.18
+  return (
+    <group>
+      <group position={[0, h / 2, d * 0.2]} rotation={[tilt, 0, 0]}>
+        <RBox s={[w, h * 0.98, 0.012]} p={[0, 0, 0]} c={color} r={0.003} rough={0.5} />
+        <mesh position={[0, 0, 0.0065]}>
+          <planeGeometry args={[w * 0.8, h * 0.78]} />
+          <meshBasicMaterial map={artTexture('#f59e0b', seed, w / h)} toneMapped={false} />
+        </mesh>
+      </group>
+      <Box s={[w * 0.12, h * 0.85, 0.004]} p={[0, h * 0.42, -d * 0.15]} rot={[0.35, 0, 0]} c={shade(color, -0.15)} />
+    </group>
+  )
+}
+
+function Printer({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const bodyH = h * 0.72
+  return (
+    <group>
+      <RBox s={[w, bodyH, d * 0.8]} p={[0, bodyH / 2, d * 0.1]} c={color} r={0.01} rough={0.5} />
+      <RBox s={[w * 0.98, h * 0.06, d * 0.78]} p={[0, bodyH + h * 0.03, d * 0.1]} c={shade(color, isLight(color) ? -0.08 : 0.08)} r={0.006} />
+      <Box s={[w * 0.6, 0.004, d * 0.06]} p={[0, bodyH * 0.35, d / 2 + 0.002]} c="#0b0c10" />
+      <Box s={[w * 0.5, h * 0.38, 0.006]} p={[0, bodyH + h * 0.14, -d * 0.32]} rot={[-0.35, 0, 0]} c={shade(color, -0.1)} />
+      <Box s={[w * 0.46, h * 0.36, 0.002]} p={[0, bodyH + h * 0.16, -d * 0.31]} rot={[-0.35, 0, 0]} c="#fafafa" rough={0.9} />
+      <Glow s={[w * 0.12, h * 0.07]} p={[w * 0.3, bodyH * 0.75, d / 2 + 0.002]} c="#38bdf8" intensity={1.4} />
+    </group>
+  )
+}
+
+function Figure({ w, h, color }: { w: number; h: number; color: string }) {
+  const baseH = h * 0.07
+  const s = h - baseH
+  const skin = '#f2c6a0'
+  return (
+    <group>
+      <Cyl r={w * 0.45} h={baseH} p={[0, baseH / 2, 0]} c={DARK} rough={0.3} metal={0.3} />
+      <group position={[0, baseH, 0]}>
+        {[-1, 1].map((k) => (
+          <mesh key={k} position={[k * s * 0.07, s * 0.2, 0]} castShadow>
+            <capsuleGeometry args={[s * 0.055, s * 0.28, 4, 12]} />
+            <Mat c={shade(color, -0.25)} />
+          </mesh>
+        ))}
+        <mesh position={[0, s * 0.53, 0]} castShadow>
+          <capsuleGeometry args={[s * 0.13, s * 0.2, 6, 16]} />
+          <Mat c={color} rough={0.45} />
+        </mesh>
+        {[-1, 1].map((k) => (
+          <mesh key={k} position={[k * s * 0.17, s * 0.55, 0]} rotation={[0, 0, k * 0.25]} castShadow>
+            <capsuleGeometry args={[s * 0.04, s * 0.22, 4, 10]} />
+            <Mat c={color} rough={0.45} />
+          </mesh>
+        ))}
+        <mesh position={[0, s * 0.84, 0]} castShadow>
+          <sphereGeometry args={[s * 0.13, 20, 16]} />
+          <Mat c={skin} rough={0.6} />
+        </mesh>
+        <mesh position={[0, s * 0.9, -s * 0.02]} scale={[1.08, 0.8, 1.08]} castShadow>
+          <sphereGeometry args={[s * 0.135, 20, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <Mat c={shade(color, 0.1)} rough={0.5} />
+        </mesh>
+      </group>
+    </group>
+  )
+}
+
+function Aquarium({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const baseH = h * 0.08
+  const tankH = h * 0.84
+  const fish = ['#f97316', '#facc15', '#f43f5e']
+  return (
+    <group>
+      <RBox s={[w, baseH, d]} p={[0, baseH / 2, 0]} c={DARK} r={0.004} />
+      <Box s={[w * 0.96, tankH * 0.12, d * 0.94]} p={[0, baseH + tankH * 0.06, 0]} c="#c9b28a" rough={0.95} />
+      <mesh position={[0, baseH + tankH * 0.5, 0]}>
+        <boxGeometry args={[w * 0.96, tankH * 0.86, d * 0.94]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} transparent opacity={0.5} roughness={0.1} depthWrite={false} />
+      </mesh>
+      <mesh position={[0, baseH + tankH / 2, 0]}>
+        <boxGeometry args={[w, tankH, d]} />
+        <meshStandardMaterial color="#e0f2fe" transparent opacity={0.12} roughness={0.05} depthWrite={false} />
+      </mesh>
+      {[-0.3, -0.1, 0.25].map((x, i) => (
+        <Cyl key={i} r={0.004} h={tankH * (0.4 + i * 0.12)} p={[x * w, baseH + tankH * (0.32 + i * 0.06), -d * 0.2]} c="#16a34a" rough={0.8} seg={8} />
+      ))}
+      {fish.map((c, i) => (
+        <mesh key={c} position={[(-0.2 + i * 0.22) * w, baseH + tankH * (0.4 + (i % 2) * 0.2), (i - 1) * d * 0.15]} scale={[1.8, 1, 0.7]}>
+          <sphereGeometry args={[Math.min(w, h) * 0.04, 12, 10]} />
+          <meshStandardMaterial color={c} emissive={c} emissiveIntensity={0.4} />
+        </mesh>
+      ))}
+      <RBox s={[w, h * 0.06, d]} p={[0, baseH + tankH + h * 0.03, 0]} c={DARK} r={0.004} />
+      <Glow s={[w * 0.8, d * 0.5]} p={[0, baseH + tankH - 0.001, 0]} rot={[Math.PI / 2, 0, 0]} c="#e0f2fe" intensity={1.5} />
+    </group>
+  )
+}
+
+function Amp({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  return (
+    <group>
+      <RBox s={[w, h, d]} p={[0, h / 2, 0]} c={color} r={0.006} rough={0.35} metal={0.6} />
+      <Cyl r={h * 0.32} h={0.014} p={[w * 0.22, h / 2, d / 2 + 0.007]} rot={[Math.PI / 2, 0, 0]} c="#c0c4cc" metal={0.8} rough={0.25} />
+      <Cyl r={h * 0.16} h={0.01} p={[-w * 0.36, h * 0.45, d / 2 + 0.005]} rot={[Math.PI / 2, 0, 0]} c="#16171c" />
+      <Glow s={[w * 0.26, h * 0.32]} p={[-w * 0.08, h * 0.55, d / 2 + 0.002]} c="#22d3ee" intensity={1.3} />
+    </group>
+  )
+}
+
+function RingLight({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const r = w / 2 - 0.012
+  const cy = h - w / 2
+  return (
+    <group>
+      {[0, 1, 2].map((i) => (
+        <Cyl key={i} r={0.004} h={Math.min(0.14, d * 0.9)} p={[Math.cos((i * 2 * Math.PI) / 3) * 0.04, 0.03, Math.sin((i * 2 * Math.PI) / 3) * 0.04]} rot={[Math.sin((i * 2 * Math.PI) / 3) * 1.1, 0, -Math.cos((i * 2 * Math.PI) / 3) * 1.1]} c={color} metal={0.4} />
+      ))}
+      <Cyl r={0.006} h={cy} p={[0, cy / 2, 0]} c={color} metal={0.4} rough={0.4} />
+      <group position={[0, cy, 0]}>
+        <mesh castShadow>
+          <torusGeometry args={[r, 0.012, 12, 48]} />
+          <meshStandardMaterial color="#fff7ed" emissive="#fff7ed" emissiveIntensity={2.2} toneMapped={false} />
+        </mesh>
+        <RBox s={[0.07, 0.14, 0.01]} p={[0, 0, 0.01]} c={DARK} r={0.004} />
+      </group>
+      <pointLight position={[0, cy, 0.1]} intensity={0.6} distance={1.2} color="#fff7ed" />
+    </group>
+  )
+}
+
+/* ---------- room: floor furniture ---------- */
+
+function Drawer({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const n = h > 0.8 ? 4 : 3
+  const caster = 0.04
+  const front = isLight(color) ? shade(color, -0.04) : shade(color, 0.06)
+  return (
+    <group>
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Cyl key={`${sx}${sz}`} r={0.018} h={caster} p={[sx * (w / 2 - 0.04), caster / 2, sz * (d / 2 - 0.04)]} c={DARK} />))}
+      <RBox s={[w, h - caster, d]} p={[0, caster + (h - caster) / 2, 0]} c={color} r={0.006} rough={0.5} />
+      {Array.from({ length: n }).map((_, i) => {
+        const dh = (h - caster - 0.03) / n
+        const y = caster + 0.015 + dh * (i + 0.5)
+        return (
+          <group key={i}>
+            <RBox s={[w * 0.94, dh * 0.92, 0.012]} p={[0, y, d / 2 + 0.002]} c={front} r={0.003} />
+            <Box s={[w * 0.3, 0.008, 0.012]} p={[0, y + dh * 0.25, d / 2 + 0.012]} c="#9aa0aa" metal={0.7} rough={0.3} />
+          </group>
+        )
+      })}
+    </group>
+  )
+}
+
+function Footrest({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const tilt = Math.atan2(h * 0.6, d)
+  return (
+    <group>
+      {[-1, 1].map((s) => (
+        <Box key={s} s={[0.025, 0.02, d * 0.9]} p={[s * (w / 2 - 0.03), 0.01, 0]} c={METAL} metal={0.5} />
+      ))}
+      <Box s={[0.02, h * 0.7, 0.02]} p={[0, h * 0.35, -d * 0.3]} c={METAL} metal={0.5} />
+      <group position={[0, h * 0.62, 0]} rotation={[tilt, 0, 0]}>
+        <RBox s={[w, 0.022, d]} p={[0, 0, 0]} c={color} r={0.008} rough={0.7} />
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Box key={i} s={[w * 0.9, 0.003, 0.008]} p={[0, 0.012, (-0.4 + i * 0.16) * d]} c={shade(color, -0.15)} />
+        ))}
+      </group>
+    </group>
+  )
+}
+
+function MiniFridge({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  return (
+    <group>
+      <RBox s={[w, h, d]} p={[0, h / 2, 0]} c={color} r={0.01} rough={0.35} metal={0.25} />
+      <Box s={[w * 0.98, 0.004, 0.004]} p={[0, h * 0.995, d / 2]} c={shade(color, -0.2)} />
+      <Box s={[0.004, h * 0.96, 0.004]} p={[-w * 0.47, h / 2, d / 2 + 0.001]} c={shade(color, -0.2)} />
+      <RBox s={[0.018, h * 0.35, 0.025]} p={[w * 0.38, h * 0.62, d / 2 + 0.014]} c="#9aa0aa" r={0.006} metal={0.8} rough={0.25} />
+      <Glow s={[w * 0.12, 0.012]} p={[-w * 0.25, h * 0.9, d / 2 + 0.002]} c="#38bdf8" intensity={1.5} />
+    </group>
+  )
+}
+
+function TrashBin({ w, h, color }: { w: number; h: number; color: string }) {
+  const r = w / 2
+  return (
+    <group>
+      <Cyl r={r * 0.98} r2={r * 0.82} h={h * 0.94} p={[0, h * 0.47, 0]} c={color} rough={0.5} seg={32} />
+      <Cyl r={r} h={h * 0.06} p={[0, h * 0.97, 0]} c={shade(color, -0.15)} rough={0.4} seg={32} />
+      <Cyl r={r * 0.9} h={0.003} p={[0, h + 0.0015, 0]} c="#0b0c10" seg={32} />
+    </group>
+  )
+}
+
+function AirPurifier({ w, h, color }: { w: number; h: number; color: string }) {
+  const r = w / 2
+  return (
+    <group>
+      <Cyl r={r} h={h * 0.96} p={[0, h * 0.48, 0]} c={color} rough={0.5} seg={36} />
+      {Array.from({ length: 10 }).map((_, i) => (
+        <Cyl key={i} r={r + 0.001} h={0.004} p={[0, h * (0.08 + i * 0.045), 0]} c={shade(color, -0.12)} seg={36} />
+      ))}
+      <Cyl r={r * 0.96} h={h * 0.04} p={[0, h * 0.98, 0]} c="#1b1c22" seg={36} />
+      <mesh position={[0, h + 0.0005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[r * 0.55, r * 0.68, 36]} />
+        <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={2} toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
+/* ---------- room: on the wall ---------- */
+
+function WallTV({ w, h, d, color, variant }: { w: number; h: number; d: number; color: string; variant: number }) {
+  return (
+    <group position={[0, h / 2, 0]}>
+      <Box s={[w * 0.3, h * 0.3, d * 0.5]} p={[0, 0, -d * 0.2]} c={METAL} metal={0.6} />
+      <RBox s={[w, h, d * 0.5]} p={[0, 0, d * 0.2]} c={color} r={0.006} rough={0.3} metal={0.3} />
+      <Screen w={w * 0.97} h={h * 0.94} z={d * 0.45 + 0.001} variant={variant} />
+    </group>
+  )
+}
+
+const pegCache = new Map<string, THREE.CanvasTexture>()
+function pegTexture(color: string) {
+  let t = pegCache.get(color)
+  if (t) return t
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')!
+  g.fillStyle = color
+  g.fillRect(0, 0, 128, 128)
+  g.fillStyle = 'rgba(0,0,0,0.55)'
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+    g.beginPath()
+    g.arc(16 + x * 32, 16 + y * 32, 4.5, 0, Math.PI * 2)
+    g.fill()
+  }
+  t = new THREE.CanvasTexture(c)
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.colorSpace = THREE.SRGBColorSpace
+  pegCache.set(color, t)
+  return t
+}
+
+function Pegboard({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const tex = useMemo(() => {
+    const t = pegTexture(color).clone()
+    t.repeat.set(w / 0.16, h / 0.16)
+    t.needsUpdate = true
+    return t
+  }, [color, w, h])
+  const fz = d / 2
+  return (
+    <group>
+      <mesh position={[0, h / 2, -d / 4]} castShadow receiveShadow>
+        <boxGeometry args={[w, h, d / 2]} />
+        <meshStandardMaterial map={tex} roughness={0.7} />
+      </mesh>
+      {/* a small shelf with things, a hook with a cup, a ruler */}
+      <Box s={[w * 0.35, 0.012, d * 2.5]} p={[-w * 0.22, h * 0.35, fz + d * 0.9]} c={shade(color, -0.2)} />
+      <Cyl r={0.025} h={0.06} p={[-w * 0.3, h * 0.35 + 0.036, fz + d]} c="#f59e0b" />
+      <Box s={[0.05, 0.08, 0.04]} p={[-w * 0.14, h * 0.35 + 0.046, fz + d]} c="#2f7bff" />
+      <Cyl r={0.003} h={d * 3} p={[w * 0.2, h * 0.7, fz + d]} rot={[Math.PI / 2, 0, 0]} c="#9aa0aa" metal={0.7} />
+      <Cyl r={0.022} h={0.07} p={[w * 0.2, h * 0.6, fz + d * 1.6]} c="#22c55e" />
+      <Box s={[0.03, h * 0.5, 0.004]} p={[w * 0.38, h * 0.5, fz + 0.004]} c="#e5e7eb" />
+    </group>
+  )
+}
+
+function AcousticPanels({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const cell = Math.min(0.3, Math.max(0.15, Math.min(w, h) / 3))
+  const cols = Math.max(1, Math.round(w / cell))
+  const rows = Math.max(1, Math.round(h / cell))
+  const cw = w / cols
+  const ch = h / rows
+  const alt = shade(color, -0.12)
+  return (
+    <group>
+      {Array.from({ length: rows * cols }).map((_, i) => {
+        const cx = i % cols
+        const cy = Math.floor(i / cols)
+        const odd = (cx + cy) % 2 === 1
+        return <RBox key={i} s={[cw * 0.94, ch * 0.94, odd ? d : d * 0.7]} p={[(cx + 0.5) * cw - w / 2, (cy + 0.5) * ch, odd ? 0 : -d * 0.15]} c={odd ? alt : color} r={0.006} rough={0.95} />
+      })}
+    </group>
+  )
+}
+
+function Whiteboard({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const ink = ['#2f7bff', '#ef4444', '#16a34a']
+  return (
+    <group>
+      <RBox s={[w, h, d]} p={[0, h / 2, 0]} c={color} r={0.006} metal={0.6} rough={0.3} />
+      <mesh position={[0, h / 2, d / 2 + 0.0008]}>
+        <planeGeometry args={[w - 0.03, h - 0.03]} />
+        <Mat c="#f8fafc" rough={0.25} />
+      </mesh>
+      {ink.map((c, i) => (
+        <Box key={c} s={[w * (0.5 - i * 0.12), 0.004, 0.001]} p={[-w * 0.1, h * (0.75 - i * 0.12), d / 2 + 0.002]} c={c} />
+      ))}
+      <Box s={[w * 0.18, h * 0.22, 0.001]} p={[w * 0.28, h * 0.6, d / 2 + 0.002]} c="#fde68a" />
+      <Box s={[w * 0.5, 0.015, 0.045]} p={[0, 0.0075, d / 2 + 0.02]} c={color} metal={0.6} />
+      {ink.map((c, i) => (
+        <Cyl key={c} r={0.007} h={0.12} p={[(-0.12 + i * 0.08) * w, 0.022, d / 2 + 0.025]} rot={[0, 0, Math.PI / 2]} c={c} seg={10} />
+      ))}
+    </group>
+  )
+}
+
 export const EquipmentModel = memo(function EquipmentModel({ kind, size, color, seed = '' }: Props) {
   const w = Math.max(size.w, 0.1) / 100
   const h = Math.max(size.h, 0.1) / 100
@@ -1339,6 +1825,54 @@ export const EquipmentModel = memo(function EquipmentModel({ kind, size, color, 
       return <SideTable w={w} h={h} d={d} color={color} />
     case 'neonsign':
       return <NeonSign w={w} h={h} d={d} color={color} />
+    case 'webcam':
+      return <Webcam w={w} h={h} d={d} color={color} />
+    case 'gamepad':
+      return <Gamepad w={w} h={h} d={d} color={color} />
+    case 'console':
+      return <Console w={w} h={h} d={d} color={color} />
+    case 'tablet':
+      return <Tablet w={w} h={h} d={d} color={color} />
+    case 'phone':
+      return <Phone w={w} h={h} d={d} color={color} variant={variant} />
+    case 'macropad':
+      return <MacroPad w={w} h={h} d={d} color={color} />
+    case 'headstand':
+      return <HeadphoneStand w={w} h={h} d={d} color={color} />
+    case 'deskfan':
+      return <DeskFan w={w} h={h} d={d} color={color} />
+    case 'pencup':
+      return <PenCup w={w} h={h} color={color} />
+    case 'frame':
+      return <PhotoFrame w={w} h={h} d={d} color={color} seed={variant} />
+    case 'printer':
+      return <Printer w={w} h={h} d={d} color={color} />
+    case 'figure':
+      return <Figure w={w} h={h} color={color} />
+    case 'aquarium':
+      return <Aquarium w={w} h={h} d={d} color={color} />
+    case 'amp':
+      return <Amp w={w} h={h} d={d} color={color} />
+    case 'ringlight':
+      return <RingLight w={w} h={h} d={d} color={color} />
+    case 'drawer':
+      return <Drawer w={w} h={h} d={d} color={color} />
+    case 'footrest':
+      return <Footrest w={w} h={h} d={d} color={color} />
+    case 'minifridge':
+      return <MiniFridge w={w} h={h} d={d} color={color} />
+    case 'trashbin':
+      return <TrashBin w={w} h={h} color={color} />
+    case 'airpurifier':
+      return <AirPurifier w={w} h={h} color={color} />
+    case 'tv':
+      return <WallTV w={w} h={h} d={d} color={color} variant={variant} />
+    case 'pegboard':
+      return <Pegboard w={w} h={h} d={d} color={color} />
+    case 'acoustic':
+      return <AcousticPanels w={w} h={h} d={d} color={color} />
+    case 'whiteboard':
+      return <Whiteboard w={w} h={h} d={d} color={color} />
     default:
       return <GenericBox w={w} h={h} d={d} color={color} />
   }

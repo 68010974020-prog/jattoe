@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Armchair, Box, CircleAlert, Cpu, Headphones, Info, Keyboard, LampDesk, LoaderCircle, Mic, Monitor, Mouse,
-  Speaker, Sprout, Square, X, CircleCheck, Sofa,
+  Speaker, Sprout, Square, X, CircleCheck, Sofa, Gamepad2,
 } from 'lucide-react'
 import type { Category } from '../../types'
 import { useToast } from '../../store/toastStore'
@@ -38,6 +38,7 @@ const ICONS: Record<Category, typeof Monitor> = {
   headphone: Headphones,
   chair: Armchair,
   decoration: Sprout,
+  accessory: Gamepad2,
   room: Sofa,
 }
 

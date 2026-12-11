@@ -10,6 +10,7 @@ export type Category =
   | 'headphone'
   | 'chair'
   | 'decoration'
+  | 'accessory'
   | 'room'
 
 /** How an item is drawn in 3D (built from primitive geometry). */
@@ -49,6 +50,30 @@ export type ModelKind =
   | 'ledstrip'
   | 'sidetable'
   | 'neonsign'
+  | 'webcam'
+  | 'gamepad'
+  | 'console'
+  | 'tablet'
+  | 'phone'
+  | 'macropad'
+  | 'headstand'
+  | 'deskfan'
+  | 'pencup'
+  | 'frame'
+  | 'printer'
+  | 'figure'
+  | 'aquarium'
+  | 'amp'
+  | 'ringlight'
+  | 'drawer'
+  | 'footrest'
+  | 'minifridge'
+  | 'trashbin'
+  | 'airpurifier'
+  | 'tv'
+  | 'pegboard'
+  | 'acoustic'
+  | 'whiteboard'
 
 /** Size in centimetres: width (X), height (Y), depth (Z). */
 export interface Size {

@@ -35,11 +35,11 @@ export const LIGHT_PRESETS: { id: LightPreset; label: string }[] = [
 ]
 
 /** Items that hang on a wall: dragged along the walls instead of the floor. */
-export const WALL_KINDS = new Set<ModelKind>(['poster', 'window', 'clock', 'wallshelf', 'curtain', 'ledstrip', 'neonsign'])
+export const WALL_KINDS = new Set<ModelKind>(['poster', 'window', 'clock', 'wallshelf', 'curtain', 'ledstrip', 'neonsign', 'tv', 'pegboard', 'acoustic', 'whiteboard'])
 export const isWallItem = (i: Pick<SceneItem, 'kind'>) => WALL_KINDS.has(i.kind)
 
 /** Items other things can stand on (desk-like top surfaces). */
-export const SURFACE_KINDS = new Set<ModelKind>(['desk', 'deskLShape', 'sidetable', 'bookshelf', 'wallshelf', 'riser'])
+export const SURFACE_KINDS = new Set<ModelKind>(['desk', 'deskLShape', 'sidetable', 'bookshelf', 'wallshelf', 'riser', 'drawer', 'minifridge'])
 
 export const num = (v: unknown, d: number, min = -Infinity, max = Infinity) =>
   typeof v === 'number' && isFinite(v) ? Math.min(max, Math.max(min, v)) : d
@@ -126,5 +126,7 @@ export function onWall(item: Pick<SceneItem, 'size' | 'scale'>, wall: ReturnType
 export function wallHeight(kind: ModelKind, h: number, room: RoomSettings) {
   if (kind === 'window' || kind === 'curtain') return Math.max(0, Math.min(0.85, room.h - h - 0.1))
   if (kind === 'ledstrip') return Math.max(0, room.h - h - 0.08)
+  if (kind === 'tv' || kind === 'pegboard' || kind === 'whiteboard') return 1.05
+  if (kind === 'acoustic') return 1.2
   return 1.45
 }

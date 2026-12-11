@@ -3,6 +3,8 @@ import { ArrowRight, Box, Briefcase, Gamepad2, GraduationCap, Layers, MousePoint
 import { SAMPLE_SETUPS } from '../data/setups'
 import { SetupPreview } from '../components/ui/SetupPreview'
 import { formatTHB, itemsTotal } from '../lib/items'
+import { GUIDES } from '../data/guides'
+import { HOME_FAQ } from '../data/faq'
 
 const FEATURES = [
   { icon: Box, title: '3D Desk Designer', th: 'จัดโต๊ะในแบบ 3 มิติ', text: 'ลาก วาง หมุน ปรับขนาดและเปลี่ยนสีอุปกรณ์ได้อิสระ ดูได้ทุกมุมก่อนซื้อจริง', to: '/designer', color: 'from-primary to-sky-400' },
@@ -135,6 +137,39 @@ export default function Home() {
           <h2 className="text-2xl font-bold md:text-3xl">พร้อมสร้าง Workspace ของคุณแล้วหรือยัง?</h2>
           <p className="text-slate-400">เริ่มจากเซ็ตอัปตัวอย่าง แล้วปรับให้เป็นสไตล์ของคุณ</p>
           <Link to="/designer" className="btn-primary px-6 py-3">Start Designing <ArrowRight className="h-4 w-4" /></Link>
+        </div>
+      </section>
+
+      {/* Guides */}
+      <section className="section py-12" id="guides">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <div>
+            <h2 className="text-3xl font-bold">คู่มือจัดโต๊ะคอม</h2>
+            <p className="mt-2 text-slate-400">วิธีจัดโต๊ะคอม ไอเดียโต๊ะเกมมิ่ง และการเลือกอุปกรณ์</p>
+          </div>
+          <Link to="/guides" className="btn-ghost shrink-0 text-sm">ดูทั้งหมด <ArrowRight className="h-4 w-4" /></Link>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {GUIDES.slice(0, 3).map((g) => (
+            <Link key={g.slug} to={`/guides/${g.slug}`} className="card group p-5 transition hover:border-primary/40">
+              <span className="chip mb-3 py-0.5">{g.keyword}</span>
+              <h3 className="font-semibold leading-snug group-hover:text-primary-light">{g.h1}</h3>
+              <p className="mt-2 line-clamp-2 text-sm text-slate-400">{g.description}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="section max-w-3xl py-12" id="faq">
+        <h2 className="mb-6 text-center text-3xl font-bold">คำถามที่พบบ่อย</h2>
+        <div className="space-y-2">
+          {HOME_FAQ.map((f) => (
+            <details key={f.q} className="card p-4">
+              <summary className="cursor-pointer font-medium">{f.q}</summary>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">{f.a}</p>
+            </details>
+          ))}
         </div>
       </section>
     </>

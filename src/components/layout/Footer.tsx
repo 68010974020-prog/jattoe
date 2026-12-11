@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Logo } from '../ui'
+import { GUIDES } from '../../data/guides'
 
 const SOCIALS = [
   { label: 'Facebook', short: 'f' },
@@ -11,7 +12,7 @@ const SOCIALS = [
 export default function Footer() {
   return (
     <footer className="mt-24 border-t border-white/[0.06] bg-ink-950/60">
-      <div className="section grid gap-10 py-12 md:grid-cols-4">
+      <div className="section grid gap-10 py-12 md:grid-cols-5">
         <div className="md:col-span-2">
           <Logo />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
@@ -40,6 +41,14 @@ export default function Footer() {
             <li><Link className="hover:text-white" to="/budget">Budget Planner</Link></li>
             <li><Link className="hover:text-white" to="/community">Setup Community</Link></li>
             <li><Link className="hover:text-white" to="/custom">Custom Equipment</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h3 className="mb-3 text-sm font-semibold">คู่มือ</h3>
+          <ul className="space-y-2 text-sm text-slate-400">
+            {GUIDES.map((g) => (
+              <li key={g.slug}><Link className="hover:text-white" to={`/guides/${g.slug}`}>{g.keyword}</Link></li>
+            ))}
           </ul>
         </div>
         <div>

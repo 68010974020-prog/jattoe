@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Plus, Search, Wrench, Box } from 'lucide-react'
 import { CATEGORIES, PRODUCTS, categoryLabel } from '../data/catalog'
 import type { Category, Product } from '../types'
@@ -17,7 +17,17 @@ type Sort = 'popular' | 'price-asc' | 'price-desc' | 'name'
 
 export default function Catalog() {
   const [q, setQ] = useState('')
-  const [cat, setCat] = useState<Category | 'all' | 'mine'>('all')
+  const { category } = useParams()
+  const urlCat = CATEGORIES.some((c) => c.id === category) ? (category as Category) : 'all'
+  const [cat, setCatState] = useState<Category | 'all' | 'mine'>(urlCat)
+  useEffect(() => setCatState(urlCat), [urlCat])
+  // Categories have their own address (/equipment/monitor) so each can be found in search.
+  const setCat = (c: Category | 'all' | 'mine') => {
+    setCatState(c)
+    if (c === 'all') nav('/equipment')
+    else if (c !== 'mine') nav(`/equipment/${c}`)
+  }
+  const catInfo = CATEGORIES.find((c) => c.id === cat)
   const [sort, setSort] = useState<Sort>('popular')
   const [mine, setMine] = useState<Product[]>([])
   const actorId = useActorId()
@@ -55,7 +65,7 @@ export default function Catalog() {
       </Suspense>
       <PageHeader
         eyebrow="Equipment Catalog"
-        title="คลังอุปกรณ์"
+        title={catInfo ? `${catInfo.label} สำหรับจัดโต๊ะคอม` : 'คลังอุปกรณ์จัดโต๊ะคอม'}
         text="ค้นหาและเพิ่มอุปกรณ์ลงใน 3D Designer ได้ทันที"
         actions={
           <>

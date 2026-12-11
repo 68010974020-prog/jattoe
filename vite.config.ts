@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { PAGES, headTags, metaFor, robotsTxt, sitemapXml, staticBody } from './src/seo'
+import { NOT_FOUND, PAGES, headTags, metaFor, robotsTxt, sitemapXml, staticBody } from './src/seo'
 
 const SEO_BLOCK = /<!--seo-->[\s\S]*?<!--\/seo-->/
 
@@ -33,6 +33,10 @@ function seo(): Plugin {
         mkdirSync(dirname(file), { recursive: true })
         writeFileSync(file, html)
       }
+      writeFileSync(
+        join(outDir, '404.html'),
+        template.replace(SEO_BLOCK, `<!--seo-->\n    ${headTags(NOT_FOUND)}\n    <!--/seo-->`).replace('<!--app-->', staticBody(NOT_FOUND)),
+      )
       writeFileSync(join(outDir, 'sitemap.xml'), sitemapXml())
       writeFileSync(join(outDir, 'robots.txt'), robotsTxt())
     },

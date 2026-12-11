@@ -11,6 +11,7 @@ export const NAV_LINKS = [
   { to: '/equipment', label: 'อุปกรณ์', en: 'Equipment' },
   { to: '/budget', label: 'งบประมาณ', en: 'Budget' },
   { to: '/community', label: 'ชุมชน', en: 'Community' },
+  { to: '/guides', label: 'คู่มือ', en: 'Guides' },
   { to: '/about', label: 'เกี่ยวกับเรา', en: 'About' },
 ]
 

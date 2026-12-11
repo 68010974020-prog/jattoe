@@ -4,13 +4,16 @@
  * Keep this file free of browser-only code: it also runs in Node during the build.
  */
 import { SAMPLE_SETUPS } from './data/setups'
+import { CATEGORIES, PRODUCTS } from './data/catalog'
+import { GUIDES } from './data/guides'
+import { HOME_FAQ } from './data/faq'
 
 export const SITE_NAME = 'JATJOE'
 
-/** Public address of the site. Set VITE_SITE_URL when building (e.g. https://jatjoe.netlify.app). */
+/** Public address of the site. Set VITE_SITE_URL when building (defaults to https://jattoe.com). */
 const nodeEnv = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
 export const SITE_URL = String(
-  (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_SITE_URL || nodeEnv?.VITE_SITE_URL || 'https://jatjoe.netlify.app',
+  (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_SITE_URL || nodeEnv?.VITE_SITE_URL || 'https://jattoe.com',
 ).replace(/\/+$/, '')
 
 export const OG_IMAGE = '/og-image.png'
@@ -23,12 +26,91 @@ export interface PageMeta {
   h1: string
   intro: string
   noindex?: boolean
+  /** Extra static HTML (full article text, product list...) for crawlers. */
+  body?: string
+  /** Extra schema.org objects for this page. */
+  schema?: object[]
+  /** Breadcrumb trail (name, path). */
+  crumbs?: [string, string][]
   priority?: number
   changefreq?: 'daily' | 'weekly' | 'monthly' | 'yearly'
 }
 
 const KEYWORDS =
   'จัดโต๊ะคอม, ออกแบบโต๊ะคอม, ออกแบบโต๊ะคอม 3D, โต๊ะเกมมิ่ง, จัดห้องเกมมิ่ง, desk setup, gaming setup, workspace, จัดโต๊ะทำงาน, คำนวณงบจัดโต๊ะคอม'
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const faqSchema = (faq: { q: string; a: string }[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+})
+const faqHtml = (faq: { q: string; a: string }[]) => `<h2>คำถามที่พบบ่อย</h2>${faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}`
+
+/** SEO copy per equipment category (each category has its own page: /equipment/<id>). */
+const CATEGORY_SEO: Record<string, { title: string; text: string }> = {
+  desk: { title: 'โต๊ะคอม โต๊ะเกมมิ่ง โต๊ะทำงาน โต๊ะตัว L', text: 'เลือกโต๊ะคอมหลายขนาด ทั้งโต๊ะไม้ โต๊ะท็อปดำ โต๊ะปรับระดับไฟฟ้า โต๊ะเกมมิ่ง และโต๊ะตัว L สำหรับมุมห้อง' },
+  monitor: { title: 'จอคอม จอมอนิเตอร์ จอเกมมิ่ง จอ Ultrawide', text: 'จอคอม 22–49 นิ้ว ทั้งจอ Full HD, QHD, 4K, OLED, จอ Hz สูงสำหรับเล่นเกม จอ Ultrawide และโน้ตบุ๊ก' },
+  keyboard: { title: 'คีย์บอร์ด Mechanical คีย์บอร์ดเกมมิ่ง', text: 'คีย์บอร์ด 60%, 75%, TKL, 96% และฟูลไซซ์ ทั้งคีย์บอร์ดเมคานิคอล คีย์บอร์ดไร้สาย และคีย์บอร์ด RGB' },
+  mouse: { title: 'เมาส์เกมมิ่ง เมาส์ไร้สาย เมาส์ Ergonomic', text: 'เมาส์เกมมิ่งน้ำหนักเบา เมาส์ไร้สาย เมาส์แนวตั้ง และเมาส์ MMO' },
+  mousepad: { title: 'แผ่นรองเมาส์ แผ่นรองโต๊ะ Desk mat', text: 'แผ่นรองเมาส์ขนาด M ถึง XXL แผ่นรองเมาส์ RGB แผ่นรองโต๊ะสักหลาด หนัง และกระจก' },
+  pccase: { title: 'เคสคอม เคสกระจก Mid Tower ITX', text: 'เคสคอมพิวเตอร์ Mid Tower, Full Tower, Mini-ITX, SFF และเคสกระจกโชว์ไฟ RGB' },
+  speaker: { title: 'ลำโพงคอม ลำโพง Bookshelf ซาวด์บาร์', text: 'ลำโพงตั้งโต๊ะ ลำโพง Bookshelf ลำโพงมอนิเตอร์สตูดิโอ และซาวด์บาร์สำหรับคอม' },
+  microphone: { title: 'ไมค์คอม ไมค์ USB ไมค์สตรีม', text: 'ไมโครโฟน USB คอนเดนเซอร์ ไมค์ไดนามิก และไมค์ตั้งโต๊ะสำหรับสตรีมและประชุมออนไลน์' },
+  headphone: { title: 'หูฟังเกมมิ่ง หูฟังครอบหู หูฟังไร้สาย', text: 'หูฟังครอบหู Closed-back, Open-back, หูฟังไร้สายตัดเสียงรบกวน และหูฟังเกมมิ่ง' },
+  chair: { title: 'เก้าอี้เกมมิ่ง เก้าอี้ Ergonomic เก้าอี้ทำงาน', text: 'เก้าอี้ Ergonomic ตาข่าย เก้าอี้เกมมิ่ง และเก้าอี้สำนักงานสำหรับนั่งทำงานนาน' },
+  decoration: { title: 'ของแต่งโต๊ะคอม ไฟแขวนจอ ต้นไม้ ชั้นวางจอ', text: 'ของแต่งโต๊ะคอม ทั้งไฟแขวนจอ Light bar โคมไฟ ต้นไม้ ชั้นวางจอ แก้วกาแฟ และกล่องเก็บของ' },
+  room: { title: 'ของแต่งห้องเกมมิ่ง ไฟ LED ป้ายนีออน พรม ชั้นวาง', text: 'ของแต่งห้อง ทั้งไฟเส้น LED ป้ายไฟนีออน พรม เตียง โซฟา บีนแบ็ก ชั้นหนังสือ โปสเตอร์ และผ้าม่าน' },
+}
+
+const categoryPages: PageMeta[] = CATEGORIES.map((c) => {
+  const seo = CATEGORY_SEO[c.id] ?? { title: c.label, text: c.label }
+  const items = PRODUCTS.filter((p) => p.category === c.id)
+  return {
+    path: `/equipment/${c.id}`,
+    title: `${seo.title} | JATJOE`,
+    description: `${seo.text} รวม ${items.length} รายการ ดูโมเดล 3D ลองวางบนโต๊ะ และกดไปดูสินค้าจริงบน Shopee / Lazada`,
+    h1: `${c.label} สำหรับจัดโต๊ะคอม`,
+    intro: seo.text,
+    body: `<h2>${esc(c.label)} ทั้งหมด ${items.length} รายการ</h2><ul>${items
+      .map((p) => `<li>${esc(p.name)} — ขนาด ${p.size.w}×${p.size.h}×${p.size.d} ซม.${p.shop ? ` (ใกล้เคียง ${esc(p.shop)})` : ''}</li>`)
+      .join('')}</ul>`,
+    crumbs: [['อุปกรณ์', '/equipment'], [c.label, `/equipment/${c.id}`]],
+    priority: 0.7,
+    changefreq: 'weekly',
+  }
+})
+
+const guidePages: PageMeta[] = GUIDES.map((g) => ({
+  path: `/guides/${g.slug}`,
+  title: g.title,
+  description: g.description,
+  h1: g.h1,
+  intro: g.intro,
+  body:
+    g.sections
+      .map((s) => `<h2>${esc(s.h2)}</h2>${s.p.map((t) => `<p>${esc(t)}</p>`).join('')}${s.list ? `<ul>${s.list.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}`)
+      .join('') + faqHtml(g.faq),
+  schema: [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: g.h1,
+      description: g.description,
+      inLanguage: 'th',
+      datePublished: g.updated,
+      dateModified: g.updated,
+      author: { '@type': 'Organization', name: 'JATJOE' },
+      publisher: { '@type': 'Organization', name: 'JATJOE', logo: { '@type': 'ImageObject', url: '/favicon.svg' } },
+      image: '/og-image.png',
+      mainEntityOfPage: `/guides/${g.slug}`,
+    },
+    faqSchema(g.faq),
+  ],
+  crumbs: [['คู่มือจัดโต๊ะคอม', '/guides'], [g.keyword, `/guides/${g.slug}`]],
+  priority: 0.8,
+  changefreq: 'monthly',
+}))
 
 export const PAGES: PageMeta[] = [
   {
@@ -38,6 +120,8 @@ export const PAGES: PageMeta[] = [
       'JATJOE เว็บจัดโต๊ะคอมแบบ 3D ออนไลน์ฟรี ลองวางจอ คีย์บอร์ด เมาส์ เก้าอี้ และตกแต่งห้องเกมมิ่งได้เหมือนจริง พร้อมคำนวณงบประมาณและลิงก์ไปดูสินค้าจริงบน Shopee / Lazada',
     h1: 'ออกแบบโต๊ะคอม 3D ออนไลน์ฟรี กับ JATJOE',
     intro: 'จัดโต๊ะคอม โต๊ะเกมมิ่ง และห้องทำงานในฉาก 3 มิติ เลือกอุปกรณ์กว่า 100 ชิ้น ตกแต่งห้อง คำนวณงบ แล้วแชร์เซ็ตอัปให้เพื่อนดู',
+    body: `<h2>คู่มือจัดโต๊ะคอม</h2><ul>${GUIDES.map((g) => `<li><a href="/guides/${g.slug}">${esc(g.h1)}</a></li>`).join('')}</ul>${faqHtml(HOME_FAQ)}`,
+    schema: [faqSchema(HOME_FAQ)],
     priority: 1,
     changefreq: 'weekly',
   },
@@ -71,6 +155,19 @@ export const PAGES: PageMeta[] = [
     priority: 0.8,
     changefreq: 'daily',
   },
+  {
+    path: '/guides',
+    title: 'คู่มือจัดโต๊ะคอม วิธีจัดโต๊ะเกมมิ่ง เลือกจอ จัดโต๊ะงบน้อย | JATJOE',
+    description: 'รวมคู่มือจัดโต๊ะคอม วิธีจัดโต๊ะให้นั่งสบาย เช็กลิสต์โต๊ะเกมมิ่ง วิธีเลือกจอคอม จัดโต๊ะงบน้อยสำหรับนักศึกษา และไอเดียโต๊ะมินิมอล',
+    h1: 'คู่มือจัดโต๊ะคอม',
+    intro: 'บทความแนะนำการจัดโต๊ะคอมและห้องทำงาน อ่านแล้วลองจัดใน 3D ได้ทันที',
+    body: `<ul>${GUIDES.map((g) => `<li><a href="/guides/${g.slug}">${esc(g.h1)}</a> — ${esc(g.description)}</li>`).join('')}</ul>`,
+    crumbs: [['คู่มือจัดโต๊ะคอม', '/guides']],
+    priority: 0.9,
+    changefreq: 'weekly',
+  },
+  ...guidePages,
+  ...categoryPages,
   {
     path: '/budget',
     title: 'คำนวณงบจัดโต๊ะคอม วางแผนงบเซ็ตอัป | JATJOE',
@@ -138,7 +235,6 @@ export const NOT_FOUND: PageMeta = {
 
 export const metaFor = (path: string) => PAGES.find((p) => p.path === (path.replace(/\/+$/, '') || '/')) ?? NOT_FOUND
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /** Structured data (schema.org) for the home page. */
 export function jsonLd() {
@@ -182,7 +278,16 @@ export function headTags(m: PageMeta) {
     `<meta name="twitter:description" content="${esc(m.description)}" />`,
     `<meta name="twitter:image" content="${SITE_URL}${OG_IMAGE}" />`,
   ]
-  if (m.path === '/') tags.push(`<script type="application/ld+json">${JSON.stringify(jsonLd()).replace(/</g, '\\u003c')}</script>`)
+  const ld: object[] = [...(m.path === '/' ? jsonLd() : []), ...(m.schema ?? [])]
+  if (m.crumbs)
+    ld.push({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [['หน้าแรก', '/'] as [string, string], ...m.crumbs].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE_URL}${path}` })),
+    })
+  // Paths inside schema objects ("/guides/...") become absolute URLs.
+  const abs = (o: object) => JSON.stringify(o).replace(/"(\/[^"]*)"/g, (_, p) => `"${SITE_URL}${p}"`)
+  for (const o of ld) tags.push(`<script type="application/ld+json">${abs(o).replace(/</g, '\\u003c')}</script>`)
   return tags.filter(Boolean).join('\n    ')
 }
 
@@ -191,7 +296,7 @@ export function staticBody(m: PageMeta) {
   const links = PAGES.filter((p) => !p.noindex && !p.path.startsWith('/community/'))
     .map((p) => `<li><a href="${p.path}">${esc(p.h1)}</a></li>`)
     .join('')
-  return `<header><a href="/">${SITE_NAME}</a></header><main><h1>${esc(m.h1)}</h1>${m.intro ? `<p>${esc(m.intro)}</p>` : ''}<p>${esc(m.description)}</p></main><nav><ul>${links}</ul></nav>`
+  return `<header><a href="/">${SITE_NAME}</a></header><main><h1>${esc(m.h1)}</h1>${m.intro ? `<p>${esc(m.intro)}</p>` : ''}${m.body ?? `<p>${esc(m.description)}</p>`}</main><nav><ul>${links}</ul></nav>`
 }
 
 export function sitemapXml(today = new Date().toISOString().slice(0, 10)) {

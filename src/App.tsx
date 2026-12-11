@@ -12,6 +12,7 @@ import SetupDetail from './pages/SetupDetail'
 import CustomEquipment from './pages/CustomEquipment'
 import { Login, Register } from './pages/Auth'
 import Profile from './pages/Profile'
+import { GuideDetail, Guides } from './pages/Guides'
 import { About, Contact, NotFound, Privacy, Terms } from './pages/InfoPages'
 
 // The 3D designer pulls in Three.js; load it on demand to keep the first page light.
@@ -65,6 +66,9 @@ export default function App() {
         <Route element={<SiteLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/equipment" element={<Catalog />} />
+          <Route path="/equipment/:category" element={<Catalog />} />
+          <Route path="/guides" element={<Guides />} />
+          <Route path="/guides/:slug" element={<GuideDetail />} />
           <Route path="/budget" element={<Budget />} />
           <Route path="/community" element={<Community />} />
           <Route path="/community/:id" element={<SetupDetail />} />

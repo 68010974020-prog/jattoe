@@ -20,9 +20,12 @@ DirectorySlash Off
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 
-  # Everything else is handled by the app
-  RewriteRule ^ index.html [L]
+  # Setups that people publish live only in their browser: let the app open them
+  RewriteRule ^community/ index.html [L]
 </IfModule>
+
+# Any other unknown address is a real 404 (search engines drop it instead of indexing a copy of the home page)
+ErrorDocument 404 /404.html
 
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml application/xml text/plain

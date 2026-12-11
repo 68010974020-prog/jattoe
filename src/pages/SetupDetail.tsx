@@ -1,0 +1,145 @@
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, Bookmark, Heart, Send, Shuffle, Trash2 } from 'lucide-react'
+import type { Comment, CommunitySetup } from '../types'
+import { communityService } from '../services/communityService'
+import { CategoryIcon, DemoNotice, EmptyState, ErrorBox, ShopLinks, Spinner } from '../components/ui'
+import { useSetupActions } from '../lib/useSetupActions'
+import { formatTHB, itemsTotal } from '../lib/items'
+import { categoryLabel } from '../data/catalog'
+import { useActorId, useAuth } from '../store/authStore'
+import { toast } from '../store/toastStore'
+
+const DeskScene = lazy(() => import('../components/three/DeskScene'))
+
+function Comments({ setupId }: { setupId: string }) {
+  const [list, setList] = useState<Comment[]>(() => communityService.comments(setupId))
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const user = useAuth((s) => s.user)
+  const actorId = useActorId()
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    setErr('')
+    try {
+      await communityService.addComment(setupId, actorId, user?.displayName ?? 'ผู้เยี่ยมชม', text)
+      setText('')
+      setList(communityService.comments(setupId))
+    } catch (e) {
+      setErr((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const del = async (id: string) => {
+    await communityService.deleteComment(id, actorId)
+    setList(communityService.comments(setupId))
+    toast('ลบความคิดเห็นแล้ว', 'info')
+  }
+
+  return (
+    <section id="comments" className="card scroll-mt-24 p-5">
+      <h2 className="mb-4 font-semibold">ความคิดเห็น ({list.length})</h2>
+      <div className="space-y-3">
+        {list.length === 0 && <p className="text-sm text-slate-500">ยังไม่มีความคิดเห็น เป็นคนแรกที่แสดงความคิดเห็น</p>}
+        {list.map((c) => (
+          <div key={c.id} className="rounded-xl bg-white/[0.03] p-3">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
+              <span><span className="font-medium text-slate-200">{c.authorName}</span> · {new Date(c.createdAt).toLocaleString('th-TH')}</span>
+              {c.authorId === actorId && (
+                <button className="text-slate-500 hover:text-red-300" onClick={() => del(c.id)} aria-label="ลบความคิดเห็น"><Trash2 className="h-3.5 w-3.5" /></button>
+              )}
+            </div>
+            <p className="mt-1 whitespace-pre-wrap text-sm">{c.text}</p>
+          </div>
+        ))}
+      </div>
+      <form onSubmit={submit} className="mt-4 flex gap-2">
+        <input className="input" placeholder={user ? 'เขียนความคิดเห็น...' : 'เขียนความคิดเห็นในชื่อ “ผู้เยี่ยมชม”...'} value={text} onChange={(e) => setText(e.target.value)} maxLength={500} aria-label="ความคิดเห็น" />
+        <button className="btn-primary shrink-0" disabled={busy || !text.trim()}><Send className="h-4 w-4" /> ส่ง</button>
+      </form>
+      {err && <div className="mt-2"><ErrorBox text={err} /></div>}
+      <p className="mt-2 text-[11px] text-slate-500">ความคิดเห็นเก็บไว้ในเบราว์เซอร์นี้เท่านั้น (เดโม)</p>
+    </section>
+  )
+}
+
+export default function SetupDetail() {
+  const { id = '' } = useParams()
+  const [setup, setSetup] = useState<CommunitySetup | null | undefined>(undefined)
+  const a = useSetupActions(setup ?? null)
+
+  useEffect(() => {
+    setSetup(undefined)
+    communityService.get(id).then(setSetup).catch(() => setSetup(null))
+  }, [id])
+
+  if (setup === undefined) return <Spinner label="กำลังโหลดเซ็ตอัป..." />
+  if (!setup || !a)
+    return (
+      <div className="section py-16">
+        <EmptyState title="ไม่พบเซ็ตอัปนี้" text="อาจถูกลบไปแล้ว หรือลิงก์ไม่ถูกต้อง" action={<Link to="/community" className="btn-primary">กลับไปหน้าชุมชน</Link>} />
+      </div>
+    )
+
+  const total = itemsTotal(setup.items)
+  return (
+    <div className="section py-8">
+      <Link to="/community" className="btn-ghost mb-4 px-2"><ArrowLeft className="h-4 w-4" /> กลับไปหน้าชุมชน</Link>
+      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+        <div className="space-y-6">
+          <div className="card overflow-hidden p-0">
+            <div className="h-[340px] sm:h-[440px]">
+              <Suspense fallback={<Spinner label="กำลังโหลดฉาก 3D..." />}>
+                <DeskScene items={setup.items} room={setup.room} autoRotate />
+              </Suspense>
+            </div>
+          </div>
+          <Comments setupId={setup.id} />
+        </div>
+        <aside className="space-y-4">
+          <div className="card p-5">
+            <span className="chip mb-2">{setup.style}</span>
+            <h1 className="text-2xl font-bold">{setup.title}</h1>
+            <div className="text-sm text-slate-400">โดย {setup.creator}</div>
+            <p className="mt-3 text-sm text-slate-300">{setup.description}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button onClick={a.toggleLike} className={`btn-secondary py-2 ${a.liked ? 'border-pink-500/50 text-pink-300' : ''}`} aria-pressed={a.liked}>
+                <Heart className={`h-4 w-4 ${a.liked ? 'fill-current' : ''}`} /> {a.likes}
+              </button>
+              <button onClick={a.toggleBookmark} className={`btn-secondary py-2 ${a.bookmarked ? 'border-amber-400/50 text-amber-200' : ''}`} aria-pressed={a.bookmarked}>
+                <Bookmark className={`h-4 w-4 ${a.bookmarked ? 'fill-current' : ''}`} /> {a.bookmarked ? 'บุ๊กมาร์กแล้ว' : 'บุ๊กมาร์ก'}
+              </button>
+              <button onClick={a.remix} className="btn-primary flex-1 py-2"><Shuffle className="h-4 w-4" /> Remix ไปที่ Designer</button>
+            </div>
+          </div>
+          <div className="card p-5">
+            <h2 className="mb-3 font-semibold">รายการอุปกรณ์ ({setup.items.length})</h2>
+            <ul className="space-y-2">
+              {setup.items.map((i) => (
+                <li key={i.uid} className="flex items-center gap-3 text-sm">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(135deg, ${i.color}88, #1a2235)` }}>
+                    <CategoryIcon category={i.category} className="h-4 w-4 text-white" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{i.name}{i.qty > 1 ? ` ×${i.qty}` : ''}</span>
+                    <span className="flex flex-wrap items-center gap-2 text-xs text-slate-500">{categoryLabel(i.category)}{i.kind !== 'window' && <ShopLinks item={i} compact />}</span>
+                  </span>
+                  <span className="tabular-nums text-slate-300">{formatTHB(i.price * i.qty)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex justify-between border-t border-white/10 pt-3">
+              <span className="text-slate-400">ราคารวมโดยประมาณ</span>
+              <span className="text-lg font-bold">{formatTHB(total)}</span>
+            </div>
+            <DemoNotice className="mt-3">ราคาเป็นข้อมูลตัวอย่าง ไม่ใช่ราคาจริงจากร้านค้า</DemoNotice>
+          </div>
+        </aside>
+      </div>
+    </div>
+  )
+}

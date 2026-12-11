@@ -1,0 +1,195 @@
+import { Link } from 'react-router-dom'
+import { Copy, MousePointer2, Trash2, Wallet } from 'lucide-react'
+import { useDesigner } from '../../store/designerStore'
+import { calcBudget, formatTHB } from '../../lib/items'
+import { categoryLabel } from '../../data/catalog'
+import { CategoryIcon, ShopLinks } from '../ui'
+import { NumField } from './NumField'
+import type { SceneItem, Vec3 } from '../../types'
+import RoomPanel from './RoomPanel'
+
+const SWATCHES = ['#16181d', '#f1f1f1', '#2b2d35', '#5b6170', '#b08358', '#e8e4dc', '#2f7bff', '#8b5cf6', '#ec4899', '#22c55e', '#f59e0b', '#ef4444']
+const DEG = 180 / Math.PI
+
+function SceneSummary() {
+  const items = useDesigner((s) => s.items)
+  const budget = useDesigner((s) => s.budget)
+  const select = useDesigner((s) => s.select)
+  const b = calcBudget(items, budget)
+  return (
+    <div className="flex h-full flex-col">
+      <div className="border-b border-white/[0.06] p-4">
+        <div className="flex items-center gap-2 text-sm text-slate-400"><MousePointer2 className="h-4 w-4" /> คลิกที่อุปกรณ์ในฉากเพื่อแก้ไข</div>
+      </div>
+      <div className="border-b border-white/[0.06] p-4">
+        <div className="mb-1 flex items-center justify-between text-xs text-slate-400">
+          <span>ราคารวมโดยประมาณ</span>
+          <Link to="/budget" className="flex items-center gap-1 text-primary-light hover:underline"><Wallet className="h-3.5 w-3.5" /> วางแผนงบ</Link>
+        </div>
+        <div className="text-2xl font-bold">{formatTHB(b.used)}</div>
+        {budget > 0 && (
+          <>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+              <div className={`h-full rounded-full ${b.over ? 'bg-red-500' : 'bg-gradient-to-r from-primary to-secondary'}`} style={{ width: `${Math.min(100, b.percent)}%` }} />
+            </div>
+            <div className={`mt-1.5 text-xs ${b.over ? 'text-red-300' : 'text-slate-400'}`}>
+              {b.over ? `เกินงบ ${formatTHB(-b.remaining)}` : `เหลือ ${formatTHB(b.remaining)} จากงบ ${formatTHB(budget)}`}
+            </div>
+          </>
+        )}
+      </div>
+      <div className="px-4 pb-1 pt-3 text-xs font-medium text-slate-400">อุปกรณ์ในฉาก ({items.length})</div>
+      <div className="scrollbar-thin min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-3">
+        {items.length === 0 && <p className="p-3 text-center text-xs text-slate-500">ฉากว่างเปล่า เลือกอุปกรณ์จากแผงด้านซ้ายเพื่อเริ่มออกแบบ</p>}
+        {items.map((i) => (
+          <button key={i.uid} onClick={() => select(i.uid)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs hover:bg-white/5">
+            <span className="h-3 w-3 shrink-0 rounded-full border border-white/20" style={{ background: i.color }} />
+            <span className="flex-1 truncate">{i.name}</span>
+            <span className="text-slate-500">{formatTHB(i.price * i.qty)}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function SideTabs() {
+  const tab = useDesigner((s) => s.sideTab)
+  const setTab = useDesigner((s) => s.setSideTab)
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex gap-1 border-b border-white/[0.06] p-2" role="tablist">
+        {([['summary', 'สรุปฉาก'], ['room', 'ห้อง & แสง']] as const).map(([id, label]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-medium transition ${tab === id ? 'bg-primary/20 text-white ring-1 ring-primary/40' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="min-h-0 flex-1">{tab === 'room' ? <RoomPanel /> : <SceneSummary />}</div>
+    </div>
+  )
+}
+
+export default function PropertiesPanel() {
+  const item = useDesigner((s) => s.items.find((i) => i.uid === s.selectedId))
+  const update = useDesigner((s) => s.updateItem)
+  const remove = useDesigner((s) => s.removeItem)
+  const duplicate = useDesigner((s) => s.duplicateItem)
+  if (!item) return <SideTabs />
+
+  const set = (patch: Partial<SceneItem>) => update(item.uid, patch)
+  const setVec = (key: 'position' | 'rotation' | 'scale', idx: number, v: number) => {
+    const next = [...item[key]] as Vec3
+    next[idx] = v
+    set({ [key]: next })
+  }
+
+  return (
+    <div className="scrollbar-thin h-full space-y-5 overflow-y-auto p-4" key={item.uid}>
+      <div className="flex items-start gap-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: `linear-gradient(135deg, ${item.color}88, #1a2235)` }}>
+          <CategoryIcon category={item.category} className="h-5 w-5 text-white" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <input
+            className="w-full truncate rounded-md bg-transparent text-sm font-semibold outline-none focus:bg-white/5"
+            defaultValue={item.name}
+            onBlur={(e) => e.target.value.trim() && e.target.value !== item.name && set({ name: e.target.value.trim().slice(0, 80) })}
+            aria-label="ชื่ออุปกรณ์"
+          />
+          <div className="text-xs text-slate-400">{categoryLabel(item.category)}{item.custom ? ' · สร้างเอง' : ''}</div>
+        </div>
+      </div>
+
+      {item.kind !== 'window' && (
+        <section>
+          <h3 className="mb-2 text-xs font-semibold text-slate-300">ซื้อของจริง</h3>
+          <ShopLinks item={item} />
+        </section>
+      )}
+
+      <section>
+        <h3 className="mb-2 text-xs font-semibold text-slate-300">ราคา (ตัวอย่าง)</h3>
+        <div className="grid grid-cols-2 gap-2">
+          <NumField label="ราคาต่อชิ้น" suffix="฿" value={item.price} min={0} step={100} decimals={0} onCommit={(v) => set({ price: v })} />
+          <NumField label="จำนวน" value={item.qty} min={1} max={99} decimals={0} onCommit={(v) => set({ qty: Math.round(v) })} />
+        </div>
+        <div className="mt-1.5 text-right text-xs text-slate-400">รวม <span className="font-semibold text-white">{formatTHB(item.price * item.qty)}</span></div>
+      </section>
+
+      <section>
+        <h3 className="mb-2 text-xs font-semibold text-slate-300">ขนาด (ซม.)</h3>
+        <div className="grid grid-cols-3 gap-2">
+          <NumField label="กว้าง W" value={item.size.w} min={0.1} max={500} onCommit={(v) => set({ size: { ...item.size, w: v } })} />
+          <NumField label="สูง H" value={item.size.h} min={0.1} max={500} onCommit={(v) => set({ size: { ...item.size, h: v } })} />
+          <NumField label="ลึก D" value={item.size.d} min={0.1} max={500} onCommit={(v) => set({ size: { ...item.size, d: v } })} />
+        </div>
+      </section>
+
+      <section>
+        <h3 className="mb-2 text-xs font-semibold text-slate-300">ตำแหน่ง (ซม.)</h3>
+        <div className="grid grid-cols-3 gap-2">
+          {(['X', 'Y', 'Z'] as const).map((a, i) => (
+            <NumField key={a} label={a} value={item.position[i] * 100} min={i === 1 ? 0 : -450} max={450} onCommit={(v) => setVec('position', i, v / 100)} />
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h3 className="mb-2 text-xs font-semibold text-slate-300">การหมุน (องศา)</h3>
+        <div className="grid grid-cols-3 gap-2">
+          {(['X', 'Y', 'Z'] as const).map((a, i) => (
+            <NumField key={a} label={a} step={15} value={item.rotation[i] * DEG} decimals={0} onCommit={(v) => setVec('rotation', i, v / DEG)} />
+          ))}
+        </div>
+        <div className="mt-2 flex gap-1.5">
+          {[-90, -15, 15, 90].map((d) => (
+            <button key={d} className="btn-secondary flex-1 px-0 py-1 text-xs" onClick={() => setVec('rotation', 1, item.rotation[1] + d / DEG)}>
+              {d > 0 ? '+' : ''}{d}°
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h3 className="mb-2 text-xs font-semibold text-slate-300">สเกล</h3>
+        <div className="grid grid-cols-3 gap-2">
+          {(['X', 'Y', 'Z'] as const).map((a, i) => (
+            <NumField key={a} label={a} step={0.1} min={0.05} max={10} decimals={2} value={item.scale[i]} onCommit={(v) => setVec('scale', i, v)} />
+          ))}
+        </div>
+        <button className="btn-ghost mt-1 px-2 py-1 text-xs" onClick={() => set({ scale: [1, 1, 1] })}>รีเซ็ตสเกล</button>
+      </section>
+
+      <section>
+        <h3 className="mb-2 text-xs font-semibold text-slate-300">สี</h3>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {SWATCHES.map((c) => (
+            <button
+              key={c}
+              onClick={() => set({ color: c })}
+              className={`h-7 w-7 rounded-lg border transition hover:scale-110 ${item.color.toLowerCase() === c ? 'border-white ring-2 ring-primary' : 'border-white/20'}`}
+              style={{ background: c }}
+              aria-label={`เปลี่ยนสีเป็น ${c}`}
+            />
+          ))}
+          <label className="relative h-7 w-7 cursor-pointer overflow-hidden rounded-lg border border-dashed border-white/30" title="เลือกสีเอง">
+            <input type="color" value={item.color} onChange={(e) => set({ color: e.target.value })} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="เลือกสีเอง" />
+            <span className="grid h-full w-full place-items-center text-xs text-slate-400">+</span>
+          </label>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-2 gap-2 pt-1">
+        <button className="btn-secondary py-2 text-xs" onClick={() => duplicate(item.uid)}><Copy className="h-3.5 w-3.5" /> ทำซ้ำ</button>
+        <button className="btn-danger py-2 text-xs" onClick={() => remove(item.uid)}><Trash2 className="h-3.5 w-3.5" /> ลบ</button>
+      </div>
+    </div>
+  )
+}

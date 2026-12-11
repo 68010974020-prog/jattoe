@@ -1,0 +1,85 @@
+import { lazy, Suspense, useEffect } from 'react'
+import { BrowserRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import Navbar from './components/layout/Navbar'
+import Footer from './components/layout/Footer'
+import SeoManager from './components/SeoManager'
+import { Spinner, Toaster } from './components/ui'
+import Home from './pages/Home'
+import Catalog from './pages/Catalog'
+import Budget from './pages/Budget'
+import Community from './pages/Community'
+import SetupDetail from './pages/SetupDetail'
+import CustomEquipment from './pages/CustomEquipment'
+import { Login, Register } from './pages/Auth'
+import Profile from './pages/Profile'
+import { About, Contact, NotFound, Privacy, Terms } from './pages/InfoPages'
+
+// The 3D designer pulls in Three.js; load it on demand to keep the first page light.
+const Designer = lazy(() => import('./pages/Designer'))
+
+function ScrollManager() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    if (!hash) return
+    // Wait a moment so the target section (possibly loaded async) is in the DOM.
+    let tries = 0
+    const id = window.setInterval(() => {
+      const el = document.getElementById(hash.slice(1))
+      if (el || ++tries > 20) {
+        window.clearInterval(id)
+        el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }, 50)
+    return () => window.clearInterval(id)
+  }, [pathname, hash])
+  return null
+}
+
+function SiteLayout() {
+  return (
+    <>
+      <Navbar />
+      <main className="min-h-[60vh]">
+        <Outlet />
+      </main>
+      <Footer />
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScrollManager />
+      <SeoManager />
+      <Routes>
+        <Route
+          path="/designer"
+          element={
+            <Suspense fallback={<div className="grid h-screen place-items-center"><Spinner label="กำลังโหลด 3D Designer..." /></div>}>
+              <Designer />
+            </Suspense>
+          }
+        />
+        <Route element={<SiteLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/equipment" element={<Catalog />} />
+          <Route path="/budget" element={<Budget />} />
+          <Route path="/community" element={<Community />} />
+          <Route path="/community/:id" element={<SetupDetail />} />
+          <Route path="/custom" element={<CustomEquipment />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+      <Toaster />
+    </BrowserRouter>
+  )
+}

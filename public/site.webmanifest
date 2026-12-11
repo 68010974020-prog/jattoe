@@ -1,0 +1,12 @@
+{
+  "name": "JATJOE — ออกแบบโต๊ะคอม 3D",
+  "short_name": "JATJOE",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070a14",
+  "theme_color": "#070a14",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,177 @@
+import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, Box, Mail, MessageCircle, Send, Users, Wallet } from 'lucide-react'
+import { DemoNotice, ErrorBox, PageHeader } from '../components/ui'
+import { read, write } from '../services/storage'
+import { toast } from '../store/toastStore'
+
+export const ABOUT_TEXT =
+  'JATJOE คือแพลตฟอร์มที่ช่วยให้การออกแบบโต๊ะคอมพิวเตอร์เป็นเรื่องง่าย ทุกคนสามารถสร้าง Workspace ในแบบของตัวเอง ทดลองจัดวางอุปกรณ์ และวางแผนงบประมาณก่อนซื้อจริง'
+
+export function About() {
+  const pillars = [
+    { icon: Box, title: 'ออกแบบแบบ 3D', text: 'เห็นภาพโต๊ะจริงก่อนตัดสินใจ' },
+    { icon: Wallet, title: 'คุมงบได้', text: 'รู้ราคารวมทุกครั้งที่เปลี่ยนอุปกรณ์' },
+    { icon: Users, title: 'แบ่งปันไอเดีย', text: 'เรียนรู้จากเซ็ตอัปของคนอื่น' },
+  ]
+  return (
+    <div className="section py-12">
+      <PageHeader eyebrow="About Us" title="เกี่ยวกับ JATJOE" />
+      <div className="glass rounded-3xl p-8 md:p-12">
+        <p className="text-xl leading-relaxed text-slate-100 md:text-2xl" data-testid="about-text">{ABOUT_TEXT}</p>
+      </div>
+      <div className="mt-8 grid gap-4 md:grid-cols-3">
+        {pillars.map((p) => (
+          <div key={p.title} className="card p-6">
+            <p.icon className="mb-3 h-6 w-6 text-primary-light" />
+            <h3 className="font-semibold">{p.title}</h3>
+            <p className="mt-1 text-sm text-slate-400">{p.text}</p>
+          </div>
+        ))}
+      </div>
+      <div className="card mt-8 p-6">
+        <h2 className="font-semibold">ฟังก์ชันหลักของ JATJOE</h2>
+        <ul className="mt-3 grid gap-2 text-sm text-slate-300 sm:grid-cols-2">
+          <li><Link className="hover:text-white" to="/designer">• 3D Desk Setup Designer</Link></li>
+          <li><Link className="hover:text-white" to="/equipment">• Equipment Catalog</Link></li>
+          <li><Link className="hover:text-white" to="/budget">• Budget Planner</Link></li>
+          <li><Link className="hover:text-white" to="/community">• Setup Community</Link></li>
+          <li><Link className="hover:text-white" to="/custom">• Custom Equipment</Link></li>
+        </ul>
+        <p className="mt-4 text-xs text-slate-500">โปรเจกต์นี้จัดทำขึ้นสำหรับรายวิชา Digital Marketing & E-Commerce · เวอร์ชันปัจจุบันเป็นเดโม ราคาสินค้าทั้งหมดเป็นข้อมูลตัวอย่าง</p>
+      </div>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link to="/designer" className="btn-primary">เริ่มออกแบบ <ArrowRight className="h-4 w-4" /></Link>
+        <Link to="/contact" className="btn-secondary">ติดต่อทีมงาน</Link>
+      </div>
+    </div>
+  )
+}
+
+export function Contact() {
+  const [form, setForm] = useState({ name: '', email: '', message: '' })
+  const [err, setErr] = useState('')
+  const [sent, setSent] = useState(false)
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!form.name.trim() || !form.message.trim()) return setErr('กรุณากรอกชื่อและข้อความ')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return setErr('รูปแบบอีเมลไม่ถูกต้อง')
+    try {
+      write('contactMessages', [...read<unknown[]>('contactMessages', []), { ...form, at: Date.now() }])
+      setSent(true)
+      setErr('')
+      toast('บันทึกข้อความแล้ว (เดโม)')
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+  }
+  return (
+    <div className="section py-12">
+      <PageHeader eyebrow="Contact" title="ติดต่อเรา" text="มีคำถาม ข้อเสนอแนะ หรืออยากร่วมงานกับ JATJOE ส่งข้อความถึงทีมงานได้เลย" />
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <form className="card space-y-4 p-6" onSubmit={submit}>
+          {sent ? (
+            <div className="py-10 text-center">
+              <Send className="mx-auto mb-3 h-8 w-8 text-primary-light" />
+              <h2 className="text-lg font-semibold">ขอบคุณสำหรับข้อความ</h2>
+              <p className="mt-1 text-sm text-slate-400">ในเวอร์ชันเดโม ข้อความถูกเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ยังไม่ได้ส่งถึงทีมงานจริง</p>
+              <button type="button" className="btn-secondary mt-5" onClick={() => { setSent(false); setForm({ name: '', email: '', message: '' }) }}>ส่งข้อความอื่น</button>
+            </div>
+          ) : (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="label" htmlFor="c-name">ชื่อ</label>
+                  <input id="c-name" className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                </div>
+                <div>
+                  <label className="label" htmlFor="c-email">อีเมล</label>
+                  <input id="c-email" type="email" className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                </div>
+              </div>
+              <div>
+                <label className="label" htmlFor="c-msg">ข้อความ</label>
+                <textarea id="c-msg" className="input min-h-32" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} maxLength={1000} />
+              </div>
+              {err && <ErrorBox text={err} />}
+              <button className="btn-primary"><Send className="h-4 w-4" /> ส่งข้อความ</button>
+              <DemoNotice>แบบฟอร์มนี้เป็นเดโม ข้อความจะถูกเก็บไว้ในเบราว์เซอร์นี้ ยังไม่มีระบบส่งอีเมลจริง</DemoNotice>
+            </>
+          )}
+        </form>
+        <aside className="space-y-4">
+          <div className="card p-6">
+            <Mail className="mb-2 h-5 w-5 text-primary-light" />
+            <h3 className="font-semibold">ช่องทางติดต่อ</h3>
+            <p className="mt-1 text-sm text-slate-400">ทีมงานโปรเจกต์ JATJOE (รายวิชา Digital Marketing & E-Commerce) ใช้แบบฟอร์มด้านซ้ายเพื่อฝากข้อความ</p>
+          </div>
+          <div id="social" className="card scroll-mt-24 p-6">
+            <MessageCircle className="mb-2 h-5 w-5 text-secondary" />
+            <h3 className="font-semibold">โซเชียลมีเดีย</h3>
+            <p className="mt-1 text-sm text-slate-400">ช่องทาง Facebook, Instagram, TikTok และ YouTube ของ JATJOE กำลังจะเปิดตัว ติดตามประกาศได้ที่หน้านี้</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {['Facebook', 'Instagram', 'TikTok', 'YouTube'].map((s) => <span key={s} className="chip">{s} · เร็ว ๆ นี้</span>)}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  )
+}
+
+function Legal({ eyebrow, title, sections }: { eyebrow: string; title: string; sections: [string, ReactNode][] }) {
+  return (
+    <div className="section max-w-3xl py-12">
+      <PageHeader eyebrow={eyebrow} title={title} text="ฉบับเดโมสำหรับโปรเจกต์รายวิชา · ปรับปรุงล่าสุด ธันวาคม 2569" />
+      <div className="card space-y-6 p-6 md:p-8">
+        {sections.map(([h, body], i) => (
+          <section key={h}>
+            <h2 className="mb-2 font-semibold">{i + 1}. {h}</h2>
+            <div className="text-sm leading-relaxed text-slate-400">{body}</div>
+          </section>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function Privacy() {
+  return (
+    <Legal
+      eyebrow="Privacy Policy"
+      title="นโยบายความเป็นส่วนตัว"
+      sections={[
+        ['ข้อมูลที่เราเก็บ', 'เวอร์ชันเดโมนี้เก็บข้อมูลบัญชี (ชื่อ อีเมล รหัสผ่านที่ถูกแฮช) ดีไซน์ บุ๊กมาร์ก ความคิดเห็น และอุปกรณ์ที่คุณสร้าง ไว้ใน localStorage ของเบราว์เซอร์คุณเท่านั้น'],
+        ['การส่งข้อมูลออกไปภายนอก', 'ไม่มีการส่งข้อมูลของคุณไปยังเซิร์ฟเวอร์ใด ๆ ลิงก์แชร์จะบรรจุข้อมูลดีไซน์ไว้ใน URL ซึ่งผู้ที่ได้รับลิงก์สามารถเห็นได้'],
+        ['การลบข้อมูล', 'คุณลบข้อมูลทั้งหมดได้ทันทีด้วยการล้างข้อมูลเว็บไซต์ (Site data) ในการตั้งค่าเบราว์เซอร์'],
+        ['การเปลี่ยนแปลงในอนาคต', 'หากเชื่อมต่อฐานข้อมูลจริงในอนาคต เราจะแจ้งนโยบายฉบับปรับปรุงก่อนเก็บข้อมูลบนเซิร์ฟเวอร์'],
+      ]}
+    />
+  )
+}
+
+export function Terms() {
+  return (
+    <Legal
+      eyebrow="Terms of Service"
+      title="ข้อกำหนดการใช้งาน"
+      sections={[
+        ['ลักษณะของบริการ', 'JATJOE เวอร์ชันนี้เป็นต้นแบบเพื่อการศึกษา ใช้สำหรับทดลองออกแบบโต๊ะคอมพิวเตอร์และวางแผนงบประมาณเท่านั้น'],
+        ['ราคาและข้อมูลสินค้า', 'ชื่อสินค้าและราคาทั้งหมดเป็นข้อมูลตัวอย่าง ไม่ใช่ราคาจริงจากร้านค้า และไม่ใช่ข้อเสนอขาย กรุณาตรวจสอบราคาจริงกับผู้ขายก่อนซื้อ'],
+        ['บัญชีผู้ใช้', 'ระบบบัญชีเป็นเดโมที่เก็บข้อมูลในเบราว์เซอร์ ไม่ควรใช้รหัสผ่านเดียวกับบริการอื่น'],
+        ['เนื้อหาของผู้ใช้', 'ความคิดเห็นและดีไซน์ที่คุณสร้างเป็นของคุณ กรุณาใช้ถ้อยคำสุภาพและไม่ละเมิดสิทธิ์ผู้อื่น'],
+      ]}
+    />
+  )
+}
+
+export function NotFound() {
+  return (
+    <div className="section grid place-items-center py-24 text-center">
+      <div className="font-display text-7xl font-extrabold text-gradient">404</div>
+      <h1 className="mt-3 text-2xl font-bold">ไม่พบหน้าที่คุณต้องการ</h1>
+      <p className="mt-2 text-slate-400">ลิงก์อาจไม่ถูกต้อง หรือหน้านี้ถูกย้ายไปแล้ว</p>
+      <Link to="/" className="btn-primary mt-6">กลับหน้าแรก</Link>
+    </div>
+  )
+}

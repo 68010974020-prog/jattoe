@@ -6,10 +6,10 @@ DirectorySlash Off
   RewriteEngine On
   RewriteBase /
 
-  # Force HTTPS: remove the # on the 3 lines below once SSL is switched on in DirectAdmin
-  # RewriteCond %{HTTPS} !=on
-  # RewriteCond %{HTTP:X-Forwarded-Proto} !=https
-  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # Force HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # Pre-rendered pages: /equipment -> /equipment/index.html (no trailing-slash redirect)
   RewriteCond %{REQUEST_FILENAME} -d

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { SITE_URL, metaFor, type PageMeta } from '../seo'
+import { trackPageView } from '../lib/analytics'
 
 function setMeta(attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
@@ -26,6 +27,7 @@ function setCanonical(href: string | null) {
 /** Keeps <title>, description, canonical, robots and social tags in step with the current page. */
 export default function SeoManager() {
   const { pathname } = useLocation()
+  useEffect(() => trackPageView(pathname), [pathname])
   useEffect(() => {
     let m: PageMeta = metaFor(pathname)
     // Setups people publish live only in their browser: give them a sensible title but keep them out of search.

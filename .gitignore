@@ -5,3 +5,8 @@ dist
 *.tsbuildinfo
 .claude/
 jattoe-upload.zip
+
+# generated at deploy from the ADMIN_PASSWORD secret
+public/api/config.php
+dist/api/config.php
+public/api/data/

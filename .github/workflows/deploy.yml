@@ -5,6 +5,7 @@
 #   FTP_SERVER    e.g. ns359.pathosting.com (or ftp.jattoe.com)
 #   FTP_USERNAME  your DirectAdmin / FTP user name
 #   FTP_PASSWORD  its password
+#   ADMIN_PASSWORD  password for the admin dashboard at /admin (optional)
 name: Deploy to jattoe.com
 
 on:
@@ -33,6 +34,11 @@ jobs:
         env:
           VITE_SITE_URL: https://jattoe.com
 
+      # Admin dashboard password (optional secret ADMIN_PASSWORD): only a salted hash is uploaded
+      - run: node scripts/admin-config.mjs dist/api/config.php
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+
       - name: Upload dist/ to public_html
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -43,3 +49,4 @@ jobs:
           server-dir: /domains/jattoe.com/public_html/
           exclude: |
             **/_redirects
+            api/data/**

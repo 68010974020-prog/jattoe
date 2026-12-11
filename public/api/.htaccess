@@ -1,0 +1,5 @@
+# Only the two endpoints are reachable; helpers and config are never served directly.
+<FilesMatch "^(_lib|config)\.php$">
+  Require all denied
+</FilesMatch>
+Options -Indexes

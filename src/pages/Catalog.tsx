@@ -10,6 +10,7 @@ import { useActorId } from '../store/authStore'
 import { customEquipmentService } from '../services/customEquipmentService'
 import { toast } from '../store/toastStore'
 import { thumbKey } from '../store/thumbStore'
+import { trackEvent } from '../lib/analytics'
 
 const ThumbnailRenderer = lazy(() => import('../components/three/ThumbnailRenderer'))
 
@@ -54,6 +55,7 @@ export default function Catalog() {
   const add = (p: Product) => {
     addProduct(p)
     toast(`เพิ่ม "${p.name}" ลงใน Designer แล้ว`)
+    trackEvent('add_item', p.name)
   }
   const inScene = (id: string) => countInScene.filter((i) => i.productId === id).length
   const allProducts = useMemo(() => [...mine, ...PRODUCTS], [mine])

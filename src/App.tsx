@@ -17,6 +17,7 @@ import { About, Contact, NotFound, Privacy, Terms } from './pages/InfoPages'
 
 // The 3D designer pulls in Three.js; load it on demand to keep the first page light.
 const Designer = lazy(() => import('./pages/Designer'))
+const Admin = lazy(() => import('./pages/Admin'))
 
 function ScrollManager() {
   const { pathname, hash } = useLocation()
@@ -80,6 +81,7 @@ export default function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="/admin" element={<Suspense fallback={<div className="grid min-h-[60vh] place-items-center"><Spinner /></div>}><Admin /></Suspense>} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

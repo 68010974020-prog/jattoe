@@ -16,6 +16,7 @@ import { calcBudget, decodeShare, encodeShare, formatTHB, sanitizeItems } from '
 import { sanitizeRoom } from '../lib/room'
 import { toast } from '../store/toastStore'
 import type { Design } from '../types'
+import { trackEvent } from '../lib/analytics'
 
 function ToolBtn({ onClick, title, disabled, active, children }: { onClick: () => void; title: string; disabled?: boolean; active?: boolean; children: ReactNode }) {
   return (
@@ -53,6 +54,7 @@ function SaveModal({ open, onClose }: { open: boolean; onClose: () => void }) {
       setDesignMeta({ designId: d.id, designName: d.name })
       markSaved()
       toast(`บันทึก "${d.name}" แล้ว`)
+      trackEvent('design_save')
       onClose()
     } catch (e) {
       setErr((e as Error).message)
@@ -149,6 +151,7 @@ function ShareModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const copy = async (text: string, kind: 'link' | 'json') => {
     try {
       await navigator.clipboard.writeText(text)
+      if (kind === 'link') trackEvent('share_link')
       setCopied(kind)
       setTimeout(() => setCopied(''), 1500)
     } catch {
@@ -285,6 +288,7 @@ export default function Designer() {
           a.download = `jattoe-${s.designName.replace(/\s+/g, '-')}.png`
           a.click()
           toast('ส่งออกภาพ PNG แล้ว')
+          trackEvent('export_png')
         } catch {
           toast('ส่งออกภาพไม่สำเร็จ', 'error')
         }

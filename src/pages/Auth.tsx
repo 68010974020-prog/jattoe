@@ -4,6 +4,7 @@ import { LogIn, UserPlus } from 'lucide-react'
 import { DemoNotice, ErrorBox, Logo } from '../components/ui'
 import { useAuth } from '../store/authStore'
 import { toast } from '../store/toastStore'
+import { trackEvent } from '../lib/analytics'
 
 function AuthShell({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   return (
@@ -86,6 +87,7 @@ export function Register() {
     try {
       const u = await register(email, pw, name)
       toast(`สมัครสมาชิกสำเร็จ ยินดีต้อนรับ ${u.displayName}`)
+      trackEvent('register')
       nav('/profile')
     } catch (e) {
       setErr((e as Error).message)

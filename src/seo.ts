@@ -209,6 +209,7 @@ export const PAGES: PageMeta[] = [
   // Personal pages: keep out of search results.
   { path: '/login', title: 'เข้าสู่ระบบ | JATTOE', description: 'เข้าสู่ระบบ JATTOE', h1: 'เข้าสู่ระบบ', intro: '', noindex: true },
   { path: '/register', title: 'สมัครสมาชิก | JATTOE', description: 'สมัครสมาชิก JATTOE', h1: 'สมัครสมาชิก', intro: '', noindex: true },
+  { path: '/admin', title: 'หลังบ้าน | JATTOE', description: 'สถิติการเข้าชมสำหรับผู้ดูแล', h1: 'หลังบ้าน', intro: '', noindex: true },
   { path: '/profile', title: 'โปรไฟล์ของฉัน | JATTOE', description: 'โปรไฟล์ผู้ใช้ JATTOE', h1: 'โปรไฟล์', intro: '', noindex: true },
   // One page per sample community setup.
   ...SAMPLE_SETUPS.map(
@@ -309,4 +310,4 @@ export function sitemapXml(today = new Date().toISOString().slice(0, 10)) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
 }
 
-export const robotsTxt = () => `User-agent: *\nAllow: /\nDisallow: /login\nDisallow: /register\nDisallow: /profile\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
+export const robotsTxt = () => `User-agent: *\nAllow: /\nDisallow: /login\nDisallow: /register\nDisallow: /profile\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`

@@ -8,6 +8,7 @@ import type { Category } from '../../types'
 import { useToast } from '../../store/toastStore'
 import { useThumbs } from '../../store/thumbStore'
 import { lazadaUrl, shopKeyword, shopeeUrl } from '../../lib/shop'
+import { trackEvent } from '../../lib/analytics'
 
 export function Logo({ size = 'md' }: { size?: 'sm' | 'md' }) {
   const box = size === 'sm' ? 'h-8 w-8' : 'h-9 w-9'
@@ -183,12 +184,13 @@ export function PageHeader({ eyebrow, title, text, actions }: { eyebrow?: string
 /** "Buy the real thing" links: opens a Shopee / Lazada search for a matching real product in a new tab. */
 export function ShopLinks({ item, compact = false, className = '' }: { item: { productId?: string; id?: string; name: string; shop?: string; custom?: boolean }; compact?: boolean; className?: string }) {
   const q = shopKeyword(item)
+  const click = (store: string) => () => trackEvent('shop_click', `${store}: ${q}`)
   const base = 'inline-flex items-center justify-center gap-1 rounded-lg font-medium transition hover:brightness-110'
   if (compact)
     return (
       <span className={`inline-flex gap-1 ${className}`}>
-        <a href={shopeeUrl(q)} target="_blank" rel="noopener noreferrer" title={`ค้นหา "${q}" บน Shopee`} className={`${base} bg-[#ee4d2d] px-1.5 py-0.5 text-[10px] text-white`}>Shopee</a>
-        <a href={lazadaUrl(q)} target="_blank" rel="noopener noreferrer" title={`ค้นหา "${q}" บน Lazada`} className={`${base} bg-[#0f146d] px-1.5 py-0.5 text-[10px] text-white ring-1 ring-white/20`}>Lazada</a>
+        <a href={shopeeUrl(q)} onClick={click('Shopee')} target="_blank" rel="noopener noreferrer" title={`ค้นหา "${q}" บน Shopee`} className={`${base} bg-[#ee4d2d] px-1.5 py-0.5 text-[10px] text-white`}>Shopee</a>
+        <a href={lazadaUrl(q)} onClick={click('Lazada')} target="_blank" rel="noopener noreferrer" title={`ค้นหา "${q}" บน Lazada`} className={`${base} bg-[#0f146d] px-1.5 py-0.5 text-[10px] text-white ring-1 ring-white/20`}>Lazada</a>
       </span>
     )
   return (
@@ -197,8 +199,8 @@ export function ShopLinks({ item, compact = false, className = '' }: { item: { p
         สินค้าจริงที่ใกล้เคียง: <span className="text-slate-200">{q}</span>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <a href={shopeeUrl(q)} target="_blank" rel="noopener noreferrer" className={`${base} bg-[#ee4d2d] px-3 py-2 text-xs text-white`}>ดูบน Shopee ↗</a>
-        <a href={lazadaUrl(q)} target="_blank" rel="noopener noreferrer" className={`${base} bg-[#0f146d] px-3 py-2 text-xs text-white ring-1 ring-white/20`}>ดูบน Lazada ↗</a>
+        <a href={shopeeUrl(q)} onClick={click('Shopee')} target="_blank" rel="noopener noreferrer" className={`${base} bg-[#ee4d2d] px-3 py-2 text-xs text-white`}>ดูบน Shopee ↗</a>
+        <a href={lazadaUrl(q)} onClick={click('Lazada')} target="_blank" rel="noopener noreferrer" className={`${base} bg-[#0f146d] px-3 py-2 text-xs text-white ring-1 ring-white/20`}>ดูบน Lazada ↗</a>
       </div>
       <p className="mt-1 text-[10px] text-slate-500">ลิงก์ค้นหาในร้านค้า ราคาจริงดูได้ในหน้าร้าน (ราคาในเว็บนี้เป็นตัวอย่าง)</p>
     </div>

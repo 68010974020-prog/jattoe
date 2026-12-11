@@ -12,6 +12,7 @@ import { Avatar } from '../components/layout/Navbar'
 import { SetupCard } from './Community'
 import { formatTHB } from '../lib/items'
 import { toast } from '../store/toastStore'
+import { trackEvent } from '../lib/analytics'
 
 const COLORS = ['#2f7bff', '#8b5cf6', '#06b6d4', '#ec4899', '#22c55e', '#f59e0b', '#ef4444', '#64748b']
 type Tab = 'profile' | 'designs' | 'bookmarks'
@@ -103,6 +104,7 @@ function DesignRow({ d, onChanged }: { d: Design; onChanged: () => void }) {
   const doPublish = async () => {
     const s = await communityService.publish(d, user.displayName, user.id, desc)
     toast('แชร์สู่ชุมชนแล้ว')
+    trackEvent('publish')
     setPublish(false)
     nav(`/community/${s.id}`)
   }

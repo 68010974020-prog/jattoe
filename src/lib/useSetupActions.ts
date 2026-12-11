@@ -7,6 +7,7 @@ import { useDesigner } from '../store/designerStore'
 import { toast } from '../store/toastStore'
 import { cloneItems } from './items'
 import { sanitizeRoom } from './room'
+import { trackEvent } from './analytics'
 
 /** Like / bookmark / remix actions for a community setup, persisted in localStorage. */
 export function useSetupActions(setup: CommunitySetup | null) {
@@ -37,6 +38,7 @@ export function useSetupActions(setup: CommunitySetup | null) {
     remix: () => {
       useDesigner.getState().loadItems(cloneItems(setup.items), { designId: null, designName: `Remix: ${setup.title}`, room: sanitizeRoom(setup.room) })
       toast(`Remix "${setup.title}" ไปที่ Designer แล้ว`)
+      trackEvent('remix', setup.title)
       nav('/designer')
     },
   }

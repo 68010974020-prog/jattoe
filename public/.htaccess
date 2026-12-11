@@ -1,4 +1,4 @@
-# JATJOE on Apache / LiteSpeed shared hosting (DirectAdmin, cPanel...)
+# JATTOE on Apache / LiteSpeed shared hosting (DirectAdmin, cPanel...)
 Options -MultiViews -Indexes
 DirectorySlash Off
 

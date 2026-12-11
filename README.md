@@ -1,4 +1,4 @@
-# JATJOE — Design Your Desk, Create Your Space.
+# JATTOE — Design Your Desk, Create Your Space.
 
 แพลตฟอร์มออกแบบโต๊ะคอมพิวเตอร์และ Workspace แบบ 3D (โปรเจกต์รายวิชา Digital Marketing & E-Commerce)
 

@@ -158,7 +158,7 @@ function ShareModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const downloadJson = () => {
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
-    a.download = `jatjoe-${designName.replace(/\s+/g, '-')}.json`
+    a.download = `jattoe-${designName.replace(/\s+/g, '-')}.json`
     a.click()
     URL.revokeObjectURL(a.href)
   }
@@ -282,7 +282,7 @@ export default function Designer() {
           const url = gl.domElement.toDataURL('image/png')
           const a = document.createElement('a')
           a.href = url
-          a.download = `jatjoe-${s.designName.replace(/\s+/g, '-')}.png`
+          a.download = `jattoe-${s.designName.replace(/\s+/g, '-')}.png`
           a.click()
           toast('ส่งออกภาพ PNG แล้ว')
         } catch {
@@ -301,7 +301,7 @@ export default function Designer() {
 
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-ink-950">
-      <h1 className="sr-only">ออกแบบโต๊ะคอม 3D ออนไลน์ — JATJOE Designer</h1>
+      <h1 className="sr-only">ออกแบบโต๊ะคอม 3D ออนไลน์ — JATTOE Designer</h1>
       {!preview && (
         <header className="z-20 flex h-14 shrink-0 items-center gap-2 border-b border-white/[0.06] bg-ink-900/90 px-2 backdrop-blur-xl sm:px-3">
           <div className="hidden sm:block"><Logo size="sm" /></div>

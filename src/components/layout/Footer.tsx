@@ -63,7 +63,7 @@ export default function Footer() {
       </div>
       <div className="border-t border-white/[0.06]">
         <div className="section flex flex-col gap-2 py-5 text-xs text-slate-500 md:flex-row md:items-center md:justify-between">
-          <span>© {new Date().getFullYear()} JATJOE · โปรเจกต์รายวิชา Digital Marketing & E-Commerce</span>
+          <span>© {new Date().getFullYear()} JATTOE · โปรเจกต์รายวิชา Digital Marketing & E-Commerce</span>
           <span>เวอร์ชันสาธิต: บัญชีและข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น · ราคาสินค้าทั้งหมดเป็นข้อมูลตัวอย่าง</span>
         </div>
       </div>

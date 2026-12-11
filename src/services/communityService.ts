@@ -45,7 +45,7 @@ export const communityService = {
       creator,
       creatorId,
       style: 'Minimal',
-      description: description.trim() || 'เซ็ตอัปจากผู้ใช้ JATJOE',
+      description: description.trim() || 'เซ็ตอัปจากผู้ใช้ JATTOE',
       items: design.items,
       room: design.room,
       baseLikes: 0,

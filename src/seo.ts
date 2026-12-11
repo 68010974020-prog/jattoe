@@ -8,7 +8,7 @@ import { CATEGORIES, PRODUCTS } from './data/catalog'
 import { GUIDES } from './data/guides'
 import { HOME_FAQ } from './data/faq'
 
-export const SITE_NAME = 'JATJOE'
+export const SITE_NAME = 'JATTOE'
 
 /** Public address of the site. Set VITE_SITE_URL when building (defaults to https://jattoe.com). */
 const nodeEnv = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
@@ -68,7 +68,7 @@ const categoryPages: PageMeta[] = CATEGORIES.map((c) => {
   const items = PRODUCTS.filter((p) => p.category === c.id)
   return {
     path: `/equipment/${c.id}`,
-    title: `${seo.title} | JATJOE`,
+    title: `${seo.title} | JATTOE`,
     description: `${seo.text} รวม ${items.length} รายการ ดูโมเดล 3D ลองวางบนโต๊ะ และกดไปดูสินค้าจริงบน Shopee / Lazada`,
     h1: `${c.label} สำหรับจัดโต๊ะคอม`,
     intro: seo.text,
@@ -100,8 +100,8 @@ const guidePages: PageMeta[] = GUIDES.map((g) => ({
       inLanguage: 'th',
       datePublished: g.updated,
       dateModified: g.updated,
-      author: { '@type': 'Organization', name: 'JATJOE' },
-      publisher: { '@type': 'Organization', name: 'JATJOE', logo: { '@type': 'ImageObject', url: '/favicon.svg' } },
+      author: { '@type': 'Organization', name: 'JATTOE' },
+      publisher: { '@type': 'Organization', name: 'JATTOE', logo: { '@type': 'ImageObject', url: '/favicon.svg' } },
       image: '/og-image.png',
       mainEntityOfPage: `/guides/${g.slug}`,
     },
@@ -115,10 +115,10 @@ const guidePages: PageMeta[] = GUIDES.map((g) => ({
 export const PAGES: PageMeta[] = [
   {
     path: '/',
-    title: 'JATJOE — ออกแบบโต๊ะคอม 3D ออนไลน์ฟรี จัดเซ็ตอัปเกมมิ่ง & Workspace',
+    title: 'JATTOE — ออกแบบโต๊ะคอม 3D ออนไลน์ฟรี จัดเซ็ตอัปเกมมิ่ง & Workspace',
     description:
-      'JATJOE เว็บจัดโต๊ะคอมแบบ 3D ออนไลน์ฟรี ลองวางจอ คีย์บอร์ด เมาส์ เก้าอี้ และตกแต่งห้องเกมมิ่งได้เหมือนจริง พร้อมคำนวณงบประมาณและลิงก์ไปดูสินค้าจริงบน Shopee / Lazada',
-    h1: 'ออกแบบโต๊ะคอม 3D ออนไลน์ฟรี กับ JATJOE',
+      'JATTOE เว็บจัดโต๊ะคอมแบบ 3D ออนไลน์ฟรี ลองวางจอ คีย์บอร์ด เมาส์ เก้าอี้ และตกแต่งห้องเกมมิ่งได้เหมือนจริง พร้อมคำนวณงบประมาณและลิงก์ไปดูสินค้าจริงบน Shopee / Lazada',
+    h1: 'ออกแบบโต๊ะคอม 3D ออนไลน์ฟรี กับ JATTOE',
     intro: 'จัดโต๊ะคอม โต๊ะเกมมิ่ง และห้องทำงานในฉาก 3 มิติ เลือกอุปกรณ์กว่า 100 ชิ้น ตกแต่งห้อง คำนวณงบ แล้วแชร์เซ็ตอัปให้เพื่อนดู',
     body: `<h2>คู่มือจัดโต๊ะคอม</h2><ul>${GUIDES.map((g) => `<li><a href="/guides/${g.slug}">${esc(g.h1)}</a></li>`).join('')}</ul>${faqHtml(HOME_FAQ)}`,
     schema: [faqSchema(HOME_FAQ)],
@@ -127,7 +127,7 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/designer',
-    title: 'ออกแบบโต๊ะคอม 3D ออนไลน์ — 3D Desk Designer | JATJOE',
+    title: 'ออกแบบโต๊ะคอม 3D ออนไลน์ — 3D Desk Designer | JATTOE',
     description:
       'เครื่องมือจัดโต๊ะคอม 3D ใช้ฟรีบนเบราว์เซอร์ ลากวางโต๊ะ จอ คีย์บอร์ด เคสคอม ไฟ RGB และของแต่งห้อง ปรับสีผนัง พื้น และแสงได้ บันทึกและแชร์ลิงก์ได้ทันที',
     h1: 'ออกแบบโต๊ะคอม 3D ออนไลน์',
@@ -137,7 +137,7 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/equipment',
-    title: 'อุปกรณ์จัดโต๊ะคอม จอ คีย์บอร์ด เมาส์ เก้าอี้เกมมิ่ง | JATJOE',
+    title: 'อุปกรณ์จัดโต๊ะคอม จอ คีย์บอร์ด เมาส์ เก้าอี้เกมมิ่ง | JATTOE',
     description:
       'รวมอุปกรณ์จัดโต๊ะคอมกว่า 100 รายการ ทั้งโต๊ะ จอมอนิเตอร์ คีย์บอร์ด เมาส์ ลำโพง ไมค์ เก้าอี้ และของแต่งห้อง ดูโมเดล 3D แล้วกดไปหาสินค้าจริงบน Shopee และ Lazada',
     h1: 'อุปกรณ์จัดโต๊ะคอมและของแต่งห้อง',
@@ -147,9 +147,9 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/community',
-    title: 'ไอเดียจัดโต๊ะคอม เซ็ตอัปเกมมิ่ง มินิมอล Work From Home | JATJOE',
+    title: 'ไอเดียจัดโต๊ะคอม เซ็ตอัปเกมมิ่ง มินิมอล Work From Home | JATTOE',
     description:
-      'รวมไอเดียจัดโต๊ะคอมจากชุมชน JATJOE ทั้งสายเกมมิ่ง มินิมอล Work From Home นักศึกษา และครีเอเตอร์ ดูแบบ 3D และกด Remix ไปแต่งต่อเองได้',
+      'รวมไอเดียจัดโต๊ะคอมจากชุมชน JATTOE ทั้งสายเกมมิ่ง มินิมอล Work From Home นักศึกษา และครีเอเตอร์ ดูแบบ 3D และกด Remix ไปแต่งต่อเองได้',
     h1: 'ไอเดียจัดโต๊ะคอมจากชุมชน',
     intro: 'เซ็ตอัปโต๊ะคอมสายเกมมิ่ง มินิมอล Work From Home นักศึกษา และครีเอเตอร์ เปิดดูแบบ 3D แล้ว Remix ได้ทันที',
     priority: 0.8,
@@ -157,7 +157,7 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/guides',
-    title: 'คู่มือจัดโต๊ะคอม วิธีจัดโต๊ะเกมมิ่ง เลือกจอ จัดโต๊ะงบน้อย | JATJOE',
+    title: 'คู่มือจัดโต๊ะคอม วิธีจัดโต๊ะเกมมิ่ง เลือกจอ จัดโต๊ะงบน้อย | JATTOE',
     description: 'รวมคู่มือจัดโต๊ะคอม วิธีจัดโต๊ะให้นั่งสบาย เช็กลิสต์โต๊ะเกมมิ่ง วิธีเลือกจอคอม จัดโต๊ะงบน้อยสำหรับนักศึกษา และไอเดียโต๊ะมินิมอล',
     h1: 'คู่มือจัดโต๊ะคอม',
     intro: 'บทความแนะนำการจัดโต๊ะคอมและห้องทำงาน อ่านแล้วลองจัดใน 3D ได้ทันที',
@@ -170,7 +170,7 @@ export const PAGES: PageMeta[] = [
   ...categoryPages,
   {
     path: '/budget',
-    title: 'คำนวณงบจัดโต๊ะคอม วางแผนงบเซ็ตอัป | JATJOE',
+    title: 'คำนวณงบจัดโต๊ะคอม วางแผนงบเซ็ตอัป | JATTOE',
     description: 'คำนวณงบประมาณจัดโต๊ะคอมและห้องเกมมิ่ง ดูราคารวม งบคงเหลือ และสัดส่วนค่าใช้จ่ายแต่ละหมวด ก่อนซื้อจริง',
     h1: 'คำนวณงบจัดโต๊ะคอม',
     intro: 'ตั้งงบ ดูยอดรวม และปรับจำนวนอุปกรณ์ได้ในหน้าเดียว',
@@ -179,8 +179,8 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/custom',
-    title: 'สร้างอุปกรณ์เอง ใส่ขนาดและรูปได้ | JATJOE',
-    description: 'เพิ่มอุปกรณ์ที่ไม่มีในรายการ กำหนดขนาด สี ราคา และรูป แล้วนำไปวางในฉาก 3D ของ JATJOE',
+    title: 'สร้างอุปกรณ์เอง ใส่ขนาดและรูปได้ | JATTOE',
+    description: 'เพิ่มอุปกรณ์ที่ไม่มีในรายการ กำหนดขนาด สี ราคา และรูป แล้วนำไปวางในฉาก 3D ของ JATTOE',
     h1: 'สร้างอุปกรณ์ของคุณเอง',
     intro: 'กำหนดชื่อ ขนาด สี ราคา และรูป แล้วนำไปจัดวางใน 3D Designer',
     priority: 0.5,
@@ -188,34 +188,34 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/about',
-    title: 'เกี่ยวกับ JATJOE — แพลตฟอร์มออกแบบโต๊ะคอม 3D',
-    description: 'JATJOE คือแพลตฟอร์มที่ช่วยให้การออกแบบโต๊ะคอมพิวเตอร์เป็นเรื่องง่าย สร้าง Workspace ในแบบของตัวเองและวางแผนงบก่อนซื้อจริง',
-    h1: 'เกี่ยวกับ JATJOE',
+    title: 'เกี่ยวกับ JATTOE — แพลตฟอร์มออกแบบโต๊ะคอม 3D',
+    description: 'JATTOE คือแพลตฟอร์มที่ช่วยให้การออกแบบโต๊ะคอมพิวเตอร์เป็นเรื่องง่าย สร้าง Workspace ในแบบของตัวเองและวางแผนงบก่อนซื้อจริง',
+    h1: 'เกี่ยวกับ JATTOE',
     intro: 'แพลตฟอร์มออกแบบโต๊ะคอมพิวเตอร์และ Workspace แบบ 3D',
     priority: 0.5,
     changefreq: 'yearly',
   },
   {
     path: '/contact',
-    title: 'ติดต่อ JATJOE',
-    description: 'ติดต่อทีมงาน JATJOE ส่งคำถาม ข้อเสนอแนะ หรือติดตามช่องทางโซเชียล',
+    title: 'ติดต่อ JATTOE',
+    description: 'ติดต่อทีมงาน JATTOE ส่งคำถาม ข้อเสนอแนะ หรือติดตามช่องทางโซเชียล',
     h1: 'ติดต่อเรา',
-    intro: 'ส่งข้อความถึงทีมงาน JATJOE',
+    intro: 'ส่งข้อความถึงทีมงาน JATTOE',
     priority: 0.3,
     changefreq: 'yearly',
   },
-  { path: '/privacy', title: 'นโยบายความเป็นส่วนตัว | JATJOE', description: 'นโยบายความเป็นส่วนตัวของ JATJOE', h1: 'นโยบายความเป็นส่วนตัว', intro: '', priority: 0.2, changefreq: 'yearly' },
-  { path: '/terms', title: 'ข้อตกลงการใช้งาน | JATJOE', description: 'ข้อตกลงการใช้งานของ JATJOE', h1: 'ข้อตกลงการใช้งาน', intro: '', priority: 0.2, changefreq: 'yearly' },
+  { path: '/privacy', title: 'นโยบายความเป็นส่วนตัว | JATTOE', description: 'นโยบายความเป็นส่วนตัวของ JATTOE', h1: 'นโยบายความเป็นส่วนตัว', intro: '', priority: 0.2, changefreq: 'yearly' },
+  { path: '/terms', title: 'ข้อตกลงการใช้งาน | JATTOE', description: 'ข้อตกลงการใช้งานของ JATTOE', h1: 'ข้อตกลงการใช้งาน', intro: '', priority: 0.2, changefreq: 'yearly' },
   // Personal pages: keep out of search results.
-  { path: '/login', title: 'เข้าสู่ระบบ | JATJOE', description: 'เข้าสู่ระบบ JATJOE', h1: 'เข้าสู่ระบบ', intro: '', noindex: true },
-  { path: '/register', title: 'สมัครสมาชิก | JATJOE', description: 'สมัครสมาชิก JATJOE', h1: 'สมัครสมาชิก', intro: '', noindex: true },
-  { path: '/profile', title: 'โปรไฟล์ของฉัน | JATJOE', description: 'โปรไฟล์ผู้ใช้ JATJOE', h1: 'โปรไฟล์', intro: '', noindex: true },
+  { path: '/login', title: 'เข้าสู่ระบบ | JATTOE', description: 'เข้าสู่ระบบ JATTOE', h1: 'เข้าสู่ระบบ', intro: '', noindex: true },
+  { path: '/register', title: 'สมัครสมาชิก | JATTOE', description: 'สมัครสมาชิก JATTOE', h1: 'สมัครสมาชิก', intro: '', noindex: true },
+  { path: '/profile', title: 'โปรไฟล์ของฉัน | JATTOE', description: 'โปรไฟล์ผู้ใช้ JATTOE', h1: 'โปรไฟล์', intro: '', noindex: true },
   // One page per sample community setup.
   ...SAMPLE_SETUPS.map(
     (s): PageMeta => ({
       path: `/community/${s.id}`,
-      title: `${s.title} — ไอเดียจัดโต๊ะคอมสาย ${s.style} | JATJOE`,
-      description: `${s.description} ดูแบบ 3D อุปกรณ์ ${s.items.length} ชิ้น พร้อมลิงก์สินค้าจริง และกด Remix ไปแต่งต่อใน JATJOE`,
+      title: `${s.title} — ไอเดียจัดโต๊ะคอมสาย ${s.style} | JATTOE`,
+      description: `${s.description} ดูแบบ 3D อุปกรณ์ ${s.items.length} ชิ้น พร้อมลิงก์สินค้าจริง และกด Remix ไปแต่งต่อใน JATTOE`,
       h1: s.title,
       intro: s.description,
       priority: 0.6,
@@ -226,8 +226,8 @@ export const PAGES: PageMeta[] = [
 
 export const NOT_FOUND: PageMeta = {
   path: '',
-  title: 'ไม่พบหน้าที่ต้องการ | JATJOE',
-  description: 'ไม่พบหน้าที่คุณต้องการใน JATJOE',
+  title: 'ไม่พบหน้าที่ต้องการ | JATTOE',
+  description: 'ไม่พบหน้าที่คุณต้องการใน JATTOE',
   h1: 'ไม่พบหน้า',
   intro: '',
   noindex: true,
@@ -239,11 +239,11 @@ export const metaFor = (path: string) => PAGES.find((p) => p.path === (path.repl
 /** Structured data (schema.org) for the home page. */
 export function jsonLd() {
   return [
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, alternateName: 'jatjoe', url: `${SITE_URL}/`, inLanguage: 'th' },
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, alternateName: 'jattoe', url: `${SITE_URL}/`, inLanguage: 'th' },
     {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: 'JATJOE 3D Desk Designer',
+      name: 'JATTOE 3D Desk Designer',
       url: `${SITE_URL}/designer`,
       applicationCategory: 'DesignApplication',
       operatingSystem: 'Web browser',

@@ -39,7 +39,7 @@ export function GuideDetail() {
         <span className="text-slate-300">{g.keyword}</span>
       </nav>
       <h1 className="text-3xl font-bold leading-tight tracking-tight md:text-4xl">{g.h1}</h1>
-      <p className="mt-2 text-xs text-slate-500">ทีมงาน JATJOE · อัปเดต {fmtDate(g.updated)}</p>
+      <p className="mt-2 text-xs text-slate-500">ทีมงาน JATTOE · อัปเดต {fmtDate(g.updated)}</p>
       <p className="mt-5 text-base leading-relaxed text-slate-300">{g.intro}</p>
 
       <div className="mt-6 flex flex-wrap gap-2">

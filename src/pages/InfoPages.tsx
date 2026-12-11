@@ -6,7 +6,7 @@ import { read, write } from '../services/storage'
 import { toast } from '../store/toastStore'
 
 export const ABOUT_TEXT =
-  'JATJOE คือแพลตฟอร์มที่ช่วยให้การออกแบบโต๊ะคอมพิวเตอร์เป็นเรื่องง่าย ทุกคนสามารถสร้าง Workspace ในแบบของตัวเอง ทดลองจัดวางอุปกรณ์ และวางแผนงบประมาณก่อนซื้อจริง'
+  'JATTOE คือแพลตฟอร์มที่ช่วยให้การออกแบบโต๊ะคอมพิวเตอร์เป็นเรื่องง่าย ทุกคนสามารถสร้าง Workspace ในแบบของตัวเอง ทดลองจัดวางอุปกรณ์ และวางแผนงบประมาณก่อนซื้อจริง'
 
 export function About() {
   const pillars = [
@@ -16,7 +16,7 @@ export function About() {
   ]
   return (
     <div className="section py-12">
-      <PageHeader eyebrow="About Us" title="เกี่ยวกับ JATJOE" />
+      <PageHeader eyebrow="About Us" title="เกี่ยวกับ JATTOE" />
       <div className="glass rounded-3xl p-8 md:p-12">
         <p className="text-xl leading-relaxed text-slate-100 md:text-2xl" data-testid="about-text">{ABOUT_TEXT}</p>
       </div>
@@ -30,7 +30,7 @@ export function About() {
         ))}
       </div>
       <div className="card mt-8 p-6">
-        <h2 className="font-semibold">ฟังก์ชันหลักของ JATJOE</h2>
+        <h2 className="font-semibold">ฟังก์ชันหลักของ JATTOE</h2>
         <ul className="mt-3 grid gap-2 text-sm text-slate-300 sm:grid-cols-2">
           <li><Link className="hover:text-white" to="/designer">• 3D Desk Setup Designer</Link></li>
           <li><Link className="hover:text-white" to="/equipment">• Equipment Catalog</Link></li>
@@ -67,7 +67,7 @@ export function Contact() {
   }
   return (
     <div className="section py-12">
-      <PageHeader eyebrow="Contact" title="ติดต่อเรา" text="มีคำถาม ข้อเสนอแนะ หรืออยากร่วมงานกับ JATJOE ส่งข้อความถึงทีมงานได้เลย" />
+      <PageHeader eyebrow="Contact" title="ติดต่อเรา" text="มีคำถาม ข้อเสนอแนะ หรืออยากร่วมงานกับ JATTOE ส่งข้อความถึงทีมงานได้เลย" />
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <form className="card space-y-4 p-6" onSubmit={submit}>
           {sent ? (
@@ -103,12 +103,12 @@ export function Contact() {
           <div className="card p-6">
             <Mail className="mb-2 h-5 w-5 text-primary-light" />
             <h3 className="font-semibold">ช่องทางติดต่อ</h3>
-            <p className="mt-1 text-sm text-slate-400">ทีมงานโปรเจกต์ JATJOE (รายวิชา Digital Marketing & E-Commerce) ใช้แบบฟอร์มด้านซ้ายเพื่อฝากข้อความ</p>
+            <p className="mt-1 text-sm text-slate-400">ทีมงานโปรเจกต์ JATTOE (รายวิชา Digital Marketing & E-Commerce) ใช้แบบฟอร์มด้านซ้ายเพื่อฝากข้อความ</p>
           </div>
           <div id="social" className="card scroll-mt-24 p-6">
             <MessageCircle className="mb-2 h-5 w-5 text-secondary" />
             <h3 className="font-semibold">โซเชียลมีเดีย</h3>
-            <p className="mt-1 text-sm text-slate-400">ช่องทาง Facebook, Instagram, TikTok และ YouTube ของ JATJOE กำลังจะเปิดตัว ติดตามประกาศได้ที่หน้านี้</p>
+            <p className="mt-1 text-sm text-slate-400">ช่องทาง Facebook, Instagram, TikTok และ YouTube ของ JATTOE กำลังจะเปิดตัว ติดตามประกาศได้ที่หน้านี้</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {['Facebook', 'Instagram', 'TikTok', 'YouTube'].map((s) => <span key={s} className="chip">{s} · เร็ว ๆ นี้</span>)}
             </div>
@@ -156,7 +156,7 @@ export function Terms() {
       eyebrow="Terms of Service"
       title="ข้อกำหนดการใช้งาน"
       sections={[
-        ['ลักษณะของบริการ', 'JATJOE เวอร์ชันนี้เป็นต้นแบบเพื่อการศึกษา ใช้สำหรับทดลองออกแบบโต๊ะคอมพิวเตอร์และวางแผนงบประมาณเท่านั้น'],
+        ['ลักษณะของบริการ', 'JATTOE เวอร์ชันนี้เป็นต้นแบบเพื่อการศึกษา ใช้สำหรับทดลองออกแบบโต๊ะคอมพิวเตอร์และวางแผนงบประมาณเท่านั้น'],
         ['ราคาและข้อมูลสินค้า', 'ชื่อสินค้าและราคาทั้งหมดเป็นข้อมูลตัวอย่าง ไม่ใช่ราคาจริงจากร้านค้า และไม่ใช่ข้อเสนอขาย กรุณาตรวจสอบราคาจริงกับผู้ขายก่อนซื้อ'],
         ['บัญชีผู้ใช้', 'ระบบบัญชีเป็นเดโมที่เก็บข้อมูลในเบราว์เซอร์ ไม่ควรใช้รหัสผ่านเดียวกับบริการอื่น'],
         ['เนื้อหาของผู้ใช้', 'ความคิดเห็นและดีไซน์ที่คุณสร้างเป็นของคุณ กรุณาใช้ถ้อยคำสุภาพและไม่ละเมิดสิทธิ์ผู้อื่น'],

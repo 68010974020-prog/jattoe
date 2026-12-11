@@ -12,14 +12,14 @@ import { lazadaUrl, shopKeyword, shopeeUrl } from '../../lib/shop'
 export function Logo({ size = 'md' }: { size?: 'sm' | 'md' }) {
   const box = size === 'sm' ? 'h-8 w-8' : 'h-9 w-9'
   return (
-    <Link to="/" className="flex items-center gap-2.5" aria-label="JATJOE หน้าแรก">
+    <Link to="/" className="flex items-center gap-2.5" aria-label="JATTOE หน้าแรก">
       <span className={`${box} grid place-items-center rounded-xl bg-gradient-to-br from-primary to-secondary shadow-lg shadow-primary/30`}>
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="white" aria-hidden>
           <path d="M3 13h18v2H3zM5 15h1.6v5H5zM17.4 15H19v5h-1.6zM7 5h10v6.5H7z" />
         </svg>
       </span>
       <span className="font-display text-lg font-extrabold tracking-tight">
-        JAT<span className="text-gradient">JOE</span>
+        JAT<span className="text-gradient">TOE</span>
       </span>
     </Link>
   )

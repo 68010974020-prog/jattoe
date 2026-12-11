@@ -16,7 +16,7 @@ const SEO_BLOCK = /<!--seo-->[\s\S]*?<!--\/seo-->/
 function seo(): Plugin {
   let outDir = 'dist'
   return {
-    name: 'jatjoe-seo',
+    name: 'jattoe-seo',
     configResolved(c) {
       outDir = c.build.outDir
     },

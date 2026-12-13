@@ -2,14 +2,14 @@ import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 're
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   Check, CircleAlert, CircleCheck, CircuitBoard, Cpu as CpuIcon, ExternalLink, Fan, Gpu as GpuIcon, HardDrive, MemoryStick, Monitor,
-  PcCase as CaseIcon, Plus, PlugZap, RotateCcw, Search, Share2, ShoppingCart, Sparkles, TriangleAlert, X, Zap,
+  ArrowRight, PcCase as CaseIcon, Plus, PlugZap, RotateCcw, Search, Share2, ShoppingCart, Sparkles, TriangleAlert, X, Zap,
 } from 'lucide-react'
 import { DemoNotice, Modal, PageHeader } from '../components/ui'
 import {
   PARTS, PRICE_DATE, SLOTS,
   type AnyPart, type Cooler, type Cpu, type Gpu, type Mobo, type PcCase, type PcSlot, type Psu, type Ram, type Storage,
 } from '../data/pcParts'
-import { PC_PRESETS } from '../data/pcPresets'
+import { PC_PRESETS, PRESET_GROUPS, type PcPreset, type PresetGroup } from '../data/pcPresets'
 import { analyze, decodeBuild, encodeBuild, incompatibility, resolve, SHOPS, shopQuery, type Resolved } from '../lib/pcBuild'
 import { formatTHB } from '../lib/items'
 import { MAX_DRIVES, usePcBuild } from '../store/pcBuildStore'
@@ -17,7 +17,7 @@ import { useDesigner } from '../store/designerStore'
 import { toast } from '../store/toastStore'
 import { trackEvent } from '../lib/analytics'
 import type { Product } from '../types'
-import { usePcThumbs } from '../store/pcThumbStore'
+import { usePcThumbs, type ThumbJob } from '../store/pcThumbStore'
 import type { PartHit } from '../components/three/PcParts3D'
 
 // Three.js parts load on demand so the list shows up first.
@@ -133,6 +133,74 @@ function PartThumb({ slot, id, size = 'h-14 w-14' }: { slot: PcSlot; id: string;
   )
 }
 
+/* ------------------------------ Presets ------------------------------ */
+
+const shortCpu = (n: string) => n.replace(/^(AMD|Intel)\s+/, '').replace(/^Core\s+/, '')
+
+function PresetCard({ p, onLoad }: { p: PcPreset; onLoad: (p: PcPreset) => void }) {
+  const r = useMemo(() => resolve(p.build), [p.build])
+  const total = useMemo(() => analyze(p.build).total, [p.build])
+  const url = usePcThumbs((s) => s.map[`build:${p.id}`])
+  const specs = [r.cpu && shortCpu(r.cpu.name), r.gpu ? r.gpu.model : 'กราฟิกในตัว', r.ram && `${r.ram.size}GB ${r.ram.mem}`].filter(Boolean) as string[]
+  return (
+    <button
+      onClick={() => onLoad(p)}
+      className="card card-hover group flex w-64 shrink-0 snap-start flex-col overflow-hidden text-left sm:w-auto"
+    >
+      <div className="relative aspect-[4/3] bg-[radial-gradient(ellipse_at_center,rgba(139,92,246,0.14),transparent_70%)]">
+        {url ? (
+          <img src={url} alt={`คอมสเปค ${p.name}`} className="h-full w-full object-contain p-2 transition duration-300 group-hover:scale-105" draggable={false} />
+        ) : (
+          <div className="grid h-full place-items-center"><CaseIcon className="h-8 w-8 text-slate-700" /></div>
+        )}
+        <span className="absolute left-2.5 top-2.5 rounded-full bg-ink-950/70 px-2 py-0.5 text-[10px] font-semibold text-primary-light backdrop-blur">{p.tag}</span>
+      </div>
+      <div className="flex flex-1 flex-col p-3 pt-2">
+        <div className="text-sm font-semibold text-slate-100">{p.name}</div>
+        <p className="mt-0.5 line-clamp-2 text-xs text-slate-400">{p.text}</p>
+        <div className="mt-2 flex flex-wrap gap-1">
+          {specs.map((x) => <span key={x} className="rounded-md bg-white/[0.05] px-1.5 py-0.5 text-[10px] text-slate-300">{x}</span>)}
+        </div>
+        <div className="mt-auto flex items-center justify-between pt-3">
+          <span className="text-sm font-semibold tabular-nums text-slate-100">≈ {formatTHB(total)}</span>
+          <span className="flex items-center gap-1 text-xs font-medium text-primary-light">ใช้สเปคนี้ <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" /></span>
+        </div>
+      </div>
+    </button>
+  )
+}
+
+function PresetGallery({ group, setGroup, onLoad }: { group: PresetGroup | 'all'; setGroup: (g: PresetGroup | 'all') => void; onLoad: (p: PcPreset) => void }) {
+  const list = group === 'all' ? PC_PRESETS : PC_PRESETS.filter((p) => p.group === group)
+  const chip = (id: PresetGroup | 'all', label: string, n: number) => (
+    <button
+      key={id}
+      onClick={() => setGroup(id)}
+      aria-pressed={group === id}
+      className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${group === id ? 'bg-primary text-white' : 'bg-white/[0.05] text-slate-300 hover:bg-white/10'}`}
+    >
+      {label} <span className={group === id ? 'text-white/70' : 'text-slate-500'}>{n}</span>
+    </button>
+  )
+  return (
+    <section className="mb-8" aria-label="สเปคคอมสำเร็จรูป">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 className="flex items-center gap-2 text-base font-semibold text-slate-100"><Sparkles className="h-4 w-4 text-primary-light" />สเปคสำเร็จรูป</h2>
+          <p className="text-xs text-slate-400">จัดมาให้แล้ว เข้ากันได้ทุกชิ้น กดเลือกแล้วปรับต่อเองได้</p>
+        </div>
+      </div>
+      <div className="-mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        {chip('all', 'ทั้งหมด', PC_PRESETS.length)}
+        {PRESET_GROUPS.map((g) => chip(g.id, g.label, PC_PRESETS.filter((p) => p.group === g.id).length))}
+      </div>
+      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 xl:grid-cols-4">
+        {list.map((p) => <PresetCard key={p.id} p={p} onLoad={onLoad} />)}
+      </div>
+    </section>
+  )
+}
+
 /* ------------------------------ Picker ------------------------------ */
 
 function Picker({ slot, r, current, onPick, onClose }: { slot: PcSlot; r: Resolved; current?: string; onPick: (id: string) => void; onClose: () => void }) {
@@ -231,7 +299,12 @@ export default function PcBuilder() {
   const removeDrive = usePcBuild((s) => s.removeDrive)
   const load = usePcBuild((s) => s.load)
   const clear = usePcBuild((s) => s.clear)
+  const editUid = usePcBuild((s) => s.editUid)
+  const setEditUid = usePcBuild((s) => s.setEditUid)
   const addProduct = useDesigner((s) => s.addProduct)
+  const updateItem = useDesigner((s) => s.updateItem)
+  const editing = useDesigner((s) => (editUid ? s.items.find((i) => i.uid === editUid) : undefined))
+  const [group, setGroup] = useState<PresetGroup | 'all'>('all')
   const navigate = useNavigate()
   const { search } = useLocation()
   const [picking, setPicking] = useState<PcSlot | null>(null)
@@ -257,12 +330,24 @@ export default function PcBuilder() {
     ...(['cooler', 'psu', 'case'] as const).flatMap((s) => (r[s] ? [{ slot: s as PcSlot, part: r[s] as AnyPart }] : [])),
   ]
 
-  // Pictures for what is on screen: chosen parts first, then the open list.
-  const thumbQueue = useMemo(
-    () => [...chosen, ...(picking ? PARTS[picking].map((part) => ({ slot: picking, part })) : [])],
+  // Pictures for what is on screen: chosen parts first, then the ready-made builds, then the open list.
+  const thumbQueue = useMemo<ThumbJob[]>(
+    () => [
+      ...chosen,
+      ...(group === 'all' ? PC_PRESETS : PC_PRESETS.filter((p) => p.group === group)).map((p) => ({ key: p.id, build: p.build })),
+      ...PC_PRESETS.map((p) => ({ key: p.id, build: p.build })),
+      ...(picking ? PARTS[picking].map((part) => ({ slot: picking, part })) : []),
+    ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [build, picking],
+    [build, picking, group],
   )
+
+  const loadPreset = (p: PcPreset) => {
+    load(p.build)
+    toast(`โหลดสเปค “${p.name}” แล้ว ปรับต่อได้เลย`, 'success')
+    trackEvent('pc_preset', p.id)
+    document.getElementById('pc-build')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   const pick = (id: string) => {
     if (!picking) return
@@ -293,25 +378,37 @@ export default function PcBuilder() {
     }
   }
 
+  // Saves the computer into the room: updates the one being edited, otherwise adds a new one.
   const toDesk = () => {
     if (!r.case) return
     const k = r.case
-    const product: Product = {
-      id: `pcb-${k.id}`,
-      name: `คอมประกอบ ${r.gpu ? r.gpu.model : r.cpu ? r.cpu.name.replace(/^(AMD|Intel)\s+/, '') : ''} · ${k.name}`.replace(/\s+·\s+$/, ''),
-      category: 'pccase',
-      kind: 'pccase',
-      price: a.total,
-      size: { w: k.dim.w, h: k.dim.h, d: k.dim.d },
-      color: k.color,
-      shop: k.name,
-      description: chosen.map(({ part }) => part.name).join(' · '),
+    const snapshot = { ...build, storage: [...build.storage] }
+    const name = `คอมประกอบ ${r.gpu ? r.gpu.model : r.cpu ? shortCpu(r.cpu.name) : ''} · ${k.name}`.replace(/\s+·\s+$/, '')
+    const size = { w: k.dim.w, h: k.dim.h, d: k.dim.d }
+    if (editing) {
+      updateItem(editing.uid, { name, price: a.total, size, color: k.color, pcBuild: snapshot })
+      toast('อัปเดตคอมในห้องแล้ว', 'success')
+    } else {
+      const product: Product = {
+        id: `pcb-${k.id}`,
+        name,
+        category: 'pccase',
+        kind: 'pccase',
+        price: a.total,
+        size,
+        color: k.color,
+        shop: k.name,
+        description: chosen.map(({ part }) => part.name).join(' · '),
+        pcBuild: snapshot,
+      }
+      addProduct(product)
+      toast('วางคอมลงในห้องแล้ว ลากย้ายตำแหน่งได้เลย', 'success')
     }
-    addProduct(product)
+    setEditUid(null)
     trackEvent('pc_to_designer', k.name)
-    toast('วางคอมบนโต๊ะแล้ว ลากย้ายตำแหน่งได้เลย', 'success')
     navigate('/designer')
   }
+  const complete = !!(r.cpu && r.mobo && r.ram && r.storage.length && r.psu && r.case) && errors.length === 0
 
   return (
     <div className="section pt-10 pb-16">
@@ -327,30 +424,17 @@ export default function PcBuilder() {
         }
       />
 
-      {/* Presets */}
-      <div className="mb-6">
-        <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-200"><Sparkles className="h-4 w-4 text-primary-light" />เริ่มจากสเปคแนะนำ แล้วปรับต่อเองได้</div>
-        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-6">
-          {PC_PRESETS.map((p) => {
-            const total = analyze(p.build).total
-            return (
-              <button
-                key={p.id}
-                onClick={() => { load(p.build); toast(`โหลดสเปค “${p.name}” แล้ว`, 'success'); trackEvent('pc_preset', p.id) }}
-                className="card card-hover w-56 shrink-0 snap-start p-3 text-left sm:w-auto"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold">{p.name}</span>
-                  <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary-light">{p.tag}</span>
-                </div>
-                <p className="mt-1 line-clamp-2 text-xs text-slate-400">{p.text}</p>
-                <div className="mt-2 text-sm font-semibold tabular-nums text-slate-100">≈ {formatTHB(total)}</div>
-              </button>
-            )
-          })}
+      {editing && (
+        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm">
+          <CaseIcon className="h-4 w-4 shrink-0 text-primary-light" />
+          <span className="text-slate-200">กำลังแก้สเปค <b className="text-white">{editing.name}</b> ที่อยู่ในห้อง</span>
+          <button className="ml-auto text-xs text-slate-400 underline-offset-2 hover:text-white hover:underline" onClick={() => setEditUid(null)}>เลิกแก้ (จัดเป็นเครื่องใหม่)</button>
         </div>
-      </div>
+      )}
 
+      <PresetGallery group={group} setGroup={setGroup} onLoad={loadPreset} />
+
+      <h2 id="pc-build" className="mb-3 flex scroll-mt-24 items-center gap-2 text-base font-semibold text-slate-100"><CpuIcon className="h-4 w-4 text-primary-light" />จัดสเปคของคุณ</h2>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* Slots */}
         <div className="space-y-3">
@@ -500,10 +584,20 @@ export default function PcBuilder() {
 
           {/* Actions */}
           <div className="card space-y-2 p-5">
+            {complete && (
+              <div className="mb-1 flex items-start gap-2 rounded-lg bg-emerald-400/10 p-3 text-xs text-emerald-200">
+                <CircleCheck className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>สเปคครบและเข้ากันได้แล้ว บันทึกไว้ในเครื่องอัตโนมัติ วางลงในห้องแล้วไปจัดโต๊ะต่อได้เลย</span>
+              </div>
+            )}
             <button className="btn-primary w-full" onClick={toDesk} disabled={!r.case}>
-              <CaseIcon className="h-4 w-4" />วางคอมเครื่องนี้บนโต๊ะ 3D
+              <CaseIcon className="h-4 w-4" />{editing ? 'อัปเดตคอมในห้อง แล้วไปจัดห้องต่อ' : 'บันทึก แล้วไปจัดห้องต่อ'}
             </button>
-            {!r.case && <p className="text-center text-xs text-slate-500">เลือกเคสก่อน แล้ววางลงในห้อง 3D ได้</p>}
+            {!r.case ? (
+              <p className="text-center text-xs text-slate-500">เลือกเคสก่อน แล้ววางลงในห้อง 3D ได้</p>
+            ) : (
+              <p className="text-center text-xs text-slate-500">คอมจะไปอยู่ในห้อง 3D พร้อมชิ้นส่วนข้างในตามสเปคนี้</p>
+            )}
             <div className="grid grid-cols-2 gap-2">
               <button className="btn-secondary" onClick={copyList} disabled={!chosen.length}><ShoppingCart className="h-4 w-4" />คัดลอกรายการ</button>
               <button className="btn-secondary" onClick={share} disabled={!chosen.length}><Share2 className="h-4 w-4" />แชร์ลิงก์</button>

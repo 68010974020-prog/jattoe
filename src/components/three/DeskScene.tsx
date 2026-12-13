@@ -1015,7 +1015,7 @@ function ItemNode({
     >
       <group ref={liftRef}>
         <WallAware item={item} room={wallRoom} keep={selected}>
-          <EquipmentModel kind={item.kind} size={item.size} color={item.color} seed={item.uid} />
+          <EquipmentModel kind={item.kind} size={item.size} color={item.color} seed={item.uid} pcBuild={item.pcBuild} image={item.image} />
         </WallAware>
       </group>
       <mesh ref={shadowRef} geometry={UNIT_PLANE} material={shadowMat} scale={[sizeA[0], sizeA[1], 1]} {...haloProps} raycast={() => null} renderOrder={1} visible={false} />
@@ -1520,7 +1520,7 @@ function StaticItems({ items, room }: { items: SceneItem[]; room?: RoomSettings 
       {items.map((item) => (
         <group key={item.uid} position={item.position} rotation={item.rotation} scale={item.scale}>
           <WallAware item={item} room={room}>
-            <EquipmentModel kind={item.kind} size={item.size} color={item.color} seed={item.uid} />
+            <EquipmentModel kind={item.kind} size={item.size} color={item.color} seed={item.uid} pcBuild={item.pcBuild} image={item.image} />
           </WallAware>
         </group>
       ))}

@@ -1,5 +1,10 @@
-import { Link } from 'react-router-dom'
-import { Copy, MousePointer2, Trash2, Wallet } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useRef } from 'react'
+import { Copy, Cpu, ImagePlus, MousePointer2, Trash2, Wallet } from 'lucide-react'
+import { ART_PRESETS, artThumb, fileToArt } from '../three/artPresets'
+import { toast } from '../../store/toastStore'
+import { resolve } from '../../lib/pcBuild'
+import { usePcBuild } from '../../store/pcBuildStore'
 import { useDesigner } from '../../store/designerStore'
 import { calcBudget, formatTHB } from '../../lib/items'
 import { categoryLabel } from '../../data/catalog'
@@ -10,6 +15,75 @@ import RoomPanel from './RoomPanel'
 
 const SWATCHES = ['#16181d', '#f1f1f1', '#2b2d35', '#5b6170', '#b08358', '#e8e4dc', '#2f7bff', '#8b5cf6', '#ec4899', '#22c55e', '#f59e0b', '#ef4444']
 const DEG = 180 / Math.PI
+
+const SCREEN_KINDS = new Set(['monitor', 'monitorUltrawide', 'laptop', 'tv', 'phone'])
+const PICTURE_KINDS = new Set([...SCREEN_KINDS, 'poster', 'frame'])
+
+/** Pick the wallpaper of a screen or the picture in a poster / photo frame. */
+function PictureSection({ item, onPick }: { item: SceneItem; onPick: (image: string | undefined) => void }) {
+  const file = useRef<HTMLInputElement>(null)
+  const screen = SCREEN_KINDS.has(item.kind)
+  const own = item.image?.startsWith('data:')
+  const tile = (active: boolean) =>
+    `relative aspect-[16/10] overflow-hidden rounded-lg ring-2 transition ${active ? 'ring-primary' : 'ring-transparent hover:ring-white/30'}`
+  const upload = async (f?: File) => {
+    if (!f) return
+    if (!f.type.startsWith('image/')) return toast('เลือกไฟล์รูปภาพนะ (JPG, PNG, WebP)', 'error')
+    try {
+      onPick(await fileToArt(f))
+      toast('ใส่รูปของคุณแล้ว', 'success')
+    } catch {
+      toast('อ่านไฟล์รูปนี้ไม่ได้ ลองรูปอื่นดูนะ', 'error')
+    }
+  }
+  return (
+    <section>
+      <h3 className="mb-2 text-xs font-semibold text-slate-300">{screen ? 'วอลเปเปอร์หน้าจอ' : 'ภาพในกรอบ'}</h3>
+      <div className="grid grid-cols-3 gap-1.5">
+        <button className={`${tile(!item.image)} grid place-items-center bg-white/[0.05] text-[10px] text-slate-300`} onClick={() => onPick(undefined)} title="ค่าเริ่มต้น">
+          ค่าเริ่มต้น
+        </button>
+        {ART_PRESETS.map((a) => (
+          <button key={a.id} className={tile(item.image === a.id)} onClick={() => onPick(a.id)} title={a.label} aria-label={a.label}>
+            <img src={artThumb(a.id)} alt="" className="h-full w-full object-cover" draggable={false} />
+          </button>
+        ))}
+        <button
+          className={`${tile(!!own)} grid place-items-center bg-white/[0.05] text-slate-300`}
+          onClick={() => file.current?.click()}
+          title="ใช้รูปของคุณเอง"
+        >
+          {own ? <img src={item.image} alt="" className="h-full w-full object-cover" draggable={false} /> : <span className="flex flex-col items-center gap-0.5 text-[10px]"><ImagePlus className="h-4 w-4" />รูปของคุณ</span>}
+        </button>
+      </div>
+      <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} />
+      <p className="mt-1.5 text-[11px] text-slate-500">รูปของคุณเก็บไว้ในเครื่องนี้เท่านั้น ไม่ได้อัปโหลดขึ้นเซิร์ฟเวอร์</p>
+    </section>
+  )
+}
+
+/** A computer made in the PC Builder: its parts, and a way back to change them. */
+function PcBuildSection({ item }: { item: SceneItem }) {
+  const navigate = useNavigate()
+  const r = resolve(item.pcBuild!)
+  const parts = [r.cpu, r.gpu, r.ram, r.mobo, ...r.storage, r.cooler, r.psu, r.case].filter(Boolean) as { id: string; name: string }[]
+  const edit = () => {
+    const pc = usePcBuild.getState()
+    pc.load(item.pcBuild!)
+    pc.setEditUid(item.uid)
+    navigate('/pc-builder')
+  }
+  return (
+    <section>
+      <h3 className="mb-2 text-xs font-semibold text-slate-300">ชิ้นส่วนในเครื่อง</h3>
+      <ul className="mb-3 space-y-1 text-xs text-slate-300">
+        {parts.map((p, i) => <li key={`${p.id}-${i}`} className="truncate">{p.name}</li>)}
+      </ul>
+      <button className="btn-secondary w-full" onClick={edit}><Cpu className="h-4 w-4" />แก้สเปคเครื่องนี้</button>
+      <p className="mt-1.5 text-[11px] text-slate-500">ลิงก์ร้านค้าของแต่ละชิ้นอยู่ในหน้าจัดสเปคคอม</p>
+    </section>
+  )
+}
 
 function SceneSummary() {
   const items = useDesigner((s) => s.items)
@@ -107,7 +181,11 @@ export default function PropertiesPanel() {
         </div>
       </div>
 
-      {item.kind !== 'window' && (
+      {PICTURE_KINDS.has(item.kind) && <PictureSection item={item} onPick={(image) => set({ image })} />}
+
+      {item.pcBuild && <PcBuildSection item={item} />}
+
+      {item.kind !== 'window' && !item.pcBuild && (
         <section>
           <h3 className="mb-2 text-xs font-semibold text-slate-300">ซื้อของจริง</h3>
           <ShopLinks item={item} />

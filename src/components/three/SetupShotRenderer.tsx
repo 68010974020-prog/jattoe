@@ -67,7 +67,7 @@ function Shooter({ job }: { job: ShotJob }) {
       {job.items.map((item) => (
         <group key={item.uid} position={item.position} rotation={item.rotation} scale={item.scale}>
           <WallAware item={item} room={job.room}>
-            <EquipmentModel kind={item.kind} size={item.size} color={item.color} seed={item.uid} />
+            <EquipmentModel kind={item.kind} size={item.size} color={item.color} seed={item.uid} pcBuild={item.pcBuild} image={item.image} />
           </WallAware>
         </group>
       ))}

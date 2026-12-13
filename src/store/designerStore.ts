@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { createJSONStorage, persist } from 'zustand/middleware'
+import { toast } from './toastStore'
 import type { Product, RoomSettings, SceneItem } from '../types'
 import { SAMPLE_DESIGN } from '../data/setups'
 import { cloneItems, itemFromProduct } from '../lib/items'
@@ -43,6 +44,23 @@ interface DesignerState {
   setBudget: (n: number) => void
   markSaved: () => void
 }
+
+// localStorage that tells the user when it is full instead of failing silently (work would be lost on reload).
+let warnedFull = 0
+const safeStorage = createJSONStorage(() => ({
+  getItem: (k: string) => localStorage.getItem(k),
+  removeItem: (k: string) => localStorage.removeItem(k),
+  setItem: (k: string, v: string) => {
+    try {
+      localStorage.setItem(k, v)
+    } catch {
+      if (Date.now() - warnedFull > 15000) {
+        warnedFull = Date.now()
+        toast('พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม ห้องล่าสุดยังไม่ถูกบันทึก ลองลบรูปที่อัปโหลดเองหรือดีไซน์เก่าที่ไม่ใช้', 'error')
+      }
+    }
+  },
+}))
 
 const snapshot = (items: SceneItem[]) => items.map((i) => ({ ...i }))
 
@@ -162,6 +180,7 @@ export const useDesigner = create<DesignerState>()(
     {
       name: 'jatto:workspace',
       version: 4,
+      storage: safeStorage,
       // v1 workspaces had no room: give them the default room.
       // v3: the default room became bright; a room still on the old navy default gets the new one
       // (rooms the user recoloured are left alone).

@@ -302,8 +302,14 @@ function ShareModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const room = useDesigner((s) => s.room)
   const [copied, setCopied] = useState<'' | 'link' | 'json'>('')
   const payload = { v: 2, name: designName, items, room }
-  const url = `${location.origin}/designer?share=${encodeShare(payload)}`
+  // Your own pictures are too big for a link: the link keeps preset pictures only (the JSON keeps everything).
+  const own = items.filter((i) => i.image?.startsWith('data:')).length
+  const linkItems = own ? items.map((i) => (i.image?.startsWith('data:') ? { ...i, image: undefined } : i)) : items
+  const url = `${location.origin}/designer?share=${encodeShare({ ...payload, items: linkItems })}`
   const json = JSON.stringify(payload, null, 2)
+  const jsonShown = own
+    ? JSON.stringify(payload, (k, v) => (k === 'image' && typeof v === 'string' && v.startsWith('data:') ? `(รูปของคุณ ${Math.round(v.length / 1024)} KB)` : v), 2)
+    : json
   const copy = async (text: string, kind: 'link' | 'json') => {
     try {
       await navigator.clipboard.writeText(text)
@@ -331,6 +337,11 @@ function ShareModal({ open, onClose }: { open: boolean; onClose: () => void }) {
           {copied === 'link' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied === 'link' ? 'คัดลอกแล้ว' : 'คัดลอก'}
         </button>
       </div>
+      {own > 0 && (
+        <p className="mt-2 text-xs text-amber-300/90">
+          รูปที่คุณอัปโหลดเอง ({own} ชิ้น) ไม่ได้ไปกับลิงก์ เพราะใหญ่เกินไป คนที่เปิดลิงก์จะเห็นภาพเริ่มต้นแทน ถ้าอยากส่งรูปไปด้วย ให้ส่งไฟล์ .json ด้านล่าง
+        </p>
+      )}
       <div className="mt-5 flex items-center justify-between">
         <span className="label mb-0">JSON ({items.length} ชิ้น)</span>
         <div className="flex gap-1">
@@ -338,7 +349,7 @@ function ShareModal({ open, onClose }: { open: boolean; onClose: () => void }) {
           <button className="btn-ghost px-2 py-1 text-xs" onClick={downloadJson}><Download className="h-3.5 w-3.5" /> ดาวน์โหลด .json</button>
         </div>
       </div>
-      <pre className="scrollbar-thin mt-2 max-h-48 overflow-auto rounded-xl bg-ink-950 p-3 text-xs text-slate-400">{json}</pre>
+      <pre className="scrollbar-thin mt-2 max-h-48 overflow-auto rounded-xl bg-ink-950 p-3 text-xs text-slate-400">{jsonShown}</pre>
     </Modal>
   )
 }

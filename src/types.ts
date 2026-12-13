@@ -1,3 +1,5 @@
+import type { PcBuild } from './lib/pcBuild'
+
 export type Category =
   | 'desk'
   | 'monitor'
@@ -109,6 +111,8 @@ export interface Product {
   shop?: string
   /** true for user-made custom equipment */
   custom?: boolean
+  /** A computer made in the PC Builder: the parts inside this case. */
+  pcBuild?: PcBuild
 }
 
 export type Vec3 = [number, number, number]
@@ -128,6 +132,10 @@ export interface SceneItem {
   rotation: Vec3
   scale: Vec3
   custom?: boolean
+  /** A computer made in the PC Builder: the parts inside this case (shown in 3D). */
+  pcBuild?: PcBuild
+  /** Picture on a screen (wallpaper) or poster: a preset id (`art:<id>`) or a data URL. */
+  image?: string
 }
 
 export type FloorStyle = 'wood' | 'darkwood' | 'tile' | 'carpet' | 'concrete'

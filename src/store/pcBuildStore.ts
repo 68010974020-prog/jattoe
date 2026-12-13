@@ -10,6 +10,9 @@ interface PcBuildState {
   removeDrive: (index: number) => void
   load: (b: PcBuild) => void
   clear: () => void
+  /** The computer in the room designer being edited (its scene item uid), if any. */
+  editUid: string | null
+  setEditUid: (uid: string | null) => void
 }
 
 export const MAX_DRIVES = 4
@@ -23,6 +26,8 @@ export const usePcBuild = create<PcBuildState>()(
       removeDrive: (index) => set((s) => ({ build: { ...s.build, storage: s.build.storage.filter((_, i) => i !== index) } })),
       load: (b) => set({ build: { ...b, storage: [...b.storage] } }),
       clear: () => set({ build: EMPTY_BUILD }),
+      editUid: null,
+      setEditUid: (uid) => set({ editUid: uid }),
     }),
     { name: 'jatto:pcbuild', version: 1 },
   ),

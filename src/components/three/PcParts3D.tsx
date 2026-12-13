@@ -62,13 +62,28 @@ export function boardLayout(form: FormFactor) {
   }
 }
 
+/** Colour scheme of a board series (heatsinks, covers, accent stripe, RGB on the I/O cover). */
+function boardStyle(m?: Mobo): { heat: string; accent: string; stripe?: string; rgb?: boolean } {
+  const n = m?.name ?? ''
+  if (m?.white) return { heat: '#eef0f3', accent: '#c9ccd3', stripe: '#9ca3af', rgb: /AORUS|ICE/.test(n) }
+  if (/ROG|HERO|STRIX/.test(n)) return { heat: '#2b2e35', accent: '#1c1e23', stripe: '#e11d48', rgb: true }
+  if (/TUF/.test(n)) return { heat: '#3b3d39', accent: '#2a2c29', stripe: '#eab308' }
+  if (/CARBON/.test(n)) return { heat: '#17181c', accent: '#111215', stripe: '#3f444f', rgb: true }
+  if (/TOMAHAWK/.test(n)) return { heat: '#5b616b', accent: '#3c4049', stripe: '#a3a9b3' }
+  if (/AORUS|MASTER/.test(n)) return { heat: '#3a3f48', accent: '#22252b', stripe: '#f97316', rgb: /MASTER/.test(n) }
+  if (/PRIME/.test(n)) return { heat: '#d3d7dd', accent: '#9aa3ae', stripe: '#2563eb' }
+  if (/ASRock/.test(n)) return { heat: '#4b5563', accent: '#374151', stripe: '#3b82f6' }
+  return { heat: '#3d424d', accent: '#4a505c' }
+}
+
 export function MoboModel({ m, ghost }: { m?: Mobo; ghost?: boolean }) {
   const form = m?.form ?? 'ATX'
   const L = boardLayout(form)
   const white = !!m?.white
-  const heat = white ? '#eef0f3' : '#3d424d'
-  const accent = white ? '#c9ccd3' : '#4a505c'
-  const premium = !!m && /ROG|AORUS|CARBON|HERO|MASTER|TOMAHAWK|TUF/.test(m.name)
+  const style = boardStyle(m)
+  const heat = style.heat
+  const accent = style.accent
+  const premium = !!style.rgb
   const brushed = brushedTexture()
   if (ghost)
     return (
@@ -104,6 +119,14 @@ export function MoboModel({ m, ghost }: { m?: Mobo; ghost?: boolean }) {
       {/* rear I/O cover */}
       <R s={[0.024, 0.11, 0.028]} p={[0.012, -0.065, 0.014]} r={0.003} c={accent} metal={0.55} rough={0.35} rmap={brushed} />
       {premium && <B s={[0.0008, 0.07, 0.003]} p={[0.0245, -0.065, 0.024]} c={RGB[0]} glow={2} />}
+      {/* series accent stripes on the VRM and chipset covers */}
+      {style.stripe && (
+        <>
+          <B s={[0.0006, 0.004, 0.08]} p={[0.0124, s.y + 0.045, s.z - 0.006]} c={style.stripe} metal={0.5} rough={0.35} />
+          <B s={[0.0006, 0.07, 0.004]} p={[0.0124, s.y - 0.008, s.z - 0.045]} c={style.stripe} metal={0.5} rough={0.35} />
+          {!itx && <B s={[0.0006, 0.004, 0.05]} p={[0.0104, -L.h + 0.075, L.w - 0.052]} c={style.stripe} metal={0.5} rough={0.35} />}
+        </>
+      )}
       {/* RAM slots with latches */}
       {Array.from({ length: L.ramSlots }, (_, i) => (
         <group key={i}>
@@ -149,16 +172,32 @@ export function CpuModel({ cpu }: { cpu: Cpu }) {
 
 const RAM_GLOW = ['#8b5cf6', '#6366f1', '#3b82f6', '#22d3ee', '#ec4899', '#a855f7']
 
+/** Heat-spreader look of a RAM line: height, colours and the shape of the light bar. */
+function ramStyle(ram: Ram) {
+  const n = ram.name
+  if (/Dominator/.test(n)) return { tall: 0.056, body: '#2a2c33', edge: '#d1d5db', two: true }
+  if (/Trident/.test(n)) return { tall: 0.044, body: '#1a1b20', edge: '#c0c4cc', two: true }
+  if (/Renegade/.test(n)) return { tall: 0.042, body: '#1c1d22', edge: '#c0c4cc', two: false }
+  if (/Lancer|Delta/.test(n)) return { tall: 0.044, body: ram.white ? WHITE : '#202228', edge: '#6b7280', two: false }
+  return { tall: ram.rgb ? 0.044 : 0.034, body: ram.white ? WHITE : ram.mem === 'DDR4' ? '#25272e' : '#1c1e24', edge: ram.white ? '#cbd5e1' : '#4a4f5a', two: false }
+}
+
 export function RamStick({ ram, i = 0 }: { ram: Ram; i?: number }) {
-  const tall = ram.rgb ? 0.044 : 0.034
-  const body = ram.white ? WHITE : ram.mem === 'DDR4' ? '#25272e' : '#1c1e24'
-  const edge = ram.white ? '#cbd5e1' : '#4a4f5a'
+  const st = ramStyle(ram)
+  const tall = st.tall
+  const body = st.body
+  const edge = st.edge
   return (
     <group>
       <B s={[0.03, 0.133, 0.0012]} p={[0.015, 0, 0]} c="#1f6f3a" rough={0.6} />
       <R s={[tall - 0.004, 0.131, 0.0068]} p={[(tall - 0.004) / 2 + 0.003, 0, 0]} r={0.0012} c={body} metal={0.6} rough={0.32} rmap={brushedTexture()} />
-      {/* angled accent line on the spreader */}
-      <B s={[0.002, 0.07, 0.007]} p={[tall * 0.55, 0.02, 0]} rot={[0, 0, 0.5]} c={edge} metal={0.7} rough={0.25} />
+      {st.two ? (
+        // two-tone spreader: a brushed silver panel over the dark body
+        <R s={[tall * 0.42, 0.125, 0.0072]} p={[tall * 0.42, 0, 0]} r={0.001} c={edge} metal={0.85} rough={0.22} rmap={brushedTexture()} />
+      ) : (
+        /* angled accent line on the spreader */
+        <B s={[0.002, 0.07, 0.007]} p={[tall * 0.55, 0.02, 0]} rot={[0, 0, 0.5]} c={edge} metal={0.7} rough={0.25} />
+      )}
       {ram.rgb ? (
         // diffuser with a colour gradient along the stick
         RAM_GLOW.map((_, k) => (
@@ -193,11 +232,28 @@ export function gpuDims(g: Gpu) {
   return { len, height, thick }
 }
 
+/** Look of a card line: shroud colour, accent colour, RGB edge, angled plates. */
+function gpuStyle(g: Gpu) {
+  const n = g.name
+  const chipAccent = g.chip === 'NVIDIA' ? '#76b900' : g.chip === 'AMD' ? '#e11d2a' : '#0ea5e9'
+  if (g.white) return { shroud: WHITE, accent: '#cbd5e1', rgb: true, plates: '#f8fafc' }
+  if (/Astral|ROG/.test(n)) return { shroud: '#1c1e23', accent: '#9ca3af', rgb: true, plates: '#2e3138' }
+  if (/TUF/.test(n)) return { shroud: '#2b2c2a', accent: '#8a8f99', rgb: false, plates: '#3d3f3b' }
+  if (/GAMING TRIO/.test(n)) return { shroud: '#17181c', accent: '#b91c1c', rgb: true, plates: '#2a2c33' }
+  if (/NITRO/.test(n)) return { shroud: '#2a2d33', accent: '#c0c4cc', rgb: true, plates: '#9aa0aa' }
+  if (/Red Devil/.test(n)) return { shroud: '#1a1a1d', accent: '#dc2626', rgb: true, plates: '#2a1416' }
+  if (/PULSE/.test(n)) return { shroud: '#202125', accent: '#dc2626', rgb: false, plates: '#2c2d33' }
+  if (/GAMING OC|AORUS/.test(n)) return { shroud: '#1d1f24', accent: '#f97316', rgb: true, plates: '#2c2f36' }
+  if (/Limited Edition/.test(n)) return { shroud: '#141518', accent: '#e5e7eb', rgb: false, plates: '#141518' }
+  return { shroud: g.chip === 'AMD' ? '#24262e' : g.chip === 'Intel' ? '#2b2f3a' : '#202228', accent: chipAccent, rgb: false, plates: undefined as string | undefined }
+}
+
 export function GpuModel({ g, bad }: { g: Gpu; bad?: boolean }) {
   const { len, height, thick } = gpuDims(g)
-  const shroud = bad ? BAD : g.white ? WHITE : g.chip === 'AMD' ? '#24262e' : g.chip === 'Intel' ? '#2b2f3a' : '#202228'
+  const st = gpuStyle(g)
+  const shroud = bad ? BAD : st.shroud
   const finCol = g.white ? '#d5d9df' : '#6b7280'
-  const accent = g.chip === 'NVIDIA' ? '#76b900' : g.chip === 'AMD' ? '#e11d2a' : '#0ea5e9'
+  const accent = st.accent
   const fans = len > 0.27 ? 3 : 2
   const fanSize = Math.min(0.095, (len - 0.02) / fans - 0.004)
   const brushed = brushedTexture()
@@ -220,11 +276,55 @@ export function GpuModel({ g, bad }: { g: Gpu; bad?: boolean }) {
       {Array.from({ length: fans }, (_, i) => (
         <Fan3D key={i} size={fanSize} depth={0.012} axis="y" frame={shroud} p={[x0, -thick - 0.001, 0.01 + fanSize / 2 + i * (fanSize + 0.006)]} />
       ))}
-      {/* edge facing the glass: light bar and maker accent */}
-      <B s={[0.002, thick * 0.22, len * 0.5]} p={[height + 0.005, -thick * 0.84, len * 0.42]} c={RGB[0]} glow={2.4} />
-      <B s={[0.0015, thick * 0.1, len * 0.16]} p={[height + 0.005, -thick * 0.84, len * 0.82]} c={accent} glow={1} />
+      {/* angled shroud plates between the fans (the look of each card line) */}
+      {st.plates && !bad &&
+        Array.from({ length: fans + 1 }, (_, i) => (
+          <B key={i} s={[height * 0.5, 0.003, 0.012]} p={[x0 + (i % 2 ? height * 0.18 : -height * 0.18), -thick - 0.0005, 0.006 + i * (fanSize + 0.006)]} rot={[0, i % 2 ? 0.5 : -0.5, 0]} c={st.plates!} metal={0.6} rough={0.3} />
+        ))}
+      {/* edge facing the glass: light bar (RGB lines) or a plain accent strip */}
+      {st.rgb ? (
+        <B s={[0.002, thick * 0.22, len * 0.62]} p={[height + 0.005, -thick * 0.84, len * 0.4]} c={RGB[0]} glow={2.4} />
+      ) : (
+        <B s={[0.0015, thick * 0.12, len * 0.62]} p={[height + 0.005, -thick * 0.84, len * 0.4]} c={shroud} metal={0.6} rough={0.3} />
+      )}
+      <B s={[0.0015, thick * 0.1, len * 0.16]} p={[height + 0.0055, -thick * 0.84, len * 0.82]} c={accent} glow={st.rgb ? 1 : 0.4} />
       {/* power connector on the top edge */}
       <B s={[0.012, 0.008, 0.018]} p={[height - 0.01, 0.006, len * 0.62]} c={DARKER} />
+    </group>
+  )
+}
+
+/* ------------------------------ Cable bundles ------------------------------ */
+
+/**
+ * A power cable as separate sleeved strands side by side (like real 24-pin / 8-pin cables),
+ * spread along `axis`, held by a comb in the middle, ending in a rubber grommet on the tray.
+ */
+function CableBundle({ points, n, r, spread, axis, color, comb }: { points: V3[]; n: number; r: number; spread: number; axis: 0 | 1 | 2; color: string; comb: string }) {
+  const strands = Array.from({ length: n }, (_, i) => {
+    const off = (i - (n - 1) / 2) * spread
+    return points.map((q) => {
+      const v = [...q] as V3
+      v[axis] += off
+      return v
+    })
+  })
+  const mid = points[Math.floor(points.length / 2)]
+  const end = points[points.length - 1]
+  const width = spread * n + 0.004
+  const sz: V3 = [0.004, 0.004, 0.004]
+  sz[axis] = width
+  const gz: V3 = [0.003, 0.012, 0.012]
+  gz[axis] = width + 0.008
+  return (
+    <group>
+      {strands.map((pts, i) => (
+        <Cable key={i} points={pts} r={r} color={color} />
+      ))}
+      {/* cable comb */}
+      <B s={sz} p={mid} c={comb} rough={0.5} />
+      {/* rubber grommet where the cable goes behind the tray */}
+      <R s={gz} p={[end[0] + 0.002, end[1], end[2]]} r={0.0015} c="#0b0c0f" rough={0.9} />
     </group>
   )
 }
@@ -523,7 +623,7 @@ type Hit = { slot: PcSlot; label: string } | null
 /**
  * Clickable part: a hover outline from its real bounds, and events that stop at the nearest part.
  */
-function Part({ slot, label, hover, setHover, onSlot, children }: { slot: PcSlot; label: string; hover: Hit; setHover: (h: Hit) => void; onSlot?: (s: PcSlot) => void; children: ReactNode }) {
+function Part({ slot, label, hover, setHover, onSlot, children }: { slot: PcSlot; label: string; hover?: Hit; setHover?: (h: Hit) => void; onSlot?: (s: PcSlot) => void; children: ReactNode }) {
   const ref = useRef<THREE.Group>(null)
   const active = hover?.slot === slot && hover.label === label
   const [box, setBox] = useState<{ p: V3; s: V3 } | null>(null)
@@ -536,6 +636,8 @@ function Part({ slot, label, hover, setHover, onSlot, children }: { slot: PcSlot
     const s = b.getSize(new THREE.Vector3())
     setBox({ p: [c.x, c.y, c.z], s: [s.x + 0.006, s.y + 0.006, s.z + 0.006] })
   }, [active])
+  // Without a hover handler the build is only shown (thumbnails, the room designer): no pointer events.
+  if (!setHover) return <group>{children}</group>
   return (
     <>
       <group
@@ -571,7 +673,7 @@ function Part({ slot, label, hover, setHover, onSlot, children }: { slot: PcSlot
  * Parts that do not fit are drawn red. The root has no transform, so world space = case space
  * (origin at the floor centre of the case).
  */
-export function PcBuildModel({ r, hover, setHover, onSlot }: { r: Resolved; hover: Hit; setHover: (h: Hit) => void; onSlot?: (s: PcSlot) => void }) {
+export function PcBuildModel({ r, hover, setHover, onSlot, lights = true }: { r: Resolved; hover?: Hit; setHover?: (h: Hit) => void; onSlot?: (s: PcSlot) => void; lights?: boolean }) {
   const k = r.case
   const { W, H, D } = caseDims(k)
   const form = r.mobo?.form ?? 'ATX'
@@ -594,6 +696,7 @@ export function PcBuildModel({ r, hover, setHover, onSlot }: { r: Resolved; hove
   const bays = r.storage.filter((s) => !s.kind.startsWith('NVMe'))
 
   const cable = r.mobo?.white || (k && isLight(k.color)) ? '#e5e7eb' : '#1a1b20'
+  const combCol = cable === '#e5e7eb' ? '#cbd5e1' : '#0d0e11'
   const rgbLight = useMemo(() => !!(r.ram?.rgb || r.cooler?.rgb), [r.ram, r.cooler])
 
   return (
@@ -601,7 +704,7 @@ export function PcBuildModel({ r, hover, setHover, onSlot }: { r: Resolved; hove
       <CaseShell
         k={k}
         ghost={!k}
-        onPointer={{
+        onPointer={setHover && {
           onPointerOver: (e) => { e.stopPropagation(); setHover({ slot: 'case', label: k?.name ?? 'เคส' }); document.body.style.cursor = 'pointer' },
           onPointerOut: () => { setHover(null); document.body.style.cursor = '' },
           onClick: (e) => { e.stopPropagation(); onSlot?.('case') },
@@ -715,25 +818,36 @@ export function PcBuildModel({ r, hover, setHover, onSlot }: { r: Resolved; hove
 
       {/* sleeved power cables: 24-pin, CPU 8-pin, GPU power (routed behind the tray) */}
       {r.mobo && (
-        <Cable
-          r={0.008}
+        // 24-pin: 12 strands side by side, out of the connector, round the board edge, into the tray
+        <CableBundle
+          n={12}
+          r={0.0019}
+          spread={0.0042}
+          axis={1}
           color={cable}
+          comb={combCol}
           points={[
             [trayX + 0.012, sock[1] - 0.02, rear + L.w - 0.004],
-            [trayX + 0.03, sock[1] - 0.03, rear + L.w + 0.018],
-            [trayX + 0.012, sock[1] - 0.05, rear + L.w + 0.04],
-            [trayX - 0.006, sock[1] - 0.06, rear + L.w + 0.045],
+            [trayX + 0.026, sock[1] - 0.02, rear + L.w + 0.008],
+            [trayX + 0.02, sock[1] - 0.02, rear + L.w + 0.026],
+            [trayX - 0.004, sock[1] - 0.02, rear + L.w + 0.034],
           ]}
         />
       )}
       {r.mobo && (
-        <Cable
-          r={0.0045}
+        // CPU 8-pin: 4 strands from the top-left corner up into the top grommet
+        <CableBundle
+          n={4}
+          r={0.0019}
+          spread={0.0042}
+          axis={2}
           color={cable}
+          comb={combCol}
           points={[
             [trayX + 0.012, boardTop - 0.008, rear + 0.03],
-            [trayX + 0.02, Math.min(H - 0.012, boardTop + 0.012), rear + 0.034],
-            [trayX - 0.006, Math.min(H - 0.014, boardTop + 0.014), rear + 0.045],
+            [trayX + 0.02, Math.min(H - 0.014, boardTop + 0.006), rear + 0.03],
+            [trayX + 0.01, Math.min(H - 0.012, boardTop + 0.012), rear + 0.03],
+            [trayX - 0.004, Math.min(H - 0.012, boardTop + 0.012), rear + 0.03],
           ]}
         />
       )}
@@ -741,15 +855,25 @@ export function PcBuildModel({ r, hover, setHover, onSlot }: { r: Resolved; hove
         const gx = trayX + 0.004 + Math.min(gpuDims(r.gpu).height, room - 0.004) - 0.01
         const gy = boardTop + L.pcieY + 0.012
         const gz = rear + 0.002 + (r.gpu.length / 1000) * 0.62
+        const front = rear + L.w
+        // 12V-2x6 on newer NVIDIA cards (one slim bundle), 8-pin strands otherwise
+        const strands = r.gpu.chip === 'NVIDIA' && r.gpu.power > 200 ? 6 : r.gpu.power > 225 ? 8 : 4
         return (
-          <Cable
-            r={0.005}
+          <CableBundle
+            n={strands}
+            r={0.0017}
+            spread={0.0036}
+            axis={0}
             color={cable}
+            comb={combCol}
+            // Up out of the connector, then forward just above the card to the grommet at the board's front edge
+            // (never across the RAM or the board).
             points={[
-              [gx, gy, gz],
-              [gx - 0.01, gy + 0.03, gz + 0.01],
-              [trayX + 0.02, gy + 0.045, gz + 0.03],
-              [trayX - 0.006, gy + 0.04, gz + 0.035],
+              [gx - 0.01, gy, gz],
+              [gx - 0.012, gy + 0.018, gz + 0.01],
+              [gx - 0.02, gy + 0.02, Math.max(gz + 0.03, front - 0.02)],
+              [trayX + 0.02, gy + 0.02, front + 0.012],
+              [trayX - 0.004, gy + 0.02, front + 0.016],
             ]}
           />
         )
@@ -765,9 +889,13 @@ export function PcBuildModel({ r, hover, setHover, onSlot }: { r: Resolved; hove
 
       {/* inside glow when there is RGB */}
       {/* light inside the case so the parts read through the glass */}
-      <pointLight position={[W / 2 - 0.03, H * 0.62, D * 0.15]} intensity={0.45} distance={1.2} decay={1} color="#ffffff" />
-      <pointLight position={[W / 2 - 0.03, H * 0.2, -D * 0.2]} intensity={0.25} distance={0.8} decay={1} color="#ffffff" />
-      {rgbLight && <pointLight position={[0, H * 0.6, 0]} intensity={0.35} distance={0.6} decay={1} color="#a78bfa" />}
+      {lights && (
+        <>
+          <pointLight position={[W / 2 - 0.03, H * 0.62, D * 0.15]} intensity={0.45} distance={1.2} decay={1} color="#ffffff" />
+          <pointLight position={[W / 2 - 0.03, H * 0.2, -D * 0.2]} intensity={0.25} distance={0.8} decay={1} color="#ffffff" />
+          {rgbLight && <pointLight position={[0, H * 0.6, 0]} intensity={0.35} distance={0.6} decay={1} color="#a78bfa" />}
+        </>
+      )}
     </group>
   )
 }

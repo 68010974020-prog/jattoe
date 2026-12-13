@@ -42,6 +42,19 @@ export function defaultPosition(product: Product, items: SceneItem[], room: Room
     const [x, z] = clampToRoom(fake, spot[0], spot[1] + ROOM_BACK + 0.6, room)
     return [+x.toFixed(3), 0, +z.toFixed(3)]
   }
+  if (product.kind === 'pccase' && product.pcBuild) {
+    // A computer from the PC Builder stands on the floor beside the desk (right side first, then left).
+    const desk = items.find((i) => i.category === 'desk')
+    const half = product.size.w / 200
+    const fake = { size: product.size, scale: [1, 1, 1] as Vec3, rotation: [0, 0, 0] as Vec3 }
+    if (!desk) return [0.7, 0, 0.2]
+    const dw = ((desk.size.w / 100) * desk.scale[0]) / 2
+    const taken = (x: number) => items.some((i) => i.kind === 'pccase' && i.position[1] < 0.01 && Math.abs(i.position[0] - x) < 0.25)
+    const right = desk.position[0] + dw + half + 0.06
+    const left = desk.position[0] - dw - half - 0.06
+    const [x, z] = clampToRoom(fake, taken(right) && !taken(left) ? left : right, desk.position[2], room)
+    return [+x.toFixed(3), 0, +z.toFixed(3)]
+  }
   const jitter = () => +(Math.random() * 0.3 - 0.15).toFixed(3)
   if (product.category === 'desk') {
     const desks = items.filter((i) => i.category === 'desk')
@@ -70,6 +83,7 @@ export function itemFromProduct(product: Product, items: SceneItem[], position?:
     rotation: wall ?? [0, 0, 0],
     scale: [1, 1, 1],
     custom: product.custom,
+    ...(product.pcBuild && { pcBuild: product.pcBuild }),
   }
 }
 

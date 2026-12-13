@@ -1,25 +1,72 @@
+import { useEffect, useMemo, useState } from 'react'
 import type { RoomSettings, SceneItem } from '../../types'
 import { roomBounds } from '../../lib/room'
+import { shotKey, useSetupShots } from '../../store/setupShotStore'
+import { useInView } from './Reveal'
+
+let webgl: boolean | null = null
+function hasWebGL() {
+  if (webgl === null) {
+    try {
+      const c = document.createElement('canvas')
+      webgl = !!(c.getContext('webgl2') || c.getContext('webgl'))
+    } catch {
+      webgl = false
+    }
+  }
+  return webgl
+}
 
 /**
- * Lightweight top-down preview of a setup drawn as SVG (no WebGL), so lists of many setups
- * stay fast. Items are drawn lowest-first so things on the desk appear on top.
+ * Card preview of a setup: a real 3D render (made once by SetupShotRenderer when the card
+ * scrolls into view) that fades in over a flat top-down plan. Without WebGL the plan stays.
  */
 export function SetupPreview({ items, room, className = 'h-44' }: { items: SceneItem[]; room?: RoomSettings; className?: string }) {
+  const key = useMemo(() => shotKey(items, room), [items, room])
+  const url = useSetupShots((s) => s.map[key])
+  const failed = useSetupShots((s) => s.failed)
+  const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: '200px 0px' })
+  const [loaded, setLoaded] = useState(false)
+
+  useEffect(() => {
+    if (!inView || url) return
+    if (!hasWebGL()) return useSetupShots.getState().fail()
+    useSetupShots.getState().request({ key, items, room })
+  }, [inView, url, key, items, room])
+
+  return (
+    <div ref={ref} className={`${className} setup-stage relative overflow-hidden rounded-xl`}>
+      <FlatPlan items={items} room={room} hidden={loaded} />
+      {url && (
+        <img
+          src={url}
+          alt=""
+          draggable={false}
+          onLoad={() => setLoaded(true)}
+          className={`absolute inset-0 h-full w-full object-contain transition duration-700 ease-out motion-reduce:transition-none ${loaded ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'}`}
+        />
+      )}
+      {!url && inView && !failed && <span className="setup-shimmer pointer-events-none absolute inset-0" aria-hidden />}
+    </div>
+  )
+}
+
+/** Top-down plan drawn as SVG: the placeholder while the 3D shot is made. */
+function FlatPlan({ items, room, hidden }: { items: SceneItem[]; room?: RoomSettings; hidden: boolean }) {
   const rb = room?.enabled ? roomBounds(room) : null
   const sorted = [...items].sort((a, b) => a.position[1] + a.size.h / 200 - (b.position[1] + b.size.h / 200))
   const view = 2.2 // metres shown across
   return (
-    <div className={`${className} relative overflow-hidden rounded-xl bg-[radial-gradient(circle_at_50%_30%,#1a2650,#0a0e1a_70%)]`}>
+    <div className={`absolute inset-0 transition-opacity duration-500 ${hidden ? 'opacity-0' : 'opacity-60'}`}>
       <svg viewBox={rb ? `${rb.minX - 0.15} ${rb.minZ - 0.15} ${rb.maxX - rb.minX + 0.3} ${rb.maxZ - rb.minZ + 0.3}` : '-1.15 -0.75 2.3 1.65'} className="h-full w-full" preserveAspectRatio="xMidYMid meet" aria-hidden>
         <defs>
           <pattern id="grid" width="0.1" height="0.1" patternUnits="userSpaceOnUse">
-            <path d="M0.1 0H0V0.1" fill="none" stroke="rgba(91,155,255,.12)" strokeWidth="0.004" />
+            <path d="M0.1 0H0V0.1" fill="none" stroke="rgba(255,255,255,.07)" strokeWidth="0.004" />
           </pattern>
         </defs>
         <rect x={-view} y={-view} width={view * 2} height={view * 2} fill="url(#grid)" />
         {rb && (
-          <rect x={rb.minX} y={rb.minZ} width={rb.maxX - rb.minX} height={rb.maxZ - rb.minZ} fill={room!.floorColor} fillOpacity={0.18} stroke="#7aa2ff" strokeOpacity={0.55} strokeWidth={0.05} />
+          <rect x={rb.minX} y={rb.minZ} width={rb.maxX - rb.minX} height={rb.maxZ - rb.minZ} fill={room!.floorColor} fillOpacity={0.18} stroke="#ff8a3d" strokeOpacity={0.55} strokeWidth={0.05} />
         )}
         {sorted.map((i) => {
           const w = (i.size.w / 100) * i.scale[0]
@@ -38,7 +85,7 @@ export function SetupPreview({ items, room, className = 'h-44' }: { items: Scene
                   rx={i.category === 'desk' ? 0.02 : 0.01}
                   fill={i.color}
                   fillOpacity={i.category === 'desk' ? 0.85 : 1}
-                  stroke={i.category === 'monitor' ? '#5b9bff' : 'rgba(255,255,255,.3)'}
+                  stroke={i.category === 'monitor' ? '#ff8a3d' : 'rgba(255,255,255,.3)'}
                   strokeWidth={i.category === 'monitor' ? 0.012 : 0.006}
                 />
               )}
@@ -46,7 +93,6 @@ export function SetupPreview({ items, room, className = 'h-44' }: { items: Scene
           )
         })}
       </svg>
-      <span className="absolute left-2 top-2 rounded-md bg-black/40 px-1.5 py-0.5 text-[10px] text-slate-300 backdrop-blur">มุมมองด้านบน</span>
     </div>
   )
 }

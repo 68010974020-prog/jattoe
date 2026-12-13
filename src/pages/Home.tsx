@@ -1,8 +1,9 @@
+import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight, BookOpen, Box, Briefcase, ChevronDown, Gamepad2, GitFork, GraduationCap, MousePointer2, Ruler, Share2, Sparkles, TriangleAlert, Wallet,
   Building2,
-  Sprout,
+  Sprout, Cpu, ShieldCheck, Store, Boxes,
 } from 'lucide-react'
 import { SAMPLE_SETUPS } from '../data/setups'
 import { SetupPreview } from '../components/ui/SetupPreview'
@@ -10,6 +11,9 @@ import { CountUp, Reveal } from '../components/ui'
 import { calcBudget, formatTHB, itemsTotal } from '../lib/items'
 import { GUIDES } from '../data/guides'
 import { HOME_FAQ } from '../data/faq'
+
+// The PC section's data (all parts) loads after the page, so the first paint stays light.
+const HomePcBuilds = lazy(() => import('../components/HomePcBuilds'))
 
 const STYLE_ICON = { Gaming: Gamepad2, Minimal: Sparkles, 'Work From Home': Briefcase, Student: GraduationCap, Creator: Sparkles, Cozy: Sprout, Loft: Building2 } as const
 
@@ -66,7 +70,12 @@ export default function Home() {
               </Link>
               <Link to="/community" className="btn-secondary px-7 py-3.5 text-base">ดูเซ็ตอัปจากชุมชน</Link>
             </div>
-            <p className="mt-5 text-sm text-slate-400">ฟรี · ไม่ต้องสมัคร · ใช้บนเบราว์เซอร์</p>
+            <p className="mt-5 text-sm text-slate-400">
+              ฟรี · ไม่ต้องสมัคร · ใช้บนเบราว์เซอร์ ·{' '}
+              <Link to="/pc-builder" className="font-medium text-primary-light underline-offset-4 hover:underline">
+                จัดสเปคคอมได้ด้วย <ArrowRight className="inline h-3.5 w-3.5" />
+              </Link>
+            </p>
           </div>
           <div className="relative animate-fade-up [animation-delay:120ms]">
             <div className="pointer-events-none absolute -inset-4 rounded-[2rem] bg-primary/10 blur-3xl" aria-hidden />
@@ -189,6 +198,35 @@ export default function Home() {
             )
           })}
         </div>
+      </section>
+
+      {/* PC Builder: let people know the site also builds PCs */}
+      <section className="section section-y border-t border-white/[0.05]" id="pc-builder">
+        <Reveal>
+          <SectionHead
+            eyebrow="PC Builder"
+            title="จัดสเปคคอมได้ด้วย เข้ากันได้ทุกชิ้น"
+            text="เลือกซีพียู การ์ดจอ แรม เคส รุ่นจริงที่ขายในไทย ระบบเช็กให้ว่าใส่กันได้ไหม คำนวณราคา แล้วยกเครื่องไปวางในห้อง 3D ต่อได้เลย หรือเริ่มจากสเปคที่จัดไว้ให้"
+            action={<Link to="/pc-builder" className="btn-secondary self-start md:self-auto">จัดสเปคเอง <ArrowRight className="h-4 w-4" /></Link>}
+          />
+        </Reveal>
+        <Reveal>
+          <ul className="mb-6 flex flex-wrap gap-2 text-sm text-slate-300">
+            {[
+              { icon: ShieldCheck, text: 'เช็กซ็อกเก็ต แรม ขนาดเคส วัตต์ให้อัตโนมัติ' },
+              { icon: Store, text: 'ลิงก์ร้านไทย Shopee Lazada JIB Advice' },
+              { icon: Boxes, text: 'ดูเครื่องแบบ 3D แล้ววางในห้องได้' },
+              { icon: Cpu, text: 'สเปคสำเร็จรูป 16 ชุด' },
+            ].map((f) => (
+              <li key={f.text} className="chip border-white/10 bg-white/[0.04]">
+                <f.icon className="h-3.5 w-3.5 text-primary-light" /> {f.text}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+        <Suspense fallback={<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="card h-80 animate-pulse" />)}</div>}>
+          <HomePcBuilds />
+        </Suspense>
       </section>
 
       {/* How it works */}

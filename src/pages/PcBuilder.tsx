@@ -311,8 +311,17 @@ export default function PcBuilder() {
   const [hover, setHover] = useState<PartHit>(null)
   const gl = useMemo(() => hasWebGL(), [])
 
-  // Opening a shared link loads that build.
+  // Opening a shared link loads that build; `?preset=<id>` (from the home page) loads a ready-made one.
   useEffect(() => {
+    const preset = PC_PRESETS.find((p) => p.id === new URLSearchParams(search).get('preset'))
+    if (preset) {
+      load(preset.build)
+      toast(`โหลดสเปค “${preset.name}” แล้ว ปรับต่อได้เลย`, 'success')
+      trackEvent('pc_preset', `home:${preset.id}`)
+      navigate('/pc-builder', { replace: true })
+      requestAnimationFrame(() => document.getElementById('pc-build')?.scrollIntoView({ block: 'start' }))
+      return
+    }
     const shared = decodeBuild(search)
     if (shared) {
       load(shared)

@@ -80,7 +80,7 @@ export default function Home() {
           <div className="relative animate-fade-up [animation-delay:120ms]">
             <div className="pointer-events-none absolute -inset-4 rounded-[2rem] bg-primary/10 blur-3xl" aria-hidden />
             <div className="card relative animate-float rounded-3xl border-white/10 p-3 shadow-2xl shadow-black/50">
-              <SetupPreview items={hero.items} room={hero.room} className="h-64 sm:h-80" />
+              <SetupPreview items={hero.items} room={hero.room} className="h-64 sm:h-80" priority />
               <div className="flex items-center justify-between gap-3 px-2 pb-1 pt-3">
                 <div className="min-w-0">
                   <div className="truncate text-sm font-semibold">{hero.title}</div>

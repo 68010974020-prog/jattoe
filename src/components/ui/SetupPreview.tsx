@@ -3,6 +3,7 @@ import type { RoomSettings, SceneItem } from '../../types'
 import { roomBounds } from '../../lib/room'
 import { shotKey, useSetupShots } from '../../store/setupShotStore'
 import { useInView } from './Reveal'
+import { staticShotUrl } from '../../data/setupShots'
 
 let webgl: boolean | null = null
 function hasWebGL() {
@@ -18,35 +19,46 @@ function hasWebGL() {
 }
 
 /**
- * Card preview of a setup: a real 3D render (made once by SetupShotRenderer when the card
- * scrolls into view) that fades in over a flat top-down plan. Without WebGL the plan stays.
+ * Card preview of a setup. Sample rooms use a picture rendered ahead of time (data/setupShots),
+ * shown at once. Anything else gets a real 3D render (made once by SetupShotRenderer when the
+ * card scrolls into view) that fades in over a flat top-down plan; without WebGL the plan stays.
+ * `priority` loads the picture first (for the hero image at the top of a page).
  */
-export function SetupPreview({ items, room, className = 'h-44' }: { items: SceneItem[]; room?: RoomSettings; className?: string }) {
+export function SetupPreview({ items, room, className = 'h-44', priority }: { items: SceneItem[]; room?: RoomSettings; className?: string; priority?: boolean }) {
   const key = useMemo(() => shotKey(items, room), [items, room])
-  const url = useSetupShots((s) => s.map[key])
+  const [preFailed, setPreFailed] = useState(false)
+  const pre = preFailed ? undefined : staticShotUrl(key)
+  const live = useSetupShots((s) => s.map[key])
+  const url = pre ?? live
   const failed = useSetupShots((s) => s.failed)
   const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: '200px 0px' })
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
-    if (!inView || url) return
+    if (pre || !inView || live) return
     if (!hasWebGL()) return useSetupShots.getState().fail()
     useSetupShots.getState().request({ key, items, room })
-  }, [inView, url, key, items, room])
+  }, [pre, inView, live, key, items, room])
 
   return (
     <div ref={ref} className={`${className} setup-stage relative overflow-hidden rounded-xl`}>
-      <FlatPlan items={items} room={room} hidden={loaded} />
+      {!pre && <FlatPlan items={items} room={room} hidden={loaded} />}
       {url && (
         <img
           src={url}
           alt=""
+          width={960}
+          height={600}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
+          decoding="async"
           draggable={false}
           onLoad={() => setLoaded(true)}
-          className={`absolute inset-0 h-full w-full object-contain transition duration-700 ease-out motion-reduce:transition-none ${loaded ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'}`}
+          onError={() => pre && setPreFailed(true)}
+          className={`absolute inset-0 h-full w-full object-contain transition ${pre ? 'duration-300' : 'duration-700'} ease-out motion-reduce:transition-none ${loaded ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'}`}
         />
       )}
-      {!url && inView && !failed && <span className="setup-shimmer pointer-events-none absolute inset-0" aria-hidden />}
+      {((!url && inView && !failed) || (pre && !loaded)) && <span className="setup-shimmer pointer-events-none absolute inset-0" aria-hidden />}
     </div>
   )
 }

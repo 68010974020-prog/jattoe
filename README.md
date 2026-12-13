@@ -1,59 +1,80 @@
 # JATTOE — Design Your Desk, Create Your Space.
 
-แพลตฟอร์มออกแบบโต๊ะคอมพิวเตอร์และ Workspace แบบ 3D (โปรเจกต์รายวิชา Digital Marketing & E-Commerce)
+แพลตฟอร์มออกแบบโต๊ะคอมพิวเตอร์และห้องแบบ 3D พร้อมจัดสเปคคอม (โปรเจกต์รายวิชา Digital Marketing & E-Commerce)
 
-> **เวอร์ชันเดโม:** บัญชีผู้ใช้และข้อมูลทั้งหมดเก็บใน `localStorage` ของเบราว์เซอร์นี้เท่านั้น
-> ราคาสินค้าทั้งหมดเป็น **ข้อมูลตัวอย่าง** ไม่ใช่ราคาจริงจากร้านค้า
+เว็บจริง: **https://jattoe.com**
+
+> **เวอร์ชันเดโม:** บัญชีผู้ใช้และข้อมูลทั้งหมดเก็บในเบราว์เซอร์ของผู้ใช้ (`localStorage` และ IndexedDB สำหรับรูป) ไม่มีฐานข้อมูลบนเซิร์ฟเวอร์
+> ราคาสินค้าทั้งหมดเป็น **ข้อมูลตัวอย่าง** ราคาจริงดูได้จากลิงก์ร้านค้า
 
 ## เริ่มใช้งาน
 
 ```bash
 npm install
-npm run dev      # เปิด http://localhost:5173
-npm run build    # ตรวจ type + build ไปที่ dist/
+npm run dev      # เปิดเว็บจำลองในเครื่องที่ http://localhost:5173 (ใช้ตอนแก้โค้ด)
+npm run build    # ตรวจ type + build ไปที่ dist/  ← ใช้เป็นการทดสอบหลัก
 npm run preview  # เปิดดูไฟล์ที่ build แล้ว
 ```
 
-Stack: React 19 + TypeScript + Vite + Tailwind CSS v4 + Three.js (React Three Fiber + Drei) + Zustand + React Router (BrowserRouter — URL สะอาดเพื่อ SEO; มีไฟล์ rewrite สำหรับ Netlify / Vercel / Cloudflare Pages ให้แล้ว)
+Stack: React 19 + TypeScript + Vite + Tailwind CSS v4 + Three.js (React Three Fiber + Drei + postprocessing) + Zustand + React Router
 
-## ฟังก์ชันหลัก
+## หน้าและฟังก์ชันหลัก
 
 | หน้า | Route | สิ่งที่ทำได้ |
 |---|---|---|
-| Landing | `#/` | Hero, 4 feature cards, Featured Setups, How It Works |
-| 3D Desk Designer | `#/designer` | เพิ่มอุปกรณ์จาก 11 หมวด, คลิกเลือก, ลากย้ายบนพื้นราบ (ตกลงพื้นเมื่อลากออกนอกโต๊ะ), gizmo ย้าย/หมุน/ปรับขนาด (W/E/R), แก้ X/Y/Z หมุน สเกล ขนาด สี ราคา จำนวน, ลบ (Delete), ทำซ้ำ (Ctrl+D), Undo/Redo (Ctrl+Z/Y), Reset, Save (Ctrl+S) / Load, Preview, Share (ลิงก์ที่เก็บ JSON ใน URL + ดาวน์โหลด .json), Export PNG |
-| Equipment Catalog | `#/equipment` | ค้นหา กรองหมวด เรียงตามราคา/ชื่อ, Add to Designer |
-| Budget Planner | `#/budget` | ผูกกับของใน Designer, แก้ราคา/จำนวน, ลบ, งบสูงสุด, ใช้ไป/คงเหลือ, แจ้งเตือนเกินงบ, แยกตามหมวด |
-| Community | `#/community`, `#/community/:id` | Like, Bookmark, Comment, หน้า detail พร้อมฉาก 3D และราคารวม, Remix (คัดลอกไป Designer โดยไม่แก้ต้นฉบับ) |
-| Custom Equipment | `#/custom` | สร้างอุปกรณ์เอง (ชื่อ หมวด ราคา W/H/D สี รูป) → แท็บ “ของฉัน” ใน Designer, แสดงเป็นกล่องตามขนาด |
-| บัญชีเดโม | `#/register`, `#/login`, `#/profile` | สมัคร/เข้าสู่ระบบ/ออก, แก้โปรไฟล์, My Designs (เปิด/เปลี่ยนชื่อ/ลบ/แชร์สู่ชุมชน), My Bookmarks |
-| อื่น ๆ | `#/about`, `#/contact`, `#/privacy`, `#/terms` | ลิงก์ footer ทุกตัวไปหน้าจริง (social → `#/contact#social`) |
+| หน้าแรก | `/` | แนะนำเว็บ เซ็ตอัปแนะนำ วิธีใช้งาน FAQ |
+| 3D Designer | `/designer` | ลากอุปกรณ์จาก 14 หมวดลงห้อง ย้าย หมุน ปรับขนาดและสี กล้องอิสระ มุมนั่งที่โต๊ะ ผังห้องจากด้านบน ปรับขนาดห้อง หน้าต่าง แสง ห้องสำเร็จรูป Undo/Redo บันทึก/เปิดดีไซน์ แชร์ลิงก์ Export PNG |
+| ↳ วอลเปเปอร์ / โปสเตอร์ | (ในแผงแก้ไขละเอียด) | เลือกภาพสำเร็จรูป 12 แบบ หรืออัปโหลดรูปเอง ให้จอ โน้ตบุ๊ก ทีวี มือถือ โปสเตอร์ กรอบรูป |
+| PC Builder | `/pc-builder` | เลือกชิ้นส่วนรุ่นจริง เช็กความเข้ากันได้ (ซ็อกเก็ต แรม ขนาดเคส วัตต์) โมเดล 3D เคสใส สเปคสำเร็จรูป 16 ชุด แชร์สเปค ลิงก์ร้านไทย แล้วส่งเครื่องไปวางในห้องต่อได้ |
+| แคตตาล็อก | `/equipment`, `/equipment/:category` | ค้นหา กรองหมวด เรียงราคา เพิ่มลง Designer |
+| วางแผนงบ | `/budget` | ผูกกับของใน Designer ตั้งงบ แจ้งเตือนเกินงบ แยกตามหมวด |
+| บทความแนะนำ | `/guides`, `/guides/:slug` | บทความจัดโต๊ะคอม เลือกจอ เซ็ตอัปเกมมิ่ง ฯลฯ |
+| ชุมชน | `/community`, `/community/:id` | ดูเซ็ตอัปของคนอื่นแบบ 3D กดถูกใจ บุ๊กมาร์ก คอมเมนต์ Remix |
+| อุปกรณ์ของฉัน | `/custom` | สร้างอุปกรณ์เอง (ชื่อ หมวด ราคา ขนาด สี) ใช้ใน Designer |
+| บัญชีเดโม | `/register`, `/login`, `/profile` | สมัคร เข้าสู่ระบบ ดีไซน์ของฉัน บุ๊กมาร์ก |
+| แอดมิน | `/admin` | สถิติผู้เข้าชมแบบไม่เก็บข้อมูลส่วนตัว (ผ่าน `public/api/*.php`) |
+| อื่น ๆ | `/about`, `/contact`, `/privacy`, `/terms` | |
 
 ## โครงสร้าง
 
 ```
 src/
   components/
-    three/      DeskScene (Canvas, เลือก/ลาก/gizmo), EquipmentModel (โมเดลจาก primitive geometry)
-    designer/   LibraryPanel, PropertiesPanel, NumField
+    three/      ฉาก 3D: DeskScene, EquipmentModel (โมเดลของในห้อง), PcParts3D (ชิ้นส่วนคอม),
+                artPresets (ภาพวอลเปเปอร์/โปสเตอร์), ตัวเรนเดอร์ภาพตัวอย่าง
+    designer/   แผงคลังอุปกรณ์ แผงแก้ไขละเอียด แผงห้อง
     layout/     Navbar, Footer
-    ui/         ปุ่ม/Modal/Toast/Empty/Error, SetupPreview (ภาพมุมบนแบบ SVG)
+    ui/         ปุ่ม Modal Toast และส่วนประกอบทั่วไป
   pages/        หน้าต่าง ๆ
-  services/     ชั้นข้อมูล (async API บน localStorage) — จุดที่จะเปลี่ยนเป็น Supabase
-  store/        Zustand: designerStore (ฉาก + history + งบ), authStore, toastStore
-  data/         catalog.ts (สินค้าตัวอย่าง), setups.ts (เซ็ตอัปตัวอย่าง)
-  lib/          items.ts (สร้าง/คำนวณ/ตรวจข้อมูลฉาก, encode share link)
+  services/     ชั้นข้อมูล (async บน localStorage) — จุดที่จะเปลี่ยนเป็นฐานข้อมูลจริงได้
+  store/        Zustand: designerStore (ฉาก + history), pcBuildStore, authStore ฯลฯ
+  data/         catalog (สินค้าตัวอย่าง), setups (ห้องแนะนำ), pcParts / pcPresets (ชิ้นส่วนและสเปคสำเร็จรูป), guides, faq
+  lib/          items (สร้าง/ตรวจข้อมูลฉาก, ลิงก์แชร์), pcBuild (เช็กความเข้ากันได้), imageStore (รูปใน IndexedDB) ฯลฯ
+  seo.ts        ชื่อหน้า คำอธิบาย และเนื้อหาสำหรับบอทค้นหา
+public/api/     PHP เล็ก ๆ สำหรับนับผู้เข้าชม (หน้าแอดมิน)
+scripts/        admin-config.mjs: สร้างไฟล์รหัสแอดมิน (เก็บเฉพาะค่าแฮช) ตอน deploy
 ```
 
 หน่วย: ขนาดสินค้าเป็น **ซม.**, ตำแหน่งในฉาก 3D เป็น **เมตร** (origin ที่ฐานกึ่งกลางของอุปกรณ์)
 
-## ย้ายไป Supabase ภายหลัง
+## SEO
 
-UI เรียกเฉพาะฟังก์ชันใน `src/services/*` ซึ่งเป็น async อยู่แล้ว ให้แทนที่ภายในไฟล์เหล่านี้:
+ตอน `npm run build` ระบบสร้าง HTML แยกทุกหน้า มีชื่อหน้า คำอธิบาย canonical และเนื้อหาให้บอทอ่านได้ทันที พร้อม `sitemap.xml` และ `robots.txt` (ดู `vite.config.ts` และ `src/seo.ts`)
 
-- `authService` → `supabase.auth.signUp / signInWithPassword / signOut / updateUser` + ตาราง `profiles`
+## Deploy
+
+push ขึ้น branch `main` → GitHub Actions (`.github/workflows/deploy.yml`) build แล้วอัปโหลด `dist/` ขึ้น jattoe.com ผ่าน FTP
+
+- รหัส FTP และรหัสแอดมินเก็บใน **GitHub Secrets** (`FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `ADMIN_PASSWORD`) ห้ามใส่ในโค้ดหรือ README
+- ทำงานบน branch `dev` ก่อน แล้วค่อยรวมเข้า `main` เมื่อพร้อมขึ้นเว็บจริง
+
+## ต่อยอดเป็นฐานข้อมูลจริงภายหลัง
+
+UI เรียกเฉพาะฟังก์ชันใน `src/services/*` ซึ่งเป็น async อยู่แล้ว ถ้าจะย้ายไปใช้ฐานข้อมูล (เช่น Supabase) ให้แทนที่ภายในไฟล์เหล่านี้:
+
+- `authService` → ระบบล็อกอิน + ตาราง `profiles`
 - `designService` → ตาราง `designs (id, owner_id, name, items jsonb, total, budget, created_at, updated_at)`
 - `communityService` → ตาราง `setups`, `likes`, `bookmarks`, `comments`
-- `customEquipmentService` → ตาราง `custom_equipment` + Storage bucket สำหรับรูป
+- `customEquipmentService` → ตาราง `custom_equipment` + ที่เก็บไฟล์สำหรับรูป
 
-`designerStore` (ฉากที่กำลังแก้ไข) ยังเก็บใน localStorage ได้ต่อไปเป็น draft ฝั่งเครื่อง
+`designerStore` (ฉากที่กำลังแก้ไข) ยังเก็บในเครื่องได้ต่อไปเป็นฉบับร่าง

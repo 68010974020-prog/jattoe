@@ -1,21 +1,27 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { Bookmark, Check, FolderOpen, LayoutGrid, Pencil, Save, Trash2, Upload, User as UserIcon, X } from 'lucide-react'
+import { ArrowRight, Bookmark, Box, Check, FolderOpen, LayoutGrid, Pencil, Save, Trash2, Upload, User as UserIcon, X } from 'lucide-react'
 import type { CommunitySetup, Design } from '../types'
 import { useAuth } from '../store/authStore'
 import { useDesigner } from '../store/designerStore'
 import { designService } from '../services/designService'
 import { communityService } from '../services/communityService'
+import { AVATAR_COLORS } from '../services/authService'
 import { DemoNotice, EmptyState, ErrorBox, Modal, Spinner } from '../components/ui'
 import { SetupPreview } from '../components/ui/SetupPreview'
 import { Avatar } from '../components/layout/Navbar'
 import { SetupCard } from './Community'
-import { formatTHB } from '../lib/items'
+import { formatTHB, itemsTotal } from '../lib/items'
 import { toast } from '../store/toastStore'
 import { trackEvent } from '../lib/analytics'
 
-const COLORS = ['#2f7bff', '#8b5cf6', '#06b6d4', '#ec4899', '#22c55e', '#f59e0b', '#ef4444', '#64748b']
+const COLORS = AVATAR_COLORS
 type Tab = 'profile' | 'designs' | 'bookmarks'
+
+function greeting(d = new Date()) {
+  const h = d.getHours()
+  return h < 12 ? 'สวัสดีตอนเช้า' : h < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น'
+}
 
 function ProfileForm() {
   const user = useAuth((s) => s.user)!
@@ -39,7 +45,8 @@ function ProfileForm() {
     }
   }
   return (
-    <form onSubmit={submit} className="card max-w-xl space-y-4 p-6">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
+    <form onSubmit={submit} className="card space-y-4 rounded-3xl p-6">
       <div>
         <label className="label" htmlFor="p-name">ชื่อที่แสดง</label>
         <input id="p-name" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
@@ -55,14 +62,27 @@ function ProfileForm() {
       <div>
         <span className="label">สีอวาตาร์</span>
         <div className="flex flex-wrap gap-2">
-          {COLORS.map((c) => (
-            <button type="button" key={c} onClick={() => setColor(c)} className={`h-8 w-8 rounded-full ${color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-ink-800' : ''}`} style={{ background: c }} aria-label={`สี ${c}`} />
+          {(COLORS.includes(user.avatarColor) ? COLORS : [user.avatarColor, ...COLORS]).map((c) => (
+            <button type="button" key={c} onClick={() => setColor(c)} className={`h-10 w-10 rounded-full transition active:scale-95 ${color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-ink-850' : ''}`} style={{ background: c }} aria-label={`สี ${c}`} aria-pressed={color === c} />
           ))}
         </div>
       </div>
       {err && <ErrorBox text={err} />}
       <button className="btn-primary" disabled={busy}><Save className="h-4 w-4" /> {busy ? 'กำลังบันทึก...' : 'บันทึกโปรไฟล์'}</button>
     </form>
+    <aside className="card hidden rounded-3xl p-6 lg:block" aria-label="ตัวอย่างโปรไฟล์">
+      <p className="eyebrow">Preview</p>
+      <p className="mt-1 text-sm text-slate-400">คนอื่นจะเห็นโปรไฟล์ของคุณแบบนี้ในชุมชน</p>
+      <div className="mt-6 flex items-center gap-4">
+        <Avatar name={name || user.displayName} color={color} size="h-16 w-16 text-2xl" />
+        <div className="min-w-0">
+          <p className="truncate text-lg font-semibold text-white">{name || user.displayName}</p>
+          <p className="truncate text-sm text-slate-400">{user.email}</p>
+        </div>
+      </div>
+      <p className="mt-5 whitespace-pre-line text-sm leading-6 text-slate-300">{bio || <span className="text-slate-400">ยังไม่มีคำแนะนำตัว</span>}</p>
+    </aside>
+    </div>
   )
 }
 
@@ -110,7 +130,7 @@ function DesignRow({ d, onChanged }: { d: Design; onChanged: () => void }) {
   }
 
   return (
-    <div className="card flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
+    <div className="card flex flex-col gap-3 rounded-3xl p-3 sm:flex-row sm:items-center">
       <SetupPreview items={d.items} room={d.room} className="h-28 sm:w-44 sm:shrink-0" />
       <div className="min-w-0 flex-1">
         {editing ? (
@@ -122,8 +142,13 @@ function DesignRow({ d, onChanged }: { d: Design; onChanged: () => void }) {
         ) : (
           <div className="font-semibold">{d.name}</div>
         )}
-        <div className="mt-1 text-xs text-slate-400">{d.items.length} ชิ้น · {formatTHB(d.total)}{d.budget ? ` / งบ ${formatTHB(d.budget)}` : ''}</div>
-        <div className="text-xs text-slate-500">แก้ไขล่าสุด {new Date(d.updatedAt).toLocaleString('th-TH')}</div>
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+          <span className="badge">{d.items.length} ชิ้น</span>
+          <span className="font-semibold tabular-nums text-slate-200">{formatTHB(d.total)}</span>
+          {(d.budget ?? 0) > 0 && (d.total > (d.budget ?? 0) ? <span className="badge-down">เกินงบ</span> : <span className="badge-up">ในงบ</span>)}
+          {d.budget ? <span className="tabular-nums">/ งบ {formatTHB(d.budget)}</span> : null}
+        </div>
+        <div className="text-xs text-slate-400">แก้ไขล่าสุด {new Date(d.updatedAt).toLocaleString('th-TH')}</div>
       </div>
       <div className="flex flex-wrap gap-1.5">
         <button className="btn-primary px-3 py-2 text-xs" onClick={open}><FolderOpen className="h-3.5 w-3.5" /> เปิด / แก้ไข</button>
@@ -155,7 +180,7 @@ function MyDesigns() {
   if (err) return <ErrorBox text={err} onRetry={load} />
   if (!list) return <Spinner />
   if (!list.length)
-    return <EmptyState icon={<LayoutGrid className="h-6 w-6" />} title="ยังไม่มีดีไซน์ที่บันทึกไว้" text="ออกแบบใน 3D Designer แล้วกด “บันทึก” ดีไซน์จะมาแสดงที่นี่" action={<Link to="/designer" className="btn-primary">เริ่มออกแบบ</Link>} />
+    return <EmptyState icon={<LayoutGrid className="h-6 w-6" />} title="ยังไม่มีดีไซน์ที่บันทึกไว้" text="ออกแบบใน 3D Designer แล้วกด “บันทึก” ดีไซน์จะมาแสดงที่นี่" action={<Link to="/designer" className="btn-primary">เริ่มจัดโต๊ะ</Link>} />
   return <div className="space-y-3">{list.map((d) => <DesignRow key={d.id} d={d} onChanged={load} />)}</div>
 }
 
@@ -176,25 +201,67 @@ export default function Profile() {
   const user = useAuth((s) => s.user)
   const [params, setParams] = useSearchParams()
   const tab = (params.get('tab') as Tab) || 'profile'
+  const sceneItems = useDesigner((s) => s.items)
+  const sceneTotal = itemsTotal(sceneItems)
+  const userId = user?.id
+  const [designCount, setDesignCount] = useState<number | null>(null)
+  const [bookmarkCount, setBookmarkCount] = useState(0)
+  // Read-only counts for the KPI cards; refreshed when the tab changes (e.g. after deleting a design).
+  useEffect(() => {
+    if (!userId) return
+    let alive = true
+    designService.list(userId).then((l) => alive && setDesignCount(l.length)).catch(() => alive && setDesignCount(null))
+    setBookmarkCount(communityService.bookmarkedIds(userId).length)
+    return () => {
+      alive = false
+    }
+  }, [userId, tab])
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent('/profile')}`} replace />
 
   const tabs: { id: Tab; label: string; icon: typeof UserIcon }[] = [
     { id: 'profile', label: 'โปรไฟล์', icon: UserIcon },
-    { id: 'designs', label: 'My Designs', icon: LayoutGrid },
-    { id: 'bookmarks', label: 'My Bookmarks', icon: Bookmark },
+    { id: 'designs', label: 'ดีไซน์ของฉัน', icon: LayoutGrid },
+    { id: 'bookmarks', label: 'บุ๊กมาร์ก', icon: Bookmark },
   ]
   return (
-    <div className="section py-10">
+    <div className="section py-10 md:py-14">
       <div className="mb-8 flex items-center gap-4">
         <Avatar name={user.displayName} color={user.avatarColor} size="h-16 w-16 text-2xl" />
-        <div>
-          <h1 className="text-2xl font-bold">{user.displayName}</h1>
-          <div className="text-sm text-slate-400">{user.bio || user.email}</div>
+        <div className="min-w-0">
+          <p className="text-sm text-slate-400">{greeting()},</p>
+          <h1 className="truncate font-display text-2xl font-bold tracking-tight md:text-3xl">{user.displayName}</h1>
+          {user.bio && <div className="truncate text-sm text-slate-400">{user.bio}</div>}
         </div>
       </div>
-      <div className="mb-6 flex gap-1 overflow-x-auto border-b border-white/10">
+
+      {/* KPI cards */}
+      <section className="mb-8 grid grid-cols-3 gap-2 sm:gap-4" aria-label="ภาพรวมบัญชี">
+        <button type="button" onClick={() => setParams({ tab: 'designs' })} className="card card-hover group flex min-w-0 flex-col rounded-2xl p-3 text-left sm:rounded-3xl sm:p-5">
+          <span className="flex flex-col items-start gap-1.5 text-xs font-medium text-slate-300 sm:flex-row sm:items-center sm:gap-2 sm:text-sm"><span className="icon-box h-8 w-8 sm:h-9 sm:w-9"><LayoutGrid className="h-4 w-4" /></span> <span className="truncate max-w-full">ดีไซน์ที่บันทึก</span></span>
+          <span className="stat-value mt-3 text-xl sm:mt-4 sm:text-3xl md:text-4xl">{designCount ?? '—'}</span>
+          <span className="card-footer-link mt-4 hidden sm:flex">ดูรายละเอียด <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1 motion-reduce:transition-none" /></span>
+        </button>
+        <button type="button" onClick={() => setParams({ tab: 'bookmarks' })} className="card card-hover group flex min-w-0 flex-col rounded-2xl p-3 text-left sm:rounded-3xl sm:p-5">
+          <span className="flex flex-col items-start gap-1.5 text-xs font-medium text-slate-300 sm:flex-row sm:items-center sm:gap-2 sm:text-sm"><span className="icon-box h-8 w-8 sm:h-9 sm:w-9"><Bookmark className="h-4 w-4" /></span> <span className="truncate max-w-full">บุ๊กมาร์ก</span></span>
+          <span className="stat-value mt-3 text-xl sm:mt-4 sm:text-3xl md:text-4xl">{bookmarkCount}</span>
+          <span className="card-footer-link mt-4 hidden sm:flex">ดูรายละเอียด <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1 motion-reduce:transition-none" /></span>
+        </button>
+        <Link to="/designer" className="card-accent group flex min-w-0 flex-col rounded-2xl p-3 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/20 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:rounded-3xl sm:p-5">
+          <span className="flex flex-col items-start justify-between gap-1.5 text-xs font-semibold sm:flex-row sm:items-center sm:gap-2 sm:text-sm">
+            <span className="flex min-w-0 max-w-full flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-2"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-ink-950/15 sm:h-9 sm:w-9"><Box className="h-4 w-4" /></span> <span className="truncate max-w-full">ฉากปัจจุบัน</span></span>
+            <span className="badge hidden bg-ink-950 text-slate-100 sm:inline-flex">{sceneItems.length} ชิ้น</span>
+          </span>
+          <span className="stat-value mt-3 truncate text-base sm:mt-4 sm:text-3xl md:text-4xl">{formatTHB(sceneTotal)}</span>
+          <span className="mt-1 text-[11px] font-medium opacity-80 sm:hidden">{sceneItems.length} ชิ้น</span>
+          <span className="mt-4 hidden min-h-11 items-center justify-between border-t border-ink-950/15 pt-4 text-sm font-semibold sm:flex">
+            เปิด Designer <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1 motion-reduce:transition-none" />
+          </span>
+        </Link>
+      </section>
+
+      <div className="no-scrollbar mb-6 flex w-full gap-1 overflow-x-auto rounded-full border border-white/[0.07] bg-ink-900 p-1 sm:w-fit" role="group" aria-label="ส่วนของโปรไฟล์">
         {tabs.map((t) => (
-          <button key={t.id} onClick={() => setParams({ tab: t.id })} className={`flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm transition ${tab === t.id ? 'border-primary text-white' : 'border-transparent text-slate-400 hover:text-white'}`}>
+          <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => setParams({ tab: t.id })} className={`pill-nav min-h-11 shrink-0 px-4 sm:min-h-10 ${tab === t.id ? 'pill-nav-active' : ''}`}>
             <t.icon className="h-4 w-4" /> {t.label}
           </button>
         ))}

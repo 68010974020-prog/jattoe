@@ -4,7 +4,7 @@ import { Box, ImagePlus, Plus, Trash2, Wrench, X } from 'lucide-react'
 import { CATEGORIES, categoryLabel } from '../data/catalog'
 import type { Category, Product } from '../types'
 import { customEquipmentService } from '../services/customEquipmentService'
-import { DemoNotice, EmptyState, ErrorBox, ItemThumb, PageHeader, Spinner } from '../components/ui'
+import { DemoNotice, EmptyState, ErrorBox, ItemThumb, Modal, PageHeader, Spinner } from '../components/ui'
 import { useActorId, useAuth } from '../store/authStore'
 import { useDesigner } from '../store/designerStore'
 import { formatTHB } from '../lib/items'
@@ -38,7 +38,21 @@ function readImage(file: File): Promise<string> {
   })
 }
 
-const empty = { name: '', category: 'decoration' as Category, price: '', w: '', h: '', d: '', color: '#2f7bff', image: '' }
+const empty = { name: '', category: 'decoration' as Category, price: '', w: '', h: '', d: '', color: '#f26a1b', image: '' }
+type FieldKey = 'name' | 'price' | 'w' | 'h' | 'd'
+const DIM_LABEL = { w: 'กว้าง', h: 'สูง', d: 'ลึก' } as const
+
+/** Same rules as customEquipmentService.add, checked per field so each error shows under its input. */
+function validate(f: typeof empty): Partial<Record<FieldKey, string>> {
+  const e: Partial<Record<FieldKey, string>> = {}
+  if (!f.name.trim()) e.name = 'กรุณาตั้งชื่ออุปกรณ์'
+  if (!(parseFloat(f.price) >= 0)) e.price = 'ราคาต้องเป็นตัวเลขตั้งแต่ 0 ขึ้นไป'
+  for (const k of ['w', 'h', 'd'] as const) {
+    const v = parseFloat(f[k])
+    if (!(v > 0 && v <= 500)) e[k] = `${DIM_LABEL[k]} 0.1–500 ซม.`
+  }
+  return e
+}
 
 export default function CustomEquipment() {
   const actorId = useActorId()
@@ -49,13 +63,18 @@ export default function CustomEquipment() {
   const [list, setList] = useState<Product[] | null>(null)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [fieldErr, setFieldErr] = useState<Partial<Record<FieldKey, string>>>({})
+  const [toDelete, setToDelete] = useState<Product | null>(null)
 
   const refresh = () => customEquipmentService.list(actorId).then(setList)
   useEffect(() => {
     refresh()
   }, [actorId]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const set = (k: keyof typeof empty, v: string) => setForm((f) => ({ ...f, [k]: v }))
+  const set = (k: keyof typeof empty, v: string) => {
+    setForm((f) => ({ ...f, [k]: v }))
+    if (k in fieldErr) setFieldErr((fe) => ({ ...fe, [k]: undefined }))
+  }
 
   const onImage = async (file?: File) => {
     if (!file) return
@@ -69,6 +88,13 @@ export default function CustomEquipment() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const fe = validate(form)
+    setFieldErr(fe)
+    const firstBad = (['name', 'price', 'w', 'h', 'd'] as const).find((k) => fe[k])
+    if (firstBad) {
+      document.getElementById(`ce-${firstBad}`)?.focus()
+      return
+    }
     setBusy(true)
     setErr('')
     try {
@@ -95,11 +121,18 @@ export default function CustomEquipment() {
   const del = async (p: Product) => {
     await customEquipmentService.remove(actorId, p.id)
     toast(`ลบ "${p.name}" แล้ว`, 'info')
+    setToDelete(null)
     refresh()
   }
 
+  const errProps = (k: FieldKey) => ({
+    'aria-invalid': fieldErr[k] ? true : undefined,
+    'aria-describedby': fieldErr[k] ? `ce-${k}-err` : undefined,
+  })
+  const errText = (k: FieldKey) => fieldErr[k] && <p id={`ce-${k}-err`} className="field-error">{fieldErr[k]}</p>
+
   return (
-    <div className="section py-10">
+    <div className="section py-10 md:py-14">
       <PageHeader
         eyebrow="Custom Equipment"
         title="สร้างอุปกรณ์เอง"
@@ -107,12 +140,13 @@ export default function CustomEquipment() {
         actions={<Link to="/designer" className="btn-secondary"><Box className="h-4 w-4" /> ไปที่ Designer</Link>}
       />
       <div className="grid gap-6 lg:grid-cols-[420px_1fr]">
-        <form onSubmit={submit} className="card space-y-4 p-6" noValidate>
+        <form onSubmit={submit} className="card space-y-4 rounded-3xl p-6" noValidate>
           <div>
             <label className="label" htmlFor="ce-name">ชื่ออุปกรณ์ *</label>
-            <input id="ce-name" className="input" value={form.name} onChange={(e) => set('name', e.target.value)} maxLength={60} placeholder="เช่น ขาตั้งจอแขนคู่" required />
+            <input id="ce-name" className="input" value={form.name} onChange={(e) => set('name', e.target.value)} maxLength={60} placeholder="เช่น ขาตั้งจอแขนคู่" required {...errProps('name')} />
+            {errText('name')}
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <div>
               <label className="label" htmlFor="ce-cat">หมวดหมู่</label>
               <select id="ce-cat" className="input" value={form.category} onChange={(e) => set('category', e.target.value)}>
@@ -121,14 +155,33 @@ export default function CustomEquipment() {
             </div>
             <div>
               <label className="label" htmlFor="ce-price">ราคา (บาท) *</label>
-              <input id="ce-price" type="number" min={0} className="input" value={form.price} onChange={(e) => set('price', e.target.value)} placeholder="0" />
+              <input id="ce-price" type="number" inputMode="decimal" min={0} className="input" value={form.price} onChange={(e) => set('price', e.target.value)} placeholder="0" {...errProps('price')} />
+              {errText('price')}
             </div>
           </div>
           <div>
-            <span className="label">ขนาด (ซม.) กว้าง × สูง × ลึก *</span>
-            <div className="grid grid-cols-3 gap-2">
+            <span className="label" id="ce-size-label">ขนาดจริง กว้าง × สูง × ลึก *</span>
+            <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby="ce-size-label">
               {(['w', 'h', 'd'] as const).map((k) => (
-                <input key={k} type="number" min={0.1} step={0.1} className="input" value={form[k]} onChange={(e) => set(k, e.target.value)} placeholder={{ w: 'W', h: 'H', d: 'D' }[k]} aria-label={{ w: 'กว้าง', h: 'สูง', d: 'ลึก' }[k]} />
+                <div key={k}>
+                  <div className="relative">
+                    <input
+                      id={`ce-${k}`}
+                      type="number"
+                      inputMode="decimal"
+                      min={0.1}
+                      step={0.1}
+                      className="input pr-10"
+                      value={form[k]}
+                      onChange={(e) => set(k, e.target.value)}
+                      placeholder={DIM_LABEL[k]}
+                      aria-label={`${DIM_LABEL[k]} (ซม.)`}
+                      {...errProps(k)}
+                    />
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400" aria-hidden>ซม.</span>
+                  </div>
+                  {errText(k)}
+                </div>
               ))}
             </div>
           </div>
@@ -142,7 +195,7 @@ export default function CustomEquipment() {
               {form.image ? (
                 <div className="flex items-center gap-2">
                   <img src={form.image} alt="ตัวอย่างรูป" className="h-11 w-11 rounded-lg object-cover" />
-                  <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => set('image', '')}><X className="h-3.5 w-3.5" /> ลบรูป</button>
+                  <button type="button" className="btn-ghost px-3 text-sm" onClick={() => set('image', '')}><X className="h-4 w-4" /> ลบรูป</button>
                 </div>
               ) : (
                 <label className="btn-secondary w-full cursor-pointer py-2.5">
@@ -163,17 +216,17 @@ export default function CustomEquipment() {
           {list?.length === 0 && <EmptyState icon={<Wrench className="h-6 w-6" />} title="ยังไม่มีอุปกรณ์ที่สร้างเอง" text="กรอกฟอร์มด้านซ้ายเพื่อสร้างอุปกรณ์ชิ้นแรก แล้วใช้งานได้ในแท็บ “ของฉัน” ของ Designer" />}
           <div className="grid gap-3 sm:grid-cols-2">
             {list?.map((p) => (
-              <div key={p.id} className="card flex gap-3 p-3">
+              <div key={p.id} className="card flex gap-3 p-3 transition hover:border-white/15">
                 <ItemThumb category={p.category} color={p.color} image={p.image} className="h-20 w-20 shrink-0" iconClass="h-6 w-6" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{p.name}</div>
                   <div className="text-xs text-slate-400">{categoryLabel(p.category)} · {p.size.w}×{p.size.h}×{p.size.d} ซม.</div>
-                  <div className="text-sm font-semibold">{formatTHB(p.price)}</div>
-                  <div className="mt-2 flex gap-1.5">
-                    <button className="btn-primary px-2.5 py-1 text-xs" onClick={() => { addProduct(p); toast(`เพิ่ม "${p.name}" ลงใน Designer แล้ว`); nav('/designer') }}>
+                  <div className="mt-1"><span className="badge tabular-nums text-slate-100">{formatTHB(p.price)}</span></div>
+                  <div className="mt-2 flex items-center gap-1.5">
+                    <button className="btn-primary px-3 py-2 text-xs" onClick={() => { addProduct(p); toast(`เพิ่ม "${p.name}" ลงใน Designer แล้ว`); nav('/designer') }}>
                       <Plus className="h-3.5 w-3.5" /> ใช้ใน Designer
                     </button>
-                    <button className="btn-icon h-7 w-7 text-red-300" onClick={() => del(p)} aria-label={`ลบ ${p.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
+                    <button className="btn-icon text-red-300 hover:bg-red-500/15 hover:text-red-200" onClick={() => setToDelete(p)} aria-label={`ลบ ${p.name}`} title="ลบ"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </div>
               </div>
@@ -181,6 +234,14 @@ export default function CustomEquipment() {
           </div>
         </div>
       </div>
+      <Modal
+        open={!!toDelete}
+        onClose={() => setToDelete(null)}
+        title="ลบอุปกรณ์นี้?"
+        footer={<><button className="btn-secondary" onClick={() => setToDelete(null)}>ยกเลิก</button><button className="btn-danger" onClick={() => toDelete && del(toDelete)}><Trash2 className="h-4 w-4" /> ลบถาวร</button></>}
+      >
+        <p className="text-sm leading-relaxed text-slate-300">ต้องการลบ “{toDelete?.name}” ออกจากคลังส่วนตัวใช่หรือไม่? การลบไม่สามารถย้อนกลับได้</p>
+      </Modal>
     </div>
   )
 }

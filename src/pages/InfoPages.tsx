@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Box, Mail, MessageCircle, Send, Users, Wallet } from 'lucide-react'
+import { ArrowRight, Box, Home as HomeIcon, Layers, Mail, MessageCircle, Send, Users, Wallet } from 'lucide-react'
 import { DemoNotice, ErrorBox, PageHeader } from '../components/ui'
 import { read, write } from '../services/storage'
 import { toast } from '../store/toastStore'
@@ -17,13 +17,13 @@ export function About() {
   return (
     <div className="section py-12">
       <PageHeader eyebrow="About Us" title="เกี่ยวกับ JATTOE" />
-      <div className="glass rounded-3xl p-8 md:p-12">
+      <div className="card rounded-3xl p-8 md:p-12">
         <p className="text-xl leading-relaxed text-slate-100 md:text-2xl" data-testid="about-text">{ABOUT_TEXT}</p>
       </div>
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         {pillars.map((p) => (
           <div key={p.title} className="card p-6">
-            <p.icon className="mb-3 h-6 w-6 text-primary-light" />
+            <span className="icon-tile mb-4"><p.icon className="h-5 w-5" /></span>
             <h3 className="font-semibold">{p.title}</h3>
             <p className="mt-1 text-sm text-slate-400">{p.text}</p>
           </div>
@@ -31,17 +31,17 @@ export function About() {
       </div>
       <div className="card mt-8 p-6">
         <h2 className="font-semibold">ฟังก์ชันหลักของ JATTOE</h2>
-        <ul className="mt-3 grid gap-2 text-sm text-slate-300 sm:grid-cols-2">
-          <li><Link className="hover:text-white" to="/designer">• 3D Desk Setup Designer</Link></li>
-          <li><Link className="hover:text-white" to="/equipment">• Equipment Catalog</Link></li>
-          <li><Link className="hover:text-white" to="/budget">• Budget Planner</Link></li>
-          <li><Link className="hover:text-white" to="/community">• Setup Community</Link></li>
-          <li><Link className="hover:text-white" to="/custom">• Custom Equipment</Link></li>
+        <ul className="mt-3 grid list-disc gap-x-6 gap-y-1 pl-5 text-slate-300 marker:text-primary-light sm:grid-cols-2">
+          <li><Link className="inline-block py-1.5 hover:text-white" to="/designer">3D Desk Setup Designer</Link></li>
+          <li><Link className="inline-block py-1.5 hover:text-white" to="/equipment">Equipment Catalog</Link></li>
+          <li><Link className="inline-block py-1.5 hover:text-white" to="/budget">Budget Planner</Link></li>
+          <li><Link className="inline-block py-1.5 hover:text-white" to="/community">Setup Community</Link></li>
+          <li><Link className="inline-block py-1.5 hover:text-white" to="/custom">Custom Equipment</Link></li>
         </ul>
-        <p className="mt-4 text-xs text-slate-500">โปรเจกต์นี้จัดทำขึ้นสำหรับรายวิชา Digital Marketing & E-Commerce · เวอร์ชันปัจจุบันเป็นเดโม ราคาสินค้าทั้งหมดเป็นข้อมูลตัวอย่าง</p>
+        <p className="mt-4 text-xs leading-relaxed text-slate-400">โปรเจกต์นี้จัดทำขึ้นสำหรับรายวิชา Digital Marketing & E-Commerce · เวอร์ชันปัจจุบันเป็นเดโม ราคาสินค้าทั้งหมดเป็นข้อมูลตัวอย่าง</p>
       </div>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link to="/designer" className="btn-primary">เริ่มออกแบบ <ArrowRight className="h-4 w-4" /></Link>
+        <Link to="/designer" className="btn-primary">เริ่มจัดโต๊ะ <ArrowRight className="h-4 w-4" /></Link>
         <Link to="/contact" className="btn-secondary">ติดต่อทีมงาน</Link>
       </div>
     </div>
@@ -106,7 +106,7 @@ export function Contact() {
             <p className="mt-1 text-sm text-slate-400">ทีมงานโปรเจกต์ JATTOE (รายวิชา Digital Marketing & E-Commerce) ใช้แบบฟอร์มด้านซ้ายเพื่อฝากข้อความ</p>
           </div>
           <div id="social" className="card scroll-mt-24 p-6">
-            <MessageCircle className="mb-2 h-5 w-5 text-secondary" />
+            <MessageCircle className="mb-2 h-5 w-5 text-primary-light" />
             <h3 className="font-semibold">โซเชียลมีเดีย</h3>
             <p className="mt-1 text-sm text-slate-400">ช่องทาง Facebook, Instagram, TikTok และ YouTube ของ JATTOE กำลังจะเปิดตัว ติดตามประกาศได้ที่หน้านี้</p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -123,11 +123,11 @@ function Legal({ eyebrow, title, sections }: { eyebrow: string; title: string; s
   return (
     <div className="section max-w-3xl py-12">
       <PageHeader eyebrow={eyebrow} title={title} text="ฉบับเดโมสำหรับโปรเจกต์รายวิชา · ปรับปรุงล่าสุด ธันวาคม 2569" />
-      <div className="card space-y-6 p-6 md:p-8">
+      <div className="card space-y-8 p-6 md:p-10">
         {sections.map(([h, body], i) => (
           <section key={h}>
-            <h2 className="mb-2 font-semibold">{i + 1}. {h}</h2>
-            <div className="text-sm leading-relaxed text-slate-400">{body}</div>
+            <h2 className="mb-2 text-lg font-semibold">{i + 1}. {h}</h2>
+            <div className="text-base leading-7 text-slate-300">{body}</div>
           </section>
         ))}
       </div>
@@ -172,7 +172,11 @@ export function NotFound() {
       <div className="font-display text-7xl font-extrabold text-gradient">404</div>
       <h1 className="mt-3 text-2xl font-bold">ไม่พบหน้าที่คุณต้องการ</h1>
       <p className="mt-2 text-slate-400">ลิงก์อาจไม่ถูกต้อง หรือหน้านี้ถูกย้ายไปแล้ว</p>
-      <Link to="/" className="btn-primary mt-6">กลับหน้าแรก</Link>
+      <div className="mt-8 flex w-full max-w-md flex-col justify-center gap-3 sm:w-auto sm:max-w-none sm:flex-row">
+        <Link to="/" className="btn-primary"><HomeIcon className="h-4 w-4" /> กลับหน้าแรก</Link>
+        <Link to="/equipment" className="btn-secondary"><Layers className="h-4 w-4" /> ดูคลังอุปกรณ์</Link>
+        <Link to="/community" className="btn-secondary"><Users className="h-4 w-4" /> ดูเซ็ตอัปจากชุมชน</Link>
+      </div>
     </div>
   )
 }

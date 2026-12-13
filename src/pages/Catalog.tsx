@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Plus, Search, Wrench, Box } from 'lucide-react'
+import { Plus, Search, Wrench, Box, X, ChevronDown } from 'lucide-react'
 import { CATEGORIES, PRODUCTS, categoryLabel } from '../data/catalog'
 import type { Category, Product } from '../types'
 import { DemoNotice, EmptyState, ItemThumb, PageHeader, ShopLinks } from '../components/ui'
@@ -15,6 +15,8 @@ import { trackEvent } from '../lib/analytics'
 const ThumbnailRenderer = lazy(() => import('../components/three/ThumbnailRenderer'))
 
 type Sort = 'popular' | 'price-asc' | 'price-desc' | 'name'
+
+const PAGE_SIZE = 24
 
 export default function Catalog() {
   const [q, setQ] = useState('')
@@ -52,6 +54,13 @@ export default function Catalog() {
     return sorted
   }, [q, cat, sort, mine])
 
+  // Show PAGE_SIZE items at a time; the count resets whenever the filter/search/sort changes.
+  const filterKey = `${q}|${cat}|${sort}`
+  const [page, setPage] = useState({ key: filterKey, n: PAGE_SIZE })
+  const shownCount = page.key === filterKey ? page.n : PAGE_SIZE
+  const visible = list.slice(0, shownCount)
+  const loadMore = () => setPage({ key: filterKey, n: shownCount + PAGE_SIZE })
+
   const add = (p: Product) => {
     addProduct(p)
     toast(`เพิ่ม "${p.name}" ลงใน Designer แล้ว`)
@@ -78,31 +87,54 @@ export default function Catalog() {
       />
       <DemoNotice className="mb-6">ราคาทั้งหมดเป็นข้อมูลตัวอย่างสำหรับการสาธิต ไม่ใช่ราคาจริงจากร้านค้า · ขนาดแสดงเป็น กว้าง×สูง×ลึก (ซม.)</DemoNotice>
 
-      <div className="mb-4 flex flex-col gap-3 md:flex-row">
-        <label className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-          <input className="input pl-10" placeholder="ค้นหาชื่ออุปกรณ์ หรือหมวดหมู่..." value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหา" />
-        </label>
-        <select className="input md:w-56" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="เรียงลำดับ">
-          <option value="popular">เรียง: แนะนำ</option>
-          <option value="price-asc">ราคา: ต่ำ → สูง</option>
-          <option value="price-desc">ราคา: สูง → ต่ำ</option>
-          <option value="name">ชื่อ: ก → ฮ / A → Z</option>
-        </select>
-      </div>
-      <div className="scrollbar-thin -mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-2">
-        {[{ id: 'all', label: 'ทั้งหมด' }, ...CATEGORIES, { id: 'mine', label: `ของฉัน (${mine.length})` }].map((c) => (
-          <button
-            key={c.id}
-            onClick={() => setCat(c.id as typeof cat)}
-            className={`shrink-0 rounded-full border px-4 py-1.5 text-sm transition ${cat === c.id ? 'border-primary/60 bg-primary/20 text-white' : 'border-white/10 bg-white/5 text-slate-300 hover:border-white/25'}`}
-          >
-            {c.label}
-          </button>
-        ))}
+      <div className="z-20 -mx-4 md:sticky md:top-16 mb-6 border-b border-white/[0.06] bg-ink-950/[0.97] px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:gap-3">
+          <label className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              className="input pl-10 pr-11 [&::-webkit-search-cancel-button]:hidden"
+              placeholder="ค้นหาชื่ออุปกรณ์ หรือหมวดหมู่..."
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => e.key === 'Escape' && q && setQ('')}
+              aria-label="ค้นหาอุปกรณ์"
+            />
+            {q && (
+              <button
+                type="button"
+                onClick={() => setQ('')}
+                className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-primary"
+                aria-label="ล้างคำค้นหา"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </label>
+          <select className="input sm:w-56" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="เรียงลำดับ">
+            <option value="popular">เรียง: แนะนำ</option>
+            <option value="price-asc">ราคา: ต่ำ → สูง</option>
+            <option value="price-desc">ราคา: สูง → ต่ำ</option>
+            <option value="name">ชื่อ: ก → ฮ / A → Z</option>
+          </select>
+        </div>
+        <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:flex-wrap md:overflow-visible" role="group" aria-label="หมวดหมู่อุปกรณ์">
+          {[{ id: 'all', label: 'ทั้งหมด' }, ...CATEGORIES, { id: 'mine', label: `ของฉัน (${mine.length})` }].map((c) => (
+            <button
+              key={c.id}
+              onClick={() => setCat(c.id as typeof cat)}
+              aria-pressed={cat === c.id}
+              className={`shrink-0 rounded-full border px-4 py-2 text-sm transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 motion-reduce:transform-none ${cat === c.id ? 'border-slate-100 bg-slate-100 font-medium text-ink-950' : 'border-white/10 bg-white/5 text-slate-300 hover:border-white/25 hover:bg-white/10 hover:text-white'}`}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="mb-3 text-sm text-slate-400">พบ {list.length} รายการ</div>
+      <div className="mb-3 text-sm text-slate-400" aria-live="polite">
+        {list.length > 0 ? <>แสดง <span className="font-medium text-slate-200">{visible.length}</span> จาก {list.length} รายการ</> : 'พบ 0 รายการ'}
+      </div>
       {list.length === 0 ? (
         <EmptyState
           icon={<Search className="h-6 w-6" />}
@@ -111,36 +143,69 @@ export default function Catalog() {
           action={cat === 'mine' ? <Link to="/custom" className="btn-primary"><Plus className="h-4 w-4" /> สร้างอุปกรณ์</Link> : <button className="btn-secondary" onClick={() => { setQ(''); setCat('all') }}>ล้างตัวกรอง</button>}
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {list.map((p) => (
-            <article key={p.id} className="card flex flex-col p-3 transition hover:border-white/20">
-              <ItemThumb category={p.category} color={p.color} image={p.image} thumb={thumbKey(p)} className="h-44" />
-              <div className="flex flex-1 flex-col p-2 pt-3">
-                <div className="mb-1 flex items-center gap-2">
-                  <span className="chip py-0.5">{categoryLabel(p.category)}</span>
-                  {p.custom && <span className="chip border-secondary/40 py-0.5 text-violet-200">สร้างเอง</span>}
-                </div>
-                <h3 className="font-medium leading-snug">{p.name}</h3>
-                <div className="mt-1 text-xs text-slate-400">ขนาด {p.size.w}×{p.size.h}×{p.size.d} ซม.</div>
-                {p.shop && <div className="mt-1 truncate text-[11px] text-slate-500" title={p.shop}>ใกล้เคียง: <span className="text-slate-300">{p.shop}</span></div>}
-                <div className="mt-auto flex items-end justify-between pt-4">
-                  <div>
-                    <div className="text-lg font-bold">{formatTHB(p.price)}</div>
-                    <div className="text-[10px] text-slate-500">ราคาตัวอย่าง</div>
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {visible.map((p) => {
+              const n = inScene(p.id)
+              return (
+                <article
+                  key={p.id}
+                  className="card group flex flex-col rounded-3xl p-3 transition duration-200 hover:-translate-y-1 hover:border-white/15 hover:shadow-xl hover:shadow-black/30 motion-reduce:transform-none motion-reduce:transition-none"
+                >
+                  <div className="relative">
+                    <ItemThumb category={p.category} color={p.color} image={p.image} thumb={thumbKey(p)} className="h-44" />
+                    {n > 0 && (
+                      <span key={n} className="badge-up badge-pop absolute right-2 top-2 bg-ink-950/85 ring-1 ring-emerald-400/40 backdrop-blur">
+                        ในฉาก ×{n}
+                      </span>
+                    )}
                   </div>
-                  <div className="flex flex-col items-end gap-1">
-                    {inScene(p.id) > 0 && <span className="text-xs text-emerald-300">ในฉาก ×{inScene(p.id)}</span>}
-                    {p.kind !== 'window' && <ShopLinks item={p} compact />}
+                  <div className="flex flex-1 flex-col p-2 pt-3">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                      <span className="badge">{categoryLabel(p.category)}</span>
+                      {p.custom && <span className="badge-accent">สร้างเอง</span>}
+                    </div>
+                    <h3 className="font-medium leading-snug text-slate-100">{p.name}</h3>
+                    <div className="mt-1 text-xs text-slate-400">ขนาด {p.size.w}×{p.size.h}×{p.size.d} ซม.</div>
+                    {p.shop && (
+                      <div className="mt-1 truncate text-xs text-slate-400" title={p.shop}>
+                        ใกล้เคียง: <span className="text-slate-300">{p.shop}</span>
+                      </div>
+                    )}
+                    <div className="mt-auto flex items-end justify-between gap-2 pt-4">
+                      <div>
+                        <div className="font-display text-xl font-bold leading-tight tabular-nums">{formatTHB(p.price)}</div>
+                        <div className="text-xs text-slate-400">ราคาตัวอย่าง</div>
+                      </div>
+                      {p.kind !== 'window' && <ShopLinks item={p} compact />}
+                    </div>
+                    <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
+                      <button className="btn-primary min-h-11 py-2" onClick={() => add(p)} aria-label={`เพิ่ม ${p.name} ลงใน Designer`}>
+                        <Plus className="h-4 w-4" /> เพิ่มลงดีไซน์
+                      </button>
+                      <button
+                        className="btn-secondary min-h-11 min-w-11 px-3 py-2"
+                        title="เพิ่มแล้วเปิด Designer"
+                        aria-label={`เพิ่ม ${p.name} แล้วเปิด Designer`}
+                        onClick={() => { add(p); nav('/designer') }}
+                      >
+                        <Box className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-                <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
-                  <button className="btn-primary py-2" onClick={() => add(p)}><Plus className="h-4 w-4" /> Add to Designer</button>
-                  <button className="btn-secondary px-3 py-2" title="เพิ่มแล้วเปิด Designer" onClick={() => { add(p); nav('/designer') }}><Box className="h-4 w-4" /></button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+                </article>
+              )
+            })}
+          </div>
+          {visible.length < list.length && (
+            <div className="mt-8 flex flex-col items-center gap-2">
+              <button className="btn-secondary min-h-11 px-6" onClick={loadMore}>
+                <ChevronDown className="h-4 w-4" /> โหลดเพิ่ม ({Math.min(PAGE_SIZE, list.length - visible.length)} รายการ)
+              </button>
+              <span className="text-xs text-slate-400">แสดง {visible.length} จาก {list.length} รายการ</span>
+            </div>
+          )}
+        </>
       )}
     </div>
   )

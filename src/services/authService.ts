@@ -30,7 +30,9 @@ async function hash(pw: string): Promise<string> {
 
 const strip = ({ passwordHash: _ph, ...u }: StoredUser): User => u
 
-const COLORS = ['#2f7bff', '#8b5cf6', '#06b6d4', '#ec4899', '#22c55e', '#f59e0b']
+/** Default avatar palette — shared with the colour picker in Profile. */
+export const AVATAR_COLORS = ['#f26a1b', '#f5a524', '#22c55e', '#06b6d4', '#ec4899', '#ef4444', '#64748b', '#d4d4d4']
+const COLORS = AVATAR_COLORS
 
 export const authService = {
   async register(email: string, password: string, displayName: string): Promise<User> {

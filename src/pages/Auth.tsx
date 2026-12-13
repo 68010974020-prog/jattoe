@@ -1,25 +1,47 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { LogIn, UserPlus } from 'lucide-react'
+import { Eye, EyeOff, Info, LogIn, UserPlus } from 'lucide-react'
 import { DemoNotice, ErrorBox, Logo } from '../components/ui'
 import { useAuth } from '../store/authStore'
 import { toast } from '../store/toastStore'
 import { trackEvent } from '../lib/analytics'
 
-function AuthShell({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
+function AuthShell({ title, sub, notice, children }: { title: string; sub: string; notice?: string; children: React.ReactNode }) {
   return (
-    <div className="section grid place-items-center py-16">
-      <div className="card w-full max-w-md p-8 animate-fade-up">
+    <div className="section grid place-items-center py-12 md:py-20">
+      <div className="card w-full max-w-md rounded-3xl p-6 animate-fade-up sm:p-8">
         <div className="mb-6 flex flex-col items-center text-center">
           <Logo />
-          <h1 className="mt-5 text-2xl font-bold">{title}</h1>
-          <p className="mt-1 text-sm text-slate-400">{sub}</p>
+          <h1 className="mt-5 text-2xl font-bold tracking-tight">{title}</h1>
+          <p className="mt-1.5 text-sm text-slate-400">{sub}</p>
         </div>
+        {notice && (
+          <div className="mb-5 flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3.5 py-2.5 text-sm text-slate-100" role="status">
+            <Info className="h-4 w-4 shrink-0 text-primary-light" /> {notice}
+          </div>
+        )}
         {children}
-        <DemoNotice className="mt-6">
-          ระบบบัญชีนี้เป็นเดโม ข้อมูลเก็บไว้ในเบราว์เซอร์นี้เท่านั้น (localStorage) ไม่ได้ส่งไปเซิร์ฟเวอร์ กรุณาอย่าใช้รหัสผ่านจริงที่ใช้กับบริการอื่น
-        </DemoNotice>
+        <DemoNotice className="mt-6">บัญชีเดโม: ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น อย่าใช้รหัสผ่านจริง</DemoNotice>
       </div>
+    </div>
+  )
+}
+
+/** Password field with a show/hide toggle. */
+function PasswordInput({ id, value, onChange, autoComplete, minLength }: { id: string; value: string; onChange: (v: string) => void; autoComplete: string; minLength?: number }) {
+  const [show, setShow] = useState(false)
+  return (
+    <div className="relative">
+      <input id={id} type={show ? 'text' : 'password'} autoComplete={autoComplete} className="input pr-12" value={value} onChange={(e) => onChange(e.target.value)} required minLength={minLength} />
+      <button
+        type="button"
+        className="btn-icon absolute right-0.5 top-1/2 -translate-y-1/2 text-slate-400"
+        onClick={() => setShow((s) => !s)}
+        aria-label={show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+        aria-pressed={show}
+      >
+        {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
     </div>
   )
 }
@@ -49,7 +71,7 @@ export function Login() {
     }
   }
   return (
-    <AuthShell title="เข้าสู่ระบบ" sub="เข้าสู่ระบบเพื่อจัดการดีไซน์และบุ๊กมาร์กของคุณ">
+    <AuthShell title="เข้าสู่ระบบ" sub="เข้าสู่ระบบเพื่อจัดการดีไซน์และบุ๊กมาร์กของคุณ" notice={params.get('next') ? 'กรุณาเข้าสู่ระบบเพื่อไปต่อ' : undefined}>
       <form onSubmit={submit} className="space-y-4">
         <div>
           <label className="label" htmlFor="email">อีเมล</label>
@@ -57,12 +79,12 @@ export function Login() {
         </div>
         <div>
           <label className="label" htmlFor="pw">รหัสผ่าน</label>
-          <input id="pw" type="password" autoComplete="current-password" className="input" value={pw} onChange={(e) => setPw(e.target.value)} required />
+          <PasswordInput id="pw" autoComplete="current-password" value={pw} onChange={setPw} />
         </div>
         {err && <ErrorBox text={err} />}
         <button className="btn-primary w-full" disabled={busy}><LogIn className="h-4 w-4" /> {busy ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}</button>
       </form>
-      <p className="mt-5 text-center text-sm text-slate-400">ยังไม่มีบัญชี? <Link to="/register" className="text-primary-light hover:underline">สมัครสมาชิก</Link></p>
+      <p className="mt-5 text-center text-sm text-slate-400">ยังไม่มีบัญชี? <Link to="/register" className="inline-block py-1 font-medium text-primary-light hover:underline">สมัครสมาชิก</Link></p>
     </AuthShell>
   )
 }
@@ -105,20 +127,20 @@ export function Register() {
           <label className="label" htmlFor="remail">อีเมล</label>
           <input id="remail" type="email" autoComplete="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
           <div>
             <label className="label" htmlFor="rpw">รหัสผ่าน (6+ ตัว)</label>
-            <input id="rpw" type="password" autoComplete="new-password" className="input" value={pw} onChange={(e) => setPw(e.target.value)} required minLength={6} />
+            <PasswordInput id="rpw" autoComplete="new-password" value={pw} onChange={setPw} minLength={6} />
           </div>
           <div>
             <label className="label" htmlFor="rpw2">ยืนยันรหัสผ่าน</label>
-            <input id="rpw2" type="password" autoComplete="new-password" className="input" value={pw2} onChange={(e) => setPw2(e.target.value)} required />
+            <PasswordInput id="rpw2" autoComplete="new-password" value={pw2} onChange={setPw2} />
           </div>
         </div>
         {err && <ErrorBox text={err} />}
         <button className="btn-primary w-full" disabled={busy}><UserPlus className="h-4 w-4" /> {busy ? 'กำลังสมัคร...' : 'สมัครสมาชิก'}</button>
       </form>
-      <p className="mt-5 text-center text-sm text-slate-400">มีบัญชีแล้ว? <Link to="/login" className="text-primary-light hover:underline">เข้าสู่ระบบ</Link></p>
+      <p className="mt-5 text-center text-sm text-slate-400">มีบัญชีแล้ว? <Link to="/login" className="inline-block py-1 font-medium text-primary-light hover:underline">เข้าสู่ระบบ</Link></p>
     </AuthShell>
   )
 }

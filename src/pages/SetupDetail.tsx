@@ -44,13 +44,13 @@ function Comments({ setupId }: { setupId: string }) {
     <section id="comments" className="card scroll-mt-24 p-5">
       <h2 className="mb-4 font-semibold">ความคิดเห็น ({list.length})</h2>
       <div className="space-y-3">
-        {list.length === 0 && <p className="text-sm text-slate-500">ยังไม่มีความคิดเห็น เป็นคนแรกที่แสดงความคิดเห็น</p>}
+        {list.length === 0 && <p className="text-sm text-slate-400">ยังไม่มีความคิดเห็น เป็นคนแรกที่แสดงความคิดเห็น</p>}
         {list.map((c) => (
           <div key={c.id} className="rounded-xl bg-white/[0.03] p-3">
             <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
               <span><span className="font-medium text-slate-200">{c.authorName}</span> · {new Date(c.createdAt).toLocaleString('th-TH')}</span>
               {c.authorId === actorId && (
-                <button className="text-slate-500 hover:text-red-300" onClick={() => del(c.id)} aria-label="ลบความคิดเห็น"><Trash2 className="h-3.5 w-3.5" /></button>
+                <button className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-500/15 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-primary" onClick={() => del(c.id)} aria-label="ลบความคิดเห็น"><Trash2 className="h-4 w-4" /></button>
               )}
             </div>
             <p className="mt-1 whitespace-pre-wrap text-sm">{c.text}</p>
@@ -62,7 +62,7 @@ function Comments({ setupId }: { setupId: string }) {
         <button className="btn-primary shrink-0" disabled={busy || !text.trim()}><Send className="h-4 w-4" /> ส่ง</button>
       </form>
       {err && <div className="mt-2"><ErrorBox text={err} /></div>}
-      <p className="mt-2 text-[11px] text-slate-500">ความคิดเห็นเก็บไว้ในเบราว์เซอร์นี้เท่านั้น (เดโม)</p>
+      <p className="mt-2 text-xs text-slate-400">ความคิดเห็นเก็บไว้ในเบราว์เซอร์นี้เท่านั้น (เดโม)</p>
     </section>
   )
 }
@@ -89,8 +89,9 @@ export default function SetupDetail() {
   return (
     <div className="section py-8">
       <Link to="/community" className="btn-ghost mb-4 px-2"><ArrowLeft className="h-4 w-4" /> กลับไปหน้าชุมชน</Link>
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-6">
+      {/* DOM order = mobile order: 3D → details/items → comments. On lg the aside moves to the right column. */}
+      <div className="grid gap-6 lg:grid-cols-[1fr_380px] lg:grid-rows-[auto_1fr]">
+        <div className="lg:col-start-1 lg:row-start-1">
           <div className="card overflow-hidden p-0">
             <div className="h-[340px] sm:h-[440px]">
               <Suspense fallback={<Spinner label="กำลังโหลดฉาก 3D..." />}>
@@ -98,22 +99,21 @@ export default function SetupDetail() {
               </Suspense>
             </div>
           </div>
-          <Comments setupId={setup.id} />
         </div>
-        <aside className="space-y-4">
+        <aside className="space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
           <div className="card p-5">
-            <span className="chip mb-2">{setup.style}</span>
+            <span className="badge mb-2">{setup.style}</span>
             <h1 className="text-2xl font-bold">{setup.title}</h1>
             <div className="text-sm text-slate-400">โดย {setup.creator}</div>
             <p className="mt-3 text-sm text-slate-300">{setup.description}</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <button onClick={a.toggleLike} className={`btn-secondary py-2 ${a.liked ? 'border-pink-500/50 text-pink-300' : ''}`} aria-pressed={a.liked}>
+              <button onClick={a.toggleLike} className={`btn-secondary min-h-11 py-2 ${a.liked ? 'border-pink-500/50 text-pink-300' : ''}`} aria-pressed={a.liked} aria-label={`ถูกใจ (${a.likes})`}>
                 <Heart className={`h-4 w-4 ${a.liked ? 'fill-current' : ''}`} /> {a.likes}
               </button>
-              <button onClick={a.toggleBookmark} className={`btn-secondary py-2 ${a.bookmarked ? 'border-amber-400/50 text-amber-200' : ''}`} aria-pressed={a.bookmarked}>
+              <button onClick={a.toggleBookmark} className={`btn-secondary min-h-11 py-2 ${a.bookmarked ? 'border-amber-400/50 text-amber-200' : ''}`} aria-pressed={a.bookmarked}>
                 <Bookmark className={`h-4 w-4 ${a.bookmarked ? 'fill-current' : ''}`} /> {a.bookmarked ? 'บุ๊กมาร์กแล้ว' : 'บุ๊กมาร์ก'}
               </button>
-              <button onClick={a.remix} className="btn-primary flex-1 py-2"><Shuffle className="h-4 w-4" /> Remix ไปที่ Designer</button>
+              <button onClick={a.remix} className="btn-primary min-h-11 flex-1 whitespace-nowrap py-2"><Shuffle className="h-4 w-4" /> Remix ไปที่ Designer</button>
             </div>
           </div>
           <div className="card p-5">
@@ -121,24 +121,27 @@ export default function SetupDetail() {
             <ul className="space-y-2">
               {setup.items.map((i) => (
                 <li key={i.uid} className="flex items-center gap-3 text-sm">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(135deg, ${i.color}88, #1a2235)` }}>
-                    <CategoryIcon category={i.category} className="h-4 w-4 text-white" />
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(135deg, ${i.color}88, #222222)` }}>
+                    <CategoryIcon category={i.category} className="h-4 w-4 text-snow" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{i.name}{i.qty > 1 ? ` ×${i.qty}` : ''}</span>
-                    <span className="flex flex-wrap items-center gap-2 text-xs text-slate-500">{categoryLabel(i.category)}{i.kind !== 'window' && <ShopLinks item={i} compact />}</span>
+                    <span className="flex flex-wrap items-center gap-2 text-xs text-slate-400">{categoryLabel(i.category)}{i.kind !== 'window' && <ShopLinks item={i} compact />}</span>
                   </span>
                   <span className="tabular-nums text-slate-300">{formatTHB(i.price * i.qty)}</span>
                 </li>
               ))}
             </ul>
-            <div className="mt-4 flex justify-between border-t border-white/10 pt-3">
+            <div className="mt-4 flex items-end justify-between border-t border-white/10 pt-3">
               <span className="text-slate-400">ราคารวมโดยประมาณ</span>
-              <span className="text-lg font-bold">{formatTHB(total)}</span>
+              <span className="font-display text-2xl font-bold tabular-nums">{formatTHB(total)}</span>
             </div>
             <DemoNotice className="mt-3">ราคาเป็นข้อมูลตัวอย่าง ไม่ใช่ราคาจริงจากร้านค้า</DemoNotice>
           </div>
         </aside>
+        <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
+          <Comments setupId={setup.id} />
+        </div>
       </div>
     </div>
   )

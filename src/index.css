@@ -4,16 +4,35 @@
   --font-sans: 'IBM Plex Sans Thai', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Inter', 'IBM Plex Sans Thai', ui-sans-serif, sans-serif;
   --font-logo: 'Chakra Petch', 'Bahnschrift', 'Inter', sans-serif;
-  --color-ink-950: #05070f;
-  --color-ink-900: #080c18;
-  --color-ink-850: #0c1120;
-  --color-ink-800: #111727;
-  --color-ink-700: #1a2235;
-  --color-ink-600: #263049;
-  --color-primary: #2f7bff;
-  --color-primary-light: #5b9bff;
-  --color-secondary: #8b5cf6;
-  --color-muted: #94a0b8;
+  /* Neutral charcoal surfaces (no blue cast). */
+  --color-ink-950: #111111;
+  --color-ink-900: #171717;
+  --color-ink-850: #1c1c1c;
+  --color-ink-800: #222222;
+  --color-ink-700: #2c2c2c;
+  --color-ink-600: #3a3a3a;
+  /* The one accent: logo orange. Text on orange must be dark (#111 = 6.2:1; white is only 3.1:1). */
+  --color-primary: #f26a1b;
+  --color-primary-light: #ff8a3d;
+  --color-on-primary: #111111;
+  /* Warm partner for the orange (gradient tail only). */
+  --color-secondary: #f5a524;
+  --color-muted: #a3a3a3;
+  /* Real white, for text on fixed-colour fills (avatars, shop buttons): not swapped in light mode. */
+  --color-snow: #ffffff;
+  --color-brand: #f26a1b;
+  /* Remap the slate text scale to neutral greys so every page loses the blue tint. */
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f5f5f5;
+  --color-slate-200: #e5e5e5;
+  --color-slate-300: #d4d4d4;
+  --color-slate-400: #a3a3a3;
+  --color-slate-500: #8a8a8a;
+  --color-slate-600: #525252;
+  --color-slate-700: #404040;
+  --color-slate-800: #262626;
+  --color-slate-900: #171717;
+  --color-slate-950: #0a0a0a;
 }
 
 @layer base {
@@ -23,14 +42,11 @@
   }
   body {
     @apply bg-ink-950 text-slate-100 font-sans antialiased;
-    background-image:
-      radial-gradient(900px 500px at 10% -10%, rgba(47, 123, 255, 0.14), transparent 60%),
-      radial-gradient(800px 500px at 100% 0%, rgba(139, 92, 246, 0.12), transparent 60%);
-    background-attachment: fixed;
     min-height: 100vh;
   }
   ::selection {
-    background: rgba(47, 123, 255, 0.4);
+    background: rgba(242, 106, 27, 0.45);
+    color: #fff;
   }
   input[type='number']::-webkit-inner-spin-button {
     opacity: 0.4;
@@ -39,47 +55,162 @@
     outline: 2px solid var(--color-primary-light);
     outline-offset: 2px;
   }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
 }
 
 @layer components {
+  /* ---------- Surfaces ---------- */
   .glass {
-    @apply border border-white/10 bg-white/[0.04] backdrop-blur-xl;
+    @apply border border-white/10 bg-ink-900/85 backdrop-blur-md;
   }
   .card {
-    @apply rounded-2xl border border-white/[0.08] bg-ink-800/80 backdrop-blur-md;
+    @apply rounded-2xl border border-white/[0.07] bg-ink-850;
   }
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200 select-none disabled:cursor-not-allowed disabled:opacity-40;
+  /* The single highlighted card on a page: solid orange, dark text. */
+  .card-accent {
+    @apply rounded-3xl border border-primary bg-primary text-on-primary;
+  }
+  /* Clickable card: lifts a little and the border lights up. */
+  .card-hover {
+    @apply transition duration-300 ease-out hover:-translate-y-1 hover:border-white/15 hover:shadow-xl hover:shadow-black/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn,
+  .btn-primary,
+  .btn-gradient,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition duration-200 select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 motion-reduce:active:scale-100 sm:min-h-0;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200 select-none disabled:cursor-not-allowed disabled:opacity-40 bg-gradient-to-r from-primary to-secondary text-white shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:brightness-110 active:scale-[0.98];
+    @apply bg-primary font-semibold text-on-primary hover:bg-primary-light;
+  }
+  /* Big CTA only (hero, closing CTA). */
+  .btn-gradient {
+    @apply bg-gradient-to-r from-primary to-secondary font-semibold text-on-primary shadow-lg shadow-primary/20 hover:shadow-primary/35 hover:brightness-110;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200 select-none disabled:cursor-not-allowed disabled:opacity-40 border border-white/15 bg-white/5 text-slate-100 hover:border-white/25 hover:bg-white/10;
+    @apply border border-white/15 bg-white/[0.04] text-slate-100 hover:border-white/25 hover:bg-white/[0.08];
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200 select-none disabled:cursor-not-allowed disabled:opacity-40 text-slate-300 hover:bg-white/5 hover:text-white;
+    @apply text-slate-300 hover:bg-white/5 hover:text-white;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200 select-none disabled:cursor-not-allowed disabled:opacity-40 border border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20;
+    @apply border border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20;
   }
   .btn-icon {
-    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30;
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 motion-reduce:active:scale-100;
   }
+
+  /* ---------- Forms ---------- */
   .input {
-    @apply w-full rounded-xl border border-white/10 bg-ink-900/80 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition outline-none focus:border-primary/70 focus:ring-2 focus:ring-primary/25;
+    @apply w-full rounded-xl border border-white/15 bg-ink-950/60 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition outline-none focus:border-primary/70 focus:ring-2 focus:ring-primary/25 aria-[invalid=true]:border-red-400/70 aria-[invalid=true]:focus:ring-red-400/25;
   }
   .label {
     @apply mb-1.5 block text-xs font-medium text-slate-400;
   }
+  .field-error {
+    @apply mt-1.5 text-xs text-red-300;
+  }
   .chip {
     @apply inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300;
   }
-  .text-gradient {
-    @apply bg-gradient-to-r from-primary-light via-sky-300 to-secondary bg-clip-text text-transparent;
+  button.chip,
+  a.chip {
+    @apply py-1.5 transition hover:border-white/25 hover:text-white;
   }
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary-light via-orange-300 to-secondary bg-clip-text text-transparent;
+  }
+
+  /* ---------- Layout & type ---------- */
   .section {
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  /* Vertical rhythm for page sections. */
+  .section-y {
+    @apply py-16 md:py-24;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.2em] text-primary-light;
+  }
+  .heading-xl {
+    @apply text-4xl leading-[1.15] font-bold tracking-tight sm:text-5xl lg:text-6xl;
+  }
+  .heading-lg {
+    @apply text-3xl leading-tight font-bold tracking-tight md:text-4xl;
+  }
+  .lead {
+    @apply text-base leading-relaxed text-slate-400 md:text-lg;
+  }
+  .icon-tile {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-primary-light;
+  }
+  /* Small icon box in a card header. */
+  .icon-box {
+    @apply grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[0.06] text-slate-200;
+  }
+
+  /* ---------- Dashboard pieces ---------- */
+  /* The big number on a KPI card. */
+  .stat-value {
+    @apply font-display text-3xl leading-none font-bold tracking-tight tabular-nums md:text-4xl;
+  }
+  .stat-label {
+    @apply text-xs font-medium text-slate-400;
+  }
+  /* Small status capsules. Green = good, red = over / bad, orange = highlight (never "warning"). */
+  .badge,
+  .badge-up,
+  .badge-down,
+  .badge-accent {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums;
+  }
+  .badge {
+    @apply bg-white/[0.08] text-slate-200;
+  }
+  .badge-up {
+    @apply bg-emerald-500/15 text-emerald-300;
+  }
+  .badge-down {
+    @apply bg-red-500/15 text-red-300;
+  }
+  .badge-accent {
+    @apply bg-primary/15 text-primary-light;
+  }
+  .badge-pop {
+    animation: badge-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  /* "See details ->" strip at the bottom of a card. */
+  /* Toasts sit top-center just below the sticky header (h-16) so they never cover
+     bottom-anchored UI such as the Designer budget capsule / mobile bottom bar.
+     Pages can override with --toast-top. */
+  .toaster {
+    top: var(--toast-top, calc(4rem + 0.75rem + env(safe-area-inset-top, 0px)));
+  }
+  .card-footer-link {
+    @apply mt-auto flex min-h-11 items-center justify-between gap-2 border-t border-white/[0.07] pt-4 text-sm font-medium text-slate-300 transition group-hover:text-white hover:text-white;
+  }
+  /* Capsule navigation. */
+  .pill-nav {
+    @apply inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm whitespace-nowrap text-slate-300 transition hover:bg-white/[0.06] hover:text-white;
+  }
+  .pill-nav-active {
+    @apply bg-slate-100 font-medium text-ink-950 hover:bg-white hover:text-ink-950;
+  }
+  .pill-count {
+    @apply grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] leading-5 font-semibold text-on-primary tabular-nums;
+  }
+  /* Thin progress bar track. */
+  .bar-track {
+    @apply h-2 overflow-hidden rounded-full bg-white/[0.07];
   }
 }
 
@@ -89,6 +220,16 @@
     transform: translateY(12px);
   }
   to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes badge-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  100% {
     opacity: 1;
     transform: none;
   }
@@ -109,6 +250,43 @@
   animation: float 6s ease-in-out infinite;
 }
 
+/* Scroll reveal (see components/ui/Reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.7s ease-out,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fade-up,
+  .animate-float,
+  .badge-pop {
+    animation: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .scrollbar-thin::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -116,4 +294,145 @@
 .scrollbar-thin::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.12);
   border-radius: 999px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Light theme ("day mode"). Dark is the default; html[data-theme=light]   */
+/* swaps the tokens. White is used across the UI as "foreground", so it   */
+/* becomes near-black here and every white/x border and tint follows.     */
+/* The 3D canvas keeps its own studio colours.                            */
+/* ------------------------------------------------------------------ */
+html[data-theme='light'] {
+  color-scheme: light;
+  --color-white: #1a1714;
+  --color-ink-950: #f5f2ee;
+  --color-ink-900: #ece8e3;
+  --color-ink-850: #fffdfb;
+  --color-ink-800: #f0ece7;
+  --color-ink-700: #e4dfd8;
+  --color-ink-600: #d3cdc5;
+  --color-primary-light: #c2500c;
+  --color-muted: #5f5a54;
+  --color-slate-50: #0d0b09;
+  --color-slate-100: #1a1714;
+  --color-slate-200: #2a2622;
+  --color-slate-300: #3d3833;
+  --color-slate-400: #5f5a54;
+  --color-slate-500: #77716a;
+  --color-slate-600: #a39d96;
+  --color-slate-700: #c7c1ba;
+  --color-slate-800: #e4dfd8;
+  --color-slate-900: #efebe6;
+  --color-slate-950: #faf8f5;
+  /* Soft warm shadows instead of black, and status text dark enough to read on cream. */
+  --color-black: #5a4632;
+  --color-red-100: #991b1b;
+  --color-red-200: #b91c1c;
+  --color-red-300: #c62828;
+  --color-emerald-100: #065f46;
+  --color-emerald-300: #047857;
+  --color-amber-100: #92400e;
+  --color-amber-200: #a16207;
+  --color-amber-300: #b45309;
+  --color-pink-200: #be185d;
+  --color-pink-300: #be185d;
+  --color-cyan-200: #0e7490;
+}
+html[data-theme='light'] ::selection {
+  color: #111;
+}
+
+/* Theme switch: a circle that grows from the toggle button (View Transitions API). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0%));
+  }
+}
+/* Sun / moon icons swap with a spin. */
+.theme-icon {
+  transition:
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s ease;
+}
+.theme-icon[data-hidden='true'] {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+
+/* Each page slides in softly on navigation. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-enter {
+  /* `backwards`, not `both`: a transform left on the wrapper would trap position:fixed dialogs inside it. */
+  animation: page-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root),
+  .page-enter {
+    animation: none;
+  }
+  .theme-icon {
+    transition: none;
+  }
+}
+
+/* Setup card "photo studio": soft spotlight behind the 3D render. */
+.setup-stage {
+  background:
+    radial-gradient(60% 70% at 50% 38%, rgba(242, 106, 27, 0.1), transparent 70%),
+    radial-gradient(120% 90% at 50% 20%, #2b2a28, #151514 72%);
+}
+html[data-theme='light'] .setup-stage {
+  background:
+    radial-gradient(60% 70% at 50% 38%, rgba(242, 106, 27, 0.12), transparent 70%),
+    radial-gradient(120% 90% at 50% 20%, #ffffff, #e9e3dc 75%);
+}
+.setup-shimmer {
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.06) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .setup-shimmer {
+    animation: none;
+  }
+}
+
+/* While carrying an item from the catalog, the panel fades so the room is visible. */
+html.carrying #designer-flyout {
+  opacity: 0.25;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+html.carrying,
+html.carrying * {
+  cursor: grabbing !important;
 }

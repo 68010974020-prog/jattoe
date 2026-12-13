@@ -1,3 +1,4 @@
+import { isOwnImage } from '../../lib/imageStore'
 import { createContext, lazy, memo, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useThree } from '@react-three/fiber'
 import { artTexture as pictureTexture, onArtLoaded } from './artPresets'
@@ -35,7 +36,7 @@ const ArtCtx = createContext<string | undefined>(undefined)
 function usePicture(aspect: number, opts: { screen?: boolean; slice?: [number, number]; flip?: boolean } = {}) {
   const image = useContext(ArtCtx)
   const invalidate = useThree((s) => s.invalidate)
-  useEffect(() => (image?.startsWith('data:') ? onArtLoaded(() => invalidate()) : undefined), [image, invalidate])
+  useEffect(() => (isOwnImage(image) ? onArtLoaded(() => invalidate()) : undefined), [image, invalidate])
   return pictureTexture(image, aspect, opts)
 }
 

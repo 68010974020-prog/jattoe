@@ -1,5 +1,6 @@
+import { imageUrl, isOwnImage, saveImage } from '../../lib/imageStore'
 import { Link, useNavigate } from 'react-router-dom'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Copy, Cpu, ImagePlus, MousePointer2, Trash2, Wallet } from 'lucide-react'
 import { ART_PRESETS, artThumb, fileToArt } from '../three/artPresets'
 import { toast } from '../../store/toastStore'
@@ -19,18 +20,33 @@ const DEG = 180 / Math.PI
 const SCREEN_KINDS = new Set(['monitor', 'monitorUltrawide', 'laptop', 'tv', 'phone'])
 const PICTURE_KINDS = new Set([...SCREEN_KINDS, 'poster', 'frame'])
 
+/** Address an <img> can show for a stored picture (resolved from IndexedDB). */
+function useImageUrl(src?: string) {
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => {
+    let live = true
+    setUrl(null)
+    if (src) void imageUrl(src).then((u) => live && setUrl(u))
+    return () => {
+      live = false
+    }
+  }, [src])
+  return url
+}
+
 /** Pick the wallpaper of a screen or the picture in a poster / photo frame. */
 function PictureSection({ item, onPick }: { item: SceneItem; onPick: (image: string | undefined) => void }) {
   const file = useRef<HTMLInputElement>(null)
   const screen = SCREEN_KINDS.has(item.kind)
-  const own = item.image?.startsWith('data:')
+  const own = isOwnImage(item.image)
+  const ownUrl = useImageUrl(own ? item.image : undefined)
   const tile = (active: boolean) =>
     `relative aspect-[16/10] overflow-hidden rounded-lg ring-2 transition ${active ? 'ring-primary' : 'ring-transparent hover:ring-white/30'}`
   const upload = async (f?: File) => {
     if (!f) return
     if (!f.type.startsWith('image/')) return toast('เลือกไฟล์รูปภาพนะ (JPG, PNG, WebP)', 'error')
     try {
-      onPick(await fileToArt(f))
+      onPick(await saveImage(await fileToArt(f)))
       toast('ใส่รูปของคุณแล้ว', 'success')
     } catch {
       toast('อ่านไฟล์รูปนี้ไม่ได้ ลองรูปอื่นดูนะ', 'error')
@@ -53,7 +69,7 @@ function PictureSection({ item, onPick }: { item: SceneItem; onPick: (image: str
           onClick={() => file.current?.click()}
           title="ใช้รูปของคุณเอง"
         >
-          {own ? <img src={item.image} alt="" className="h-full w-full object-cover" draggable={false} /> : <span className="flex flex-col items-center gap-0.5 text-[10px]"><ImagePlus className="h-4 w-4" />รูปของคุณ</span>}
+          {own && ownUrl ? <img src={ownUrl} alt="" className="h-full w-full object-cover" draggable={false} /> : <span className="flex flex-col items-center gap-0.5 text-[10px]"><ImagePlus className="h-4 w-4" />รูปของคุณ</span>}
         </button>
       </div>
       <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} />

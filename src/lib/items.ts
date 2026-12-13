@@ -145,9 +145,15 @@ export function sanitizeItems(raw: unknown): SceneItem[] {
         rotation: vec(r.rotation, [0, 0, 0]),
         scale: vec(r.scale, [1, 1, 1]),
         custom: !!r.custom,
+        // preset pictures only (own pictures live on the sender's device); PC Builder parts by id
+        ...(typeof r.image === 'string' && /^art:[a-z]+$/.test(r.image) ? { image: r.image } : {}),
+        ...(isPartMap(r.pcBuild) ? { pcBuild: { ...(r.pcBuild as object), storage: ((r.pcBuild as { storage?: unknown }).storage as string[] | undefined) ?? [] } as SceneItem['pcBuild'] } : {}),
       }
     })
 }
+
+const isPartMap = (v: unknown) =>
+  !!v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every((x) => x == null || typeof x === 'string' || (Array.isArray(x) && x.every((y) => typeof y === 'string')))
 
 /** UTF-8 safe base64url encoding for share links. */
 export function encodeShare(data: unknown): string {

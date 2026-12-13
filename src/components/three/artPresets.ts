@@ -1,10 +1,12 @@
+import { imageUrl, isImageRef } from '../../lib/imageStore'
 import * as THREE from 'three'
 
 /**
  * Pictures for screens (wallpapers) and posters. Every preset is drawn on a canvas, so no image
  * files are needed; the user can also pick an image of their own (stored as a data URL).
  *
- * An item's `image` is either a preset id (`art:<id>`) or a `data:` URL.
+ * An item's `image` is a preset id (`art:<id>`), a picture stored in IndexedDB (`img:<id>`, see
+ * lib/imageStore) or, from older versions, a `data:` URL.
  */
 
 type Draw = (g: CanvasRenderingContext2D, W: number, H: number) => void
@@ -379,12 +381,15 @@ export function onArtLoaded(fn: () => void) {
 function loadImage(src: string) {
   let img = images.get(src)
   if (!img) {
-    img = new Image()
-    img.onload = () => {
+    const el = new Image()
+    img = el
+    el.onload = () => {
       for (const t of texCache.values()) if (t.userData.src === src) t.userData.redraw?.()
       listeners.forEach((f) => f())
     }
-    img.src = src
+    // `img:` references live in IndexedDB: look up their address first
+    if (isImageRef(src)) void imageUrl(src).then((u) => u && (el.src = u))
+    else el.src = src
     images.set(src, img)
   }
   return img
@@ -398,7 +403,7 @@ function loadImage(src: string) {
 export function artTexture(image: string | undefined, aspect: number, opts: { screen?: boolean; slice?: [number, number]; flip?: boolean } = {}) {
   if (!image) return null
   const scene = image.startsWith('art:') ? SCENES.find((s) => `art:${s.id}` === image) : undefined
-  if (!scene && !image.startsWith('data:image/')) return null
+  if (!scene && !image.startsWith('data:image/') && !isImageRef(image)) return null
   const [si, sn] = opts.slice ?? [0, 1]
   const key = `${image.length > 80 ? image.slice(0, 64) + image.length + image.slice(-16) : image}|${aspect.toFixed(2)}|${opts.screen ? 1 : 0}|${si}/${sn}|${opts.flip ? 1 : 0}`
   const hit = texCache.get(key)

@@ -75,13 +75,13 @@ export default function ThumbnailRenderer({ products }: { products: Product[] })
         onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
       >
         <ambientLight intensity={0.7} />
-        <hemisphereLight args={['#c7d6ff', '#22163a', 0.8]} />
+        <hemisphereLight args={['#fff6ea', '#2a241e', 0.85]} />
         <directionalLight position={[2, 4, 3]} intensity={2.2} />
-        <pointLight position={[-2, 1, -1]} color="#8b5cf6" intensity={6} distance={6} />
+        
         <Environment resolution={64} frames={1} environmentIntensity={0.6}>
           <Lightformer form="rect" intensity={2.5} position={[0, 4, 1]} rotation={[Math.PI / 2, 0, 0]} scale={[6, 3, 1]} />
-          <Lightformer form="rect" intensity={3} color="#2f7bff" position={[-4, 1.5, 0]} rotation={[0, Math.PI / 2, 0]} scale={[4, 2, 1]} />
-          <Lightformer form="rect" intensity={3} color="#8b5cf6" position={[4, 1.5, -1]} rotation={[0, -Math.PI / 2, 0]} scale={[4, 2, 1]} />
+          <Lightformer form="rect" intensity={3} color="#ffe2c4" position={[-4, 1.5, 0]} rotation={[0, Math.PI / 2, 0]} scale={[4, 2, 1]} />
+          <Lightformer form="rect" intensity={3} color="#dfe7ff" position={[4, 1.5, -1]} rotation={[0, -Math.PI / 2, 0]} scale={[4, 2, 1]} />
         </Environment>
         <Shooter queue={queue} onDone={finish} />
       </Canvas>

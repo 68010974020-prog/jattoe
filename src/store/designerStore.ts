@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 import type { Product, RoomSettings, SceneItem } from '../types'
 import { SAMPLE_DESIGN } from '../data/setups'
 import { cloneItems, itemFromProduct } from '../lib/items'
-import { DEFAULT_ROOM } from '../lib/room'
+import { DEFAULT_ROOM, refitToRoom } from '../lib/room'
 
 export type GizmoMode = 'translate' | 'rotate' | 'scale'
 
@@ -147,7 +147,12 @@ export const useDesigner = create<DesignerState>()(
             room: meta.room ? { ...meta.room } : s.room,
           })),
 
-        setRoom: (patch) => set((s) => ({ room: { ...s.room, ...patch }, dirty: true })),
+        setRoom: (patch) =>
+          set((s) => {
+            const room = { ...s.room, ...patch }
+            // Resizing the room carries wall items with their walls and keeps everything inside.
+            return { room, items: refitToRoom(s.items, s.room, room), dirty: true }
+          }),
 
         setDesignMeta: (meta) => set((s) => ({ designId: meta.designId !== undefined ? meta.designId : s.designId, designName: meta.designName ?? s.designName })),
         setBudget: (budget) => set({ budget: Math.max(0, isFinite(budget) ? budget : 0) }),
@@ -156,11 +161,17 @@ export const useDesigner = create<DesignerState>()(
     },
     {
       name: 'jatto:workspace',
-      version: 2,
+      version: 4,
       // v1 workspaces had no room: give them the default room.
+      // v3: the default room became bright; a room still on the old navy default gets the new one
+      // (rooms the user recoloured are left alone).
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Record<string, unknown>
         if (version < 2 && !p.room) p.room = { ...DEFAULT_ROOM }
+        const r = p.room as Record<string, unknown> | undefined
+        if (version < 3 && r && r.wallColor === '#2a3150' && r.floorColor === '#8a6446') {
+          p.room = { ...r, wallColor: DEFAULT_ROOM.wallColor, floorColor: DEFAULT_ROOM.floorColor, light: DEFAULT_ROOM.light }
+        }
         return p as never
       },
       partialize: (s) => ({

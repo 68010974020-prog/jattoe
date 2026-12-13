@@ -40,12 +40,12 @@ function SceneSummary() {
       </div>
       <div className="px-4 pb-1 pt-3 text-xs font-medium text-slate-400">อุปกรณ์ในฉาก ({items.length})</div>
       <div className="scrollbar-thin min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-3">
-        {items.length === 0 && <p className="p-3 text-center text-xs text-slate-500">ฉากว่างเปล่า เลือกอุปกรณ์จากแผงด้านซ้ายเพื่อเริ่มออกแบบ</p>}
+        {items.length === 0 && <p className="p-3 text-center text-xs text-slate-400">ฉากว่างเปล่า เลือกอุปกรณ์จากแผงด้านซ้ายเพื่อเริ่มออกแบบ</p>}
         {items.map((i) => (
-          <button key={i.uid} onClick={() => select(i.uid)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs hover:bg-white/5">
+          <button key={i.uid} onClick={() => select(i.uid)} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs transition hover:bg-white/[0.07] hover:text-white">
             <span className="h-3 w-3 shrink-0 rounded-full border border-white/20" style={{ background: i.color }} />
             <span className="flex-1 truncate">{i.name}</span>
-            <span className="text-slate-500">{formatTHB(i.price * i.qty)}</span>
+            <span className="shrink-0 text-slate-400">{formatTHB(i.price * i.qty)}</span>
           </button>
         ))}
       </div>
@@ -65,7 +65,7 @@ function SideTabs() {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-medium transition ${tab === id ? 'bg-primary/20 text-white ring-1 ring-primary/40' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
+            className={`flex-1 rounded-lg px-3 py-2 text-xs font-medium transition ${tab === id ? 'bg-primary/20 text-white ring-1 ring-primary/40' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
           >
             {label}
           </button>
@@ -94,7 +94,7 @@ export default function PropertiesPanel() {
     <div className="scrollbar-thin h-full space-y-5 overflow-y-auto p-4" key={item.uid}>
       <div className="flex items-start gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: `linear-gradient(135deg, ${item.color}88, #1a2235)` }}>
-          <CategoryIcon category={item.category} className="h-5 w-5 text-white" />
+          <CategoryIcon category={item.category} className="h-5 w-5 text-snow" />
         </span>
         <div className="min-w-0 flex-1">
           <input
@@ -150,7 +150,7 @@ export default function PropertiesPanel() {
         </div>
         <div className="mt-2 flex gap-1.5">
           {[-90, -15, 15, 90].map((d) => (
-            <button key={d} className="btn-secondary flex-1 px-0 py-1 text-xs" onClick={() => setVec('rotation', 1, item.rotation[1] + d / DEG)}>
+            <button key={d} className="btn-secondary flex-1 px-0 py-1.5 text-xs" onClick={() => setVec('rotation', 1, item.rotation[1] + d / DEG)}>
               {d > 0 ? '+' : ''}{d}°
             </button>
           ))}
@@ -164,7 +164,7 @@ export default function PropertiesPanel() {
             <NumField key={a} label={a} step={0.1} min={0.05} max={10} decimals={2} value={item.scale[i]} onCommit={(v) => setVec('scale', i, v)} />
           ))}
         </div>
-        <button className="btn-ghost mt-1 px-2 py-1 text-xs" onClick={() => set({ scale: [1, 1, 1] })}>รีเซ็ตสเกล</button>
+        <button className="btn-ghost mt-1 px-2 py-1.5 text-xs" onClick={() => set({ scale: [1, 1, 1] })}>รีเซ็ตสเกล</button>
       </section>
 
       <section>

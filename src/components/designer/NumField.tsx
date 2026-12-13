@@ -37,8 +37,8 @@ export function NumField({
 
   return (
     <label className={`block ${className}`}>
-      <span className="mb-1 block text-[11px] text-slate-500">{label}</span>
-      <span className="flex items-center rounded-lg border border-white/10 bg-ink-900/80 focus-within:border-primary/70">
+      <span className="mb-1 block text-xs text-slate-400">{label}</span>
+      <span className="flex items-center rounded-lg border border-white/10 bg-ink-900/80 transition focus-within:border-primary/70 focus-within:ring-2 focus-within:ring-primary/25 hover:border-white/20">
         <input
           type="number"
           inputMode="decimal"
@@ -54,7 +54,7 @@ export function NumField({
           className="w-full min-w-0 bg-transparent px-2 py-1.5 text-xs outline-none"
           aria-label={label}
         />
-        {suffix && <span className="pr-2 text-[10px] text-slate-500">{suffix}</span>}
+        {suffix && <span className="pr-2 text-xs text-slate-400">{suffix}</span>}
       </span>
     </label>
   )

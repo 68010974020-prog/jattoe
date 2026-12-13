@@ -8,10 +8,10 @@ export const DEFAULT_ROOM: RoomSettings = {
   w: 4,
   d: 3.6,
   h: 2.7,
-  wallColor: '#2a3150',
+  wallColor: '#ece7df',
   floor: 'wood',
-  floorColor: '#8a6446',
-  light: 'night',
+  floorColor: '#b8865a',
+  light: 'day',
   showAllWalls: false,
 }
 
@@ -26,7 +26,7 @@ export const FLOOR_STYLES: { id: FloorStyle; label: string; color: string }[] = 
   { id: 'concrete', label: 'ปูนเปลือย', color: '#7d8088' },
 ]
 
-export const WALL_COLORS = ['#2a3150', '#1a1d2b', '#e9e5dd', '#c8d3e0', '#d9c7b5', '#3b2f4f', '#2f4a43', '#f2d7d9']
+export const WALL_COLORS = ['#ece7df', '#e9e5dd', '#2a3150', '#1a1d2b', '#c8d3e0', '#d9c7b5', '#3b2f4f', '#2f4a43', '#f2d7d9']
 
 export const LIGHT_PRESETS: { id: LightPreset; label: string }[] = [
   { id: 'day', label: 'กลางวัน' },
@@ -35,11 +35,11 @@ export const LIGHT_PRESETS: { id: LightPreset; label: string }[] = [
 ]
 
 /** Items that hang on a wall: dragged along the walls instead of the floor. */
-export const WALL_KINDS = new Set<ModelKind>(['poster', 'window', 'clock', 'wallshelf', 'curtain', 'ledstrip', 'neonsign', 'tv', 'pegboard', 'acoustic', 'whiteboard'])
+export const WALL_KINDS = new Set<ModelKind>(['poster', 'window', 'clock', 'wallshelf', 'curtain', 'ledstrip', 'neonsign', 'tv', 'pegboard', 'acoustic', 'whiteboard', 'door', 'mirror', 'aircon'])
 export const isWallItem = (i: Pick<SceneItem, 'kind'>) => WALL_KINDS.has(i.kind)
 
 /** Items other things can stand on (desk-like top surfaces). */
-export const SURFACE_KINDS = new Set<ModelKind>(['desk', 'deskLShape', 'sidetable', 'bookshelf', 'wallshelf', 'riser', 'drawer', 'minifridge'])
+export const SURFACE_KINDS = new Set<ModelKind>(['desk', 'deskLShape', 'sidetable', 'bookshelf', 'wallshelf', 'riser', 'drawer', 'minifridge', 'dresser', 'coffeetable', 'tvstand', 'shoerack'])
 
 export const num = (v: unknown, d: number, min = -Infinity, max = Infinity) =>
   typeof v === 'number' && isFinite(v) ? Math.min(max, Math.max(min, v)) : d
@@ -124,9 +124,51 @@ export function onWall(item: Pick<SceneItem, 'size' | 'scale'>, wall: ReturnType
 
 /** Default height (bottom edge, metres) for a new wall item. */
 export function wallHeight(kind: ModelKind, h: number, room: RoomSettings) {
-  if (kind === 'window' || kind === 'curtain') return Math.max(0, Math.min(0.85, room.h - h - 0.1))
+  if (kind === 'window' || kind === 'curtain') return Math.max(0.03, Math.min(0.85, room.h - h - 0.1))
   if (kind === 'ledstrip') return Math.max(0, room.h - h - 0.08)
+  if (kind === 'door') return 0
+  if (kind === 'aircon') return Math.max(0, room.h - h - 0.18)
+  if (kind === 'mirror') return h > 1.2 ? 0.25 : 1.3
   if (kind === 'tv' || kind === 'pegboard' || kind === 'whiteboard') return 1.05
   if (kind === 'acoustic') return 1.2
   return 1.45
+}
+
+/**
+ * Keep the furnishing attached to the room when its size changes: wall items move with their
+ * wall (and stay the same distance below the ceiling if they hung near it), ceiling lamps follow
+ * the ceiling, and floor items stay inside the walls.
+ */
+export function refitToRoom(items: SceneItem[], from: RoomSettings, to: RoomSettings): SceneItem[] {
+  if (!to.enabled || (from.w === to.w && from.d === to.d && from.h === to.h)) return items
+  const oldWalls = walls(from)
+  const newWalls = walls(to)
+  return items.map((i) => {
+    const h = (i.size.h / 100) * i.scale[1]
+    if (WALL_KINDS.has(i.kind)) {
+      // The wall it hangs on: the closest wall plane in the old room.
+      let best = 0
+      let bestD = Infinity
+      oldWalls.forEach((w, k) => {
+        const dist = w.along === 'x' ? Math.abs(i.position[2] - w.point[2]) : Math.abs(i.position[0] - w.point[0])
+        if (dist < bestD) {
+          bestD = dist
+          best = k
+        }
+      })
+      const wall = newWalls[best]
+      const t = wall.along === 'x' ? i.position[0] : i.position[2]
+      const gapTop = from.h - (i.position[1] + h)
+      const y = gapTop < 0.35 ? to.h - h - gapTop : i.position[1]
+      const p = onWall(i, wall, t, y, to)
+      return { ...i, position: p.position, rotation: p.rotation }
+    }
+    if (i.kind === 'ceilinglamp' && Math.abs(i.position[1] + h - from.h) < 0.05) {
+      const [x, z] = clampToRoom(i, i.position[0], i.position[2], to)
+      return { ...i, position: [x, +(to.h - h).toFixed(4), z] }
+    }
+    const [x, z] = clampToRoom(i, i.position[0], i.position[2], to)
+    if (Math.abs(x - i.position[0]) < 1e-4 && Math.abs(z - i.position[2]) < 1e-4) return i
+    return { ...i, position: [+x.toFixed(4), i.position[1], +z.toFixed(4)] }
+  })
 }

@@ -11,6 +11,7 @@ export type Category =
   | 'chair'
   | 'decoration'
   | 'accessory'
+  | 'furniture'
   | 'room'
 
 /** How an item is drawn in 3D (built from primitive geometry). */
@@ -74,6 +75,18 @@ export type ModelKind =
   | 'pegboard'
   | 'acoustic'
   | 'whiteboard'
+  | 'wardrobe'
+  | 'door'
+  | 'dresser'
+  | 'mirror'
+  | 'coffeetable'
+  | 'tvstand'
+  | 'aircon'
+  | 'armchair'
+  | 'clothesrack'
+  | 'standfan'
+  | 'shoerack'
+  | 'ceilinglamp'
 
 /** Size in centimetres: width (X), height (Y), depth (Z). */
 export interface Size {
@@ -164,7 +177,7 @@ export interface Comment {
   createdAt: number
 }
 
-export type SetupStyle = 'Gaming' | 'Minimal' | 'Work From Home' | 'Student' | 'Creator'
+export type SetupStyle = 'Gaming' | 'Minimal' | 'Work From Home' | 'Student' | 'Creator' | 'Cozy' | 'Loft'
 
 export interface CommunitySetup {
   id: string

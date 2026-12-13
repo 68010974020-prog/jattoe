@@ -19,7 +19,7 @@ interface Props {
 
 type V3 = [number, number, number]
 
-const METAL = '#2a2d35'
+const METAL = '#3b3e46'
 const DARK = '#121318'
 
 /* ---------- helpers ---------- */
@@ -43,14 +43,30 @@ function shade(hex: string, amount: number) {
   return '#' + c.getHexString()
 }
 
+/*
+ * "Toy realism": every surface reads as soft satin plastic or clay. Metal is toned down
+ * (dark chrome turns black without a real HDR) and very glossy finishes are softened.
+ */
+const TOY_METAL = 0.55
+const TOY_MIN_ROUGH = 0.32
+
 function Mat({ c, rough = 0.55, metal = 0.1, ...rest }: { c: string; rough?: number; metal?: number } & Partial<THREE.MeshStandardMaterialParameters>) {
-  return <meshStandardMaterial color={c} roughness={rough} metalness={metal} {...(rest as object)} />
+  return <meshStandardMaterial color={c} roughness={Math.max(rough, TOY_MIN_ROUGH)} metalness={metal * TOY_METAL} {...(rest as object)} />
+}
+
+/** Rounded corner radius: chunky, toy-like bevels that still fit thin parts. */
+function toyRadius(s: V3, r = 0) {
+  const min = Math.min(s[0], s[1], s[2])
+  // Paper-thin parts (decals, screens, slots) stay plain boxes: a bevel would not fit.
+  if (min < 0.003) return 0
+  return Math.min(Math.max(r * 1.6, min * 0.22), min / 2.01)
 }
 
 function RBox({ s, p, c, r = 0.004, rough = 0.5, metal = 0.1, rot }: { s: V3; p: V3; c: string; r?: number; rough?: number; metal?: number; rot?: V3 }) {
-  const radius = Math.min(r, s[0] / 2.01, s[1] / 2.01, s[2] / 2.01)
+  const radius = toyRadius(s, r)
+  if (!radius) return <Box s={s} p={p} c={c} rough={rough} metal={metal} rot={rot} />
   return (
-    <RoundedBox args={s} radius={Math.max(radius, 0.0005)} smoothness={3} position={p} rotation={rot} castShadow receiveShadow>
+    <RoundedBox args={s} radius={radius} smoothness={4} position={p} rotation={rot} castShadow receiveShadow>
       <Mat c={c} rough={rough} metal={metal} />
     </RoundedBox>
   )
@@ -58,11 +74,19 @@ function RBox({ s, p, c, r = 0.004, rough = 0.5, metal = 0.1, rot }: { s: V3; p:
 
 function Box({ s, p, c, rough = 0.6, metal = 0.1, rot, children }: { s: V3; p: V3; c: string; rough?: number; metal?: number; rot?: V3; children?: ReactNode }) {
   return (
-    <mesh position={p} rotation={rot} castShadow receiveShadow>
-      <boxGeometry args={s} />
-      <Mat c={c} rough={rough} metal={metal} />
-      {children}
-    </mesh>
+    toyRadius(s) ? (
+      <RoundedBox args={s} radius={toyRadius(s)} smoothness={2} position={p} rotation={rot} castShadow receiveShadow>
+        <Mat c={c} rough={rough} metal={metal} />
+        {children}
+      </RoundedBox>
+    ) : (
+      // Thin plates: plain box, no shadow casting (saves a shadow pass per decal).
+      <mesh position={p} rotation={rot} receiveShadow>
+        <boxGeometry args={s} />
+        <Mat c={c} rough={rough} metal={metal} />
+        {children}
+      </mesh>
+    )
   )
 }
 
@@ -1103,18 +1127,10 @@ function WindowFrame({ w, h, d, color }: { w: number; h: number; d: number; colo
       ))}
       <Box s={[f * 0.6, h - f, d * 0.6]} p={[0, h / 2, 0]} c={color} rough={0.4} />
       <Box s={[w - f, f * 0.6, d * 0.6]} p={[0, h * 0.62, 0]} c={color} rough={0.4} />
-      {/* sky behind the glass */}
-      <mesh position={[0, h / 2, -d / 2 + 0.005]}>
+      {/* glass: the wall behind has a real opening, so the view outside shows through */}
+      <mesh position={[0, h / 2, -d * 0.1]} raycast={() => null}>
         <planeGeometry args={[w - f, h - f]} />
-        <meshBasicMaterial color="#8fc2ff" toneMapped={false} />
-      </mesh>
-      <mesh position={[0, h * 0.3, -d / 2 + 0.006]}>
-        <planeGeometry args={[w - f, h * 0.32]} />
-        <meshBasicMaterial color="#5c8fd6" toneMapped={false} />
-      </mesh>
-      <mesh position={[0, h / 2, 0]}>
-        <planeGeometry args={[w - f, h - f]} />
-        <meshPhysicalMaterial color="#ffffff" transmission={0.9} roughness={0.05} thickness={0.01} transparent opacity={0.25} />
+        <meshStandardMaterial color="#dfeeff" transparent opacity={0.12} roughness={0.05} metalness={0.2} depthWrite={false} side={THREE.DoubleSide} />
       </mesh>
     </group>
   )
@@ -1751,6 +1767,285 @@ function Whiteboard({ w, h, d, color }: { w: number; h: number; d: number; color
   )
 }
 
+
+/* ---------- room furniture ---------- */
+
+function Handle({ p, h = 0.12, gold }: { p: V3; h?: number; gold?: boolean }) {
+  return <Box s={[0.012, h, 0.02]} p={p} c={gold ? '#c9a227' : METAL} metal={0.8} rough={0.3} />
+}
+
+function Wardrobe({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const n = w > 1.5 ? 4 : w > 1.1 ? 3 : 2
+  const dw = (w - 0.02) / n
+  const line = shade(color, -0.18)
+  return (
+    <group>
+      <Box s={[w, 0.06, d - 0.04]} p={[0, 0.03, -0.01]} c={line} />
+      <RBox s={[w, h - 0.06, d]} p={[0, 0.06 + (h - 0.06) / 2, 0]} c={color} r={0.008} rough={0.55} />
+      {Array.from({ length: n - 1 }).map((_, i) => (
+        <Box key={i} s={[0.004, h - 0.1, 0.004]} p={[-w / 2 + 0.01 + dw * (i + 1), 0.06 + (h - 0.06) / 2, d / 2 + 0.001]} c={line} />
+      ))}
+      {Array.from({ length: n }).map((_, i) => {
+        const cx = -w / 2 + 0.01 + dw * (i + 0.5)
+        const side = i % 2 === 0 ? 1 : -1
+        return <Handle key={i} p={[cx + side * (dw / 2 - 0.05), h * 0.52, d / 2 + 0.012]} h={0.22} />
+      })}
+      <Box s={[w + 0.02, 0.03, d + 0.02]} p={[0, h - 0.015, 0]} c={shade(color, -0.06)} />
+    </group>
+  )
+}
+
+function Door({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const f = 0.06
+  const frame = shade(color, -0.12)
+  return (
+    <group>
+      <Box s={[w + f * 2, f, d + 0.02]} p={[0, h + f / 2, 0]} c={frame} />
+      {[-1, 1].map((s) => (
+        <Box key={s} s={[f, h + f, d + 0.02]} p={[s * (w / 2 + f / 2), (h + f) / 2, 0]} c={frame} />
+      ))}
+      <RBox s={[w, h, d * 0.6]} p={[0, h / 2, 0]} c={color} r={0.006} rough={0.6} />
+      {[0.72, 0.3].map((k) => (
+        <Box key={k} s={[w * 0.7, h * (k > 0.5 ? 0.36 : 0.3), 0.004]} p={[0, h * k, d * 0.3 + 0.002]} c={shade(color, -0.07)} />
+      ))}
+      <Cyl r={0.025} h={0.02} p={[w / 2 - 0.08, h * 0.48, d * 0.3 + 0.01]} rot={[Math.PI / 2, 0, 0]} c="#c9c9c9" metal={0.9} rough={0.25} />
+      <Box s={[0.11, 0.018, 0.018]} p={[w / 2 - 0.12, h * 0.48, d * 0.3 + 0.03]} c="#c9c9c9" metal={0.9} rough={0.25} />
+    </group>
+  )
+}
+
+function MirrorGlass({ w, h, z }: { w: number; h: number; z: number }) {
+  return (
+    <mesh position={[0, 0, z]}>
+      <planeGeometry args={[w, h]} />
+      <meshStandardMaterial color="#cfdbe6" metalness={0.95} roughness={0.06} envMapIntensity={1.4} />
+    </mesh>
+  )
+}
+
+function Mirror({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const round = Math.abs(w - h) < 0.05
+  if (round) {
+    const r = w / 2
+    return (
+      <group position={[0, h / 2, 0]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[r, r, d, 48]} />
+          <Mat c={color} metal={0.8} rough={0.3} />
+        </mesh>
+        <mesh position={[0, 0, d / 2 + 0.001]}>
+          <circleGeometry args={[r - 0.03, 48]} />
+          <meshStandardMaterial color="#cfdbe6" metalness={0.95} roughness={0.06} />
+        </mesh>
+      </group>
+    )
+  }
+  return (
+    <group>
+      <RBox s={[w, h, d]} p={[0, h / 2, 0]} c={color} r={0.01} />
+      <group position={[0, h / 2, 0]}>
+        <MirrorGlass w={w - 0.05} h={h - 0.05} z={d / 2 + 0.001} />
+      </group>
+    </group>
+  )
+}
+
+function Dresser({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const top = 0.76
+  const line = shade(color, -0.18)
+  const mh = Math.max(0.3, h - top - 0.06)
+  const mw = Math.min(w * 0.7, 0.7)
+  return (
+    <group>
+      <RBox s={[w, 0.03, d]} p={[0, top - 0.015, 0]} c={color} r={0.006} />
+      {/* drawers left, open knee space right */}
+      <RBox s={[w * 0.42, top - 0.1, d - 0.02]} p={[-w / 2 + w * 0.21, 0.07 + (top - 0.1) / 2, 0]} c={color} r={0.006} />
+      {[0.25, 0.5, 0.75].map((k) => (
+        <group key={k}>
+          <Box s={[w * 0.4, 0.003, 0.002]} p={[-w / 2 + w * 0.21, 0.07 + (top - 0.1) * k, d / 2 - 0.009]} c={line} />
+          <Handle p={[-w / 2 + w * 0.21, 0.07 + (top - 0.1) * (k - 0.125), d / 2 + 0.005]} h={0.012} gold />
+        </group>
+      ))}
+      <Box s={[0.03, top - 0.03, d - 0.04]} p={[w / 2 - 0.02, (top - 0.03) / 2, 0]} c={color} />
+      <Box s={[w * 0.4, 0.07, 0.03]} p={[-w / 2 + w * 0.21, 0.035, d / 2 - 0.03]} c={line} />
+      {/* mirror on top */}
+      <RBox s={[mw, mh, 0.03]} p={[0, top + 0.03 + mh / 2, -d / 2 + 0.06]} c={color} r={0.012} />
+      <group position={[0, top + 0.03 + mh / 2, -d / 2 + 0.06]}>
+        <MirrorGlass w={mw - 0.05} h={mh - 0.05} z={0.016} />
+      </group>
+      <Cyl r={0.025} h={0.08} p={[w * 0.28, top + 0.04, 0.02]} c="#f4c3c8" seg={16} />
+      <Cyl r={0.018} h={0.11} p={[w * 0.34, top + 0.055, -0.02]} c="#2b2d35" seg={16} />
+    </group>
+  )
+}
+
+function CoffeeTable({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const round = Math.abs(w - d) < 0.05
+  if (round) {
+    return (
+      <group>
+        <Cyl r={w / 2} h={0.03} p={[0, h - 0.015, 0]} c={color} seg={48} rough={0.4} metal={0} />
+        <Cyl r={0.04} h={h - 0.04} p={[0, (h - 0.03) / 2, 0]} c={shade(color, -0.25)} />
+        <Cyl r={w * 0.28} r2={w * 0.3} h={0.02} p={[0, 0.01, 0]} c={shade(color, -0.25)} seg={36} />
+      </group>
+    )
+  }
+  return (
+    <group>
+      <RBox s={[w, 0.035, d]} p={[0, h - 0.018, 0]} c={color} r={0.01} rough={0.5} />
+      <Box s={[w - 0.08, 0.02, d - 0.08]} p={[0, 0.12, 0]} c={shade(color, -0.06)} />
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Box key={`${sx}${sz}`} s={[0.035, h - 0.035, 0.035]} p={[sx * (w / 2 - 0.04), (h - 0.035) / 2, sz * (d / 2 - 0.04)]} c={shade(color, -0.2)} />))}
+      <Box s={[0.18, 0.025, 0.24]} p={[w * 0.18, h + 0.012, 0]} c="#3d5a80" rough={0.8} />
+    </group>
+  )
+}
+
+function TvStand({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const line = shade(color, -0.2)
+  const n = w > 1.4 ? 3 : 2
+  const cw = (w - 0.04) / n
+  return (
+    <group>
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Cyl key={`${sx}${sz}`} r={0.014} r2={0.009} h={0.1} p={[sx * (w / 2 - 0.06), 0.05, sz * (d / 2 - 0.06)]} c={line} />))}
+      <RBox s={[w, h - 0.1, d]} p={[0, 0.1 + (h - 0.1) / 2, 0]} c={color} r={0.008} rough={0.55} />
+      {Array.from({ length: n }).map((_, i) => {
+        const cx = -w / 2 + 0.02 + cw * (i + 0.5)
+        return i === Math.floor(n / 2) ? (
+          // open middle shelf with a console
+          <group key={i}>
+            <Box s={[cw - 0.03, h - 0.16, 0.01]} p={[cx, 0.1 + (h - 0.1) / 2, d / 2 - 0.004]} c={DARK} />
+            <Box s={[0.26, 0.05, 0.2]} p={[cx, 0.16, d / 2 - 0.12]} c="#f1f1f1" />
+          </group>
+        ) : (
+          <group key={i}>
+            <Box s={[cw - 0.03, h - 0.16, 0.004]} p={[cx, 0.1 + (h - 0.1) / 2, d / 2 + 0.001]} c={shade(color, -0.05)} />
+            <Handle p={[cx, 0.1 + (h - 0.1) * 0.8, d / 2 + 0.008]} h={0.012} />
+          </group>
+        )
+      })}
+    </group>
+  )
+}
+
+function Aircon({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  return (
+    <group>
+      <RBox s={[w, h, d]} p={[0, h / 2, 0]} c={color} r={0.04} rough={0.35} metal={0} />
+      <Box s={[w * 0.92, 0.03, 0.06]} p={[0, 0.05, d / 2 - 0.02]} c={shade(color, -0.12)} rot={[0.5, 0, 0]} />
+      <Box s={[w * 0.92, 0.004, 0.002]} p={[0, h * 0.62, d / 2 + 0.001]} c={shade(color, -0.1)} />
+      <Glow s={[0.04, 0.012]} p={[w * 0.36, h * 0.38, d / 2 + 0.002]} c="#38bdf8" intensity={1.5} />
+    </group>
+  )
+}
+
+function Armchair({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const seatH = 0.42
+  const arm = 0.13
+  return (
+    <group>
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Cyl key={`${sx}${sz}`} r={0.018} r2={0.012} h={0.12} p={[sx * (w / 2 - 0.07), 0.06, sz * (d / 2 - 0.07)]} c="#3a2a1e" />))}
+      <RBox s={[w, 0.18, d]} p={[0, 0.12 + 0.09, 0]} c={shade(color, -0.08)} r={0.04} rough={0.9} metal={0} />
+      <RBox s={[w - arm * 2, 0.13, d - 0.18]} p={[0, seatH - 0.04, 0.06]} c={color} r={0.05} rough={0.95} metal={0} />
+      <RBox s={[w - 0.04, h - 0.12, 0.16]} p={[0, 0.12 + (h - 0.12) / 2, -d / 2 + 0.08]} c={color} r={0.06} rough={0.95} metal={0} rot={[-0.1, 0, 0]} />
+      {[-1, 1].map((s) => (
+        <RBox key={s} s={[arm, seatH + 0.1 - 0.12, d - 0.04]} p={[s * (w / 2 - arm / 2), 0.12 + (seatH - 0.02) / 2, 0.01]} c={shade(color, -0.04)} r={0.05} rough={0.9} metal={0} />
+      ))}
+      <RBox s={[0.3, 0.26, 0.1]} p={[0.06, seatH + 0.14, -d / 2 + 0.22]} c={shade(color, 0.12)} r={0.05} rough={0.95} metal={0} rot={[-0.25, 0.2, 0]} />
+    </group>
+  )
+}
+
+const CLOTHES = ['#3d5a80', '#e9e3d5', '#98473e', '#2b2d35', '#7a9e7e', '#d4a373']
+function ClothesRack({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const r = 0.012
+  return (
+    <group>
+      <Box s={[w, 0.03, d]} p={[0, 0.12, 0]} c={shade(color, 0.05)} />
+      {[-1, 1].map((s) => (
+        <group key={s}>
+          <Cyl r={r} h={h} p={[s * (w / 2 - 0.02), h / 2, 0]} c={color} metal={0.7} rough={0.35} />
+          <Box s={[0.03, 0.02, d]} p={[s * (w / 2 - 0.02), 0.01, 0]} c={color} />
+        </group>
+      ))}
+      <Cyl r={r} h={w} p={[0, h - 0.02, 0]} rot={[0, 0, Math.PI / 2]} c={color} metal={0.7} rough={0.35} />
+      {CLOTHES.map((c, i) => {
+        const x = -w / 2 + 0.12 + (i * (w - 0.24)) / (CLOTHES.length - 1)
+        const len = 0.55 + ((i * 37) % 5) * 0.08
+        return <RBox key={i} s={[0.05, len, Math.min(d - 0.04, 0.42)]} p={[x, h - 0.05 - len / 2, 0]} c={c} r={0.02} rough={0.95} metal={0} />
+      })}
+      {[-0.2, 0.05, 0.3].map((x, i) => (
+        <RBox key={i} s={[0.1, 0.06, 0.22]} p={[x * w, 0.165, 0]} c={['#f1f1f1', '#2b2d35', '#c2410c'][i]} r={0.02} />
+      ))}
+    </group>
+  )
+}
+
+function ShoeRack({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
+  const n = 4
+  const gap = h / n
+  const SHOES = ['#f1f1f1', '#2b2d35', '#c2410c', '#3d5a80', '#d4a373']
+  return (
+    <group>
+      {[-1, 1].map((s) => <Box key={s} s={[0.02, h, d]} p={[s * (w / 2 - 0.01), h / 2, 0]} c={color} />)}
+      {Array.from({ length: n }).map((_, i) => {
+        const y = 0.03 + i * gap
+        return (
+          <group key={i}>
+            <Box s={[w - 0.04, 0.015, d]} p={[0, y, 0]} c={color} />
+            {[-1, 0, 1].map((k) => (
+              <RBox key={k} s={[0.1, 0.07, d * 0.85]} p={[k * w * 0.3, y + 0.045, 0]} c={SHOES[(i * 3 + k + 1) % SHOES.length]} r={0.025} rough={0.8} />
+            ))}
+          </group>
+        )
+      })}
+      <Box s={[w, 0.02, d]} p={[0, h - 0.01, 0]} c={color} />
+    </group>
+  )
+}
+
+function StandFan({ w, h, color }: { w: number; h: number; color: string }) {
+  const r = Math.min(w, h * 0.35) / 2
+  const cy = h - r
+  return (
+    <group>
+      <Cyl r={w * 0.4} r2={w * 0.42} h={0.04} p={[0, 0.02, 0]} c={color} seg={32} />
+      <Cyl r={0.015} h={cy} p={[0, cy / 2, 0]} c={color} metal={0.4} />
+      <group position={[0, cy, 0.02]}>
+        <Cyl r={0.06} h={0.12} p={[0, 0, -0.08]} rot={[Math.PI / 2, 0, 0]} c={color} />
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[r, 0.006, 8, 40]} />
+          <Mat c={shade(color, -0.1)} />
+        </mesh>
+        {[0, 1, 2].map((i) => (
+          <mesh key={i} rotation={[0, 0, (i * Math.PI * 2) / 3]} position={[0, 0, 0.005]}>
+            <boxGeometry args={[r * 0.85, r * 0.42, 0.006]} />
+            <meshStandardMaterial color="#9fd3f5" transparent opacity={0.75} roughness={0.3} />
+          </mesh>
+        ))}
+        <Cyl r={0.035} h={0.03} p={[0, 0, 0.02]} rot={[Math.PI / 2, 0, 0]} c={color} />
+      </group>
+    </group>
+  )
+}
+
+function CeilingLamp({ w, h, color }: { w: number; h: number; color: string }) {
+  const shadeH = Math.min(0.22, h * 0.4)
+  return (
+    <group>
+      <Cyl r={0.05} h={0.02} p={[0, h - 0.01, 0]} c={color} />
+      <Cyl r={0.003} h={h - shadeH} p={[0, shadeH + (h - shadeH) / 2, 0]} c="#111" seg={6} />
+      <mesh position={[0, shadeH / 2, 0]} castShadow>
+        <cylinderGeometry args={[w * 0.12, w / 2, shadeH, 36, 1, true]} />
+        <Mat c={color} side={THREE.DoubleSide} rough={0.4} />
+      </mesh>
+      <mesh position={[0, 0.03, 0]}>
+        <sphereGeometry args={[0.04, 16, 12]} />
+        <meshStandardMaterial color="#fff3d6" emissive="#ffd28a" emissiveIntensity={2.5} toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
 export const EquipmentModel = memo(function EquipmentModel({ kind, size, color, seed = '' }: Props) {
   const w = Math.max(size.w, 0.1) / 100
   const h = Math.max(size.h, 0.1) / 100
@@ -1873,6 +2168,30 @@ export const EquipmentModel = memo(function EquipmentModel({ kind, size, color, 
       return <AcousticPanels w={w} h={h} d={d} color={color} />
     case 'whiteboard':
       return <Whiteboard w={w} h={h} d={d} color={color} />
+    case 'wardrobe':
+      return <Wardrobe w={w} h={h} d={d} color={color} />
+    case 'door':
+      return <Door w={w} h={h} d={d} color={color} />
+    case 'mirror':
+      return <Mirror w={w} h={h} d={d} color={color} />
+    case 'dresser':
+      return <Dresser w={w} h={h} d={d} color={color} />
+    case 'coffeetable':
+      return <CoffeeTable w={w} h={h} d={d} color={color} />
+    case 'tvstand':
+      return <TvStand w={w} h={h} d={d} color={color} />
+    case 'aircon':
+      return <Aircon w={w} h={h} d={d} color={color} />
+    case 'armchair':
+      return <Armchair w={w} h={h} d={d} color={color} />
+    case 'clothesrack':
+      return <ClothesRack w={w} h={h} d={d} color={color} />
+    case 'shoerack':
+      return <ShoeRack w={w} h={h} d={d} color={color} />
+    case 'standfan':
+      return <StandFan w={w} h={h} color={color} />
+    case 'ceilinglamp':
+      return <CeilingLamp w={w} h={h} color={color} />
     default:
       return <GenericBox w={w} h={h} d={d} color={color} />
   }

@@ -1,6 +1,6 @@
 import { getProduct } from '../data/catalog'
 import type { Product, RoomSettings, SceneItem, Vec3 } from '../types'
-import { NO_ROOM, ROOM_BACK, WALL_KINDS, clampToRoom, onWall, wallHeight, walls } from './room'
+import { NO_ROOM, ROOM_BACK, WALL_KINDS, clampToRoom, onWall, roomBounds, wallHeight, walls } from './room'
 
 export const uid = (prefix = 'id') =>
   `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
@@ -27,7 +27,13 @@ export function defaultPosition(product: Product, items: SceneItem[], room: Room
     const fake = { size: product.size, scale: [1, 1, 1] as Vec3 }
     return onWall(fake, back, t, wallHeight(product.kind, product.size.h / 100, room), room).position
   }
-  if (product.category === 'room' || ['bookshelf', 'sidetable', 'floorlamp'].includes(product.kind)) {
+  if (product.kind === 'ceilinglamp') {
+    // Hangs from the ceiling over the middle of the room.
+    const b = room.enabled ? roomBounds(room) : null
+    const top = room.enabled ? room.h : 2.5
+    return [b ? +((b.minX + b.maxX) / 2).toFixed(3) : 0, +(top - product.size.h / 100).toFixed(3), b ? +((b.minZ + b.maxZ) / 2).toFixed(3) : 1]
+  }
+  if (product.category === 'room' || product.category === 'furniture' || ['bookshelf', 'sidetable', 'floorlamp'].includes(product.kind)) {
     const fake = { size: product.size, scale: [1, 1, 1] as Vec3, rotation: [0, 0, 0] as Vec3 }
     // Pick the first spot far enough from what is already on the floor.
     const floor = items.filter((i) => i.position[1] < 0.01)

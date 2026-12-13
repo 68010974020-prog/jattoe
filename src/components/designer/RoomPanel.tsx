@@ -4,6 +4,15 @@ import { useDesigner } from '../../store/designerStore'
 import { DEFAULT_ROOM, FLOOR_STYLES, LIGHT_PRESETS, WALL_COLORS } from '../../lib/room'
 import type { LightPreset } from '../../types'
 
+/** Ready-made room sizes (metres) so a big room is one tap away. */
+const ROOM_SIZES: { label: string; w: number; d: number; h: number }[] = [
+  { label: 'คอนโด 3×4', w: 3, d: 4, h: 2.6 },
+  { label: 'ห้องนอน 4×4', w: 4, d: 4, h: 2.7 },
+  { label: 'ห้องทำงาน 5×4', w: 5, d: 4, h: 2.8 },
+  { label: 'ลอฟต์ 7×6', w: 7, d: 6, h: 3.4 },
+  { label: 'ห้องโถง 9×8', w: 9, d: 8, h: 3.6 },
+]
+
 const LIGHT_ICONS: Record<LightPreset, ReactNode> = {
   day: <Sun className="h-4 w-4" />,
   night: <Moon className="h-4 w-4" />,
@@ -13,11 +22,11 @@ const LIGHT_ICONS: Record<LightPreset, ReactNode> = {
 function Slider({ label, value, min, max, step, onChange }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
   return (
     <label className="block">
-      <span className="mb-1 flex justify-between text-[11px] text-slate-400">
+      <span className="mb-1 flex justify-between text-xs text-slate-400">
         <span>{label}</span>
         <span className="font-medium text-slate-200">{value.toFixed(1)} ม.</span>
       </span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(+e.target.value)} className="w-full accent-[#2f7bff]" />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(+e.target.value)} className="w-full accent-primary" />
     </label>
   )
 }
@@ -56,27 +65,28 @@ export default function RoomPanel() {
             <button
               key={l.id}
               onClick={() => setRoom({ light: l.id })}
-              className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[11px] transition ${room.light === l.id ? 'border-primary/60 bg-primary/15 text-white' : 'border-white/10 text-slate-400 hover:bg-white/5 hover:text-white'}`}
+              aria-pressed={room.light === l.id}
+              className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-xs transition ${room.light === l.id ? 'border-primary/60 bg-primary/15 text-white' : 'border-white/10 text-slate-400 hover:bg-white/5 hover:text-white'}`}
             >
               {LIGHT_ICONS[l.id]}
               {l.label}
             </button>
           ))}
         </div>
-        <p className="mt-1.5 text-[11px] text-slate-500">โหมดกลางคืนและ RGB จะเห็นแสงจากโคมไฟ ไฟเส้น LED และป้ายนีออนชัดขึ้น</p>
+        <p className="mt-1.5 text-xs text-slate-400">กลางคืนและ RGB จะเห็นแสงโคมไฟ จอ และไฟ LED ชัดขึ้น · ปุ่มพระอาทิตย์/พระจันทร์ด้านบนเปลี่ยนแค่สีเว็บและฉากหลัง</p>
       </section>
 
       <section className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] p-3">
         <div>
           <div className="text-sm font-medium">แสดงห้อง</div>
-          <div className="text-[11px] text-slate-400">พื้นและผนัง 4 ด้านรอบโต๊ะ</div>
+          <div className="text-xs text-slate-400">พื้นและผนัง 4 ด้านรอบโต๊ะ</div>
         </div>
         <button
           role="switch"
           aria-checked={room.enabled}
           aria-label="แสดงห้อง"
           onClick={() => setRoom({ enabled: !room.enabled })}
-          className={`relative h-6 w-11 rounded-full transition ${room.enabled ? 'bg-primary' : 'bg-white/15'}`}
+          className={`relative h-6 w-11 shrink-0 rounded-full transition ${room.enabled ? 'bg-primary' : 'bg-white/15'}`}
         >
           <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${room.enabled ? 'left-[22px]' : 'left-0.5'}`} />
         </button>
@@ -86,9 +96,19 @@ export default function RoomPanel() {
         <>
           <section className="space-y-3">
             <h3 className="text-xs font-semibold text-slate-300">ขนาดห้อง</h3>
-            <Slider label="กว้าง" value={room.w} min={2.5} max={8} step={0.1} onChange={(w) => setRoom({ w })} />
-            <Slider label="ลึก" value={room.d} min={2.5} max={8} step={0.1} onChange={(d) => setRoom({ d })} />
-            <Slider label="สูง (เพดาน)" value={room.h} min={2.3} max={3.6} step={0.1} onChange={(h) => setRoom({ h })} />
+            <div className="flex flex-wrap gap-1.5">
+              {ROOM_SIZES.map((z) => {
+                const on = room.w === z.w && room.d === z.d
+                return (
+                  <button key={z.label} onClick={() => setRoom({ w: z.w, d: z.d, h: z.h })} aria-pressed={on} className={`rounded-full border px-2.5 py-1 text-xs transition ${on ? 'border-primary/60 bg-primary/15 text-white' : 'border-white/10 text-slate-400 hover:bg-white/5 hover:text-white'}`}>
+                    {z.label}
+                  </button>
+                )
+              })}
+            </div>
+            <Slider label="กว้าง" value={room.w} min={2.5} max={10} step={0.1} onChange={(w) => setRoom({ w })} />
+            <Slider label="ลึก" value={room.d} min={2.5} max={10} step={0.1} onChange={(d) => setRoom({ d })} />
+            <Slider label="สูง (เพดาน)" value={room.h} min={2.3} max={4} step={0.1} onChange={(h) => setRoom({ h })} />
           </section>
 
           <section>
@@ -103,7 +123,7 @@ export default function RoomPanel() {
                 <button
                   key={f.id}
                   onClick={() => setRoom({ floor: f.id, floorColor: f.color })}
-                  className={`rounded-xl border px-1 py-2 text-[11px] transition ${room.floor === f.id ? 'border-primary/60 bg-primary/15 text-white' : 'border-white/10 text-slate-400 hover:bg-white/5 hover:text-white'}`}
+                  className={`rounded-xl border px-1 py-2 text-xs transition ${room.floor === f.id ? 'border-primary/60 bg-primary/15 text-white' : 'border-white/10 text-slate-400 hover:bg-white/5 hover:text-white'}`}
                 >
                   <span className="mx-auto mb-1 block h-4 w-8 rounded" style={{ background: f.color }} />
                   {f.label}
@@ -121,10 +141,10 @@ export default function RoomPanel() {
           </section>
 
           <label className="flex cursor-pointer items-start gap-2 text-xs text-slate-300">
-            <input type="checkbox" className="mt-0.5 accent-[#2f7bff]" checked={room.showAllWalls} onChange={(e) => setRoom({ showAllWalls: e.target.checked })} />
+            <input type="checkbox" className="mt-0.5 accent-primary" checked={room.showAllWalls} onChange={(e) => setRoom({ showAllWalls: e.target.checked })} />
             <span>
               แสดงผนังทุกด้าน
-              <span className="block text-[11px] text-slate-500">ปกติผนังด้านที่หันเข้าหากล้องจะโปร่งใส เพื่อให้มองเห็นภายในห้อง</span>
+              <span className="block text-xs text-slate-400">ปกติผนังด้านที่หันเข้าหากล้องจะโปร่งใส เพื่อให้มองเห็นภายในห้อง</span>
             </span>
           </label>
 
@@ -132,7 +152,7 @@ export default function RoomPanel() {
         </>
       )}
 
-      <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] text-slate-400">
+      <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-slate-400">
         เพิ่มเตียง โซฟา ชั้นหนังสือ พรม โปสเตอร์ หน้าต่าง ผ้าม่าน และไฟตกแต่งได้จากหมวด <b className="text-slate-200">“ตกแต่งห้อง”</b> ในแผงซ้าย ของติดผนังลากเลื่อนไปตามผนังได้
       </p>
     </div>

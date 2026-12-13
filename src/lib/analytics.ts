@@ -29,7 +29,7 @@ export function trackPageView(path: string) {
   firstView = false
 }
 
-export type TrackEvent = 'shop_click' | 'design_save' | 'share_link' | 'export_png' | 'remix' | 'publish' | 'register' | 'add_item'
+export type TrackEvent = 'shop_click' | 'design_save' | 'share_link' | 'export_png' | 'remix' | 'publish' | 'register' | 'add_item' | 'pc_share' | 'pc_preset' | 'pc_to_designer'
 
 export function trackEvent(name: TrackEvent, detail = '') {
   send({ t: 'ev', n: name, d: detail.slice(0, 100) })

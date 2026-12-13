@@ -179,6 +179,15 @@ export const PAGES: PageMeta[] = [
     changefreq: 'monthly',
   },
   {
+    path: '/pc-builder',
+    title: 'จัดสเปคคอม PC Builder เช็กความเข้ากันได้ ราคา ร้านค้าไทย | JATTOE',
+    description: 'จัดสเปคคอมประกอบเอง เลือก CPU เมนบอร์ด แรม การ์ดจอ SSD พาวเวอร์ ชุดระบายความร้อน และเคส ระบบเช็กความเข้ากันได้ คำนวณวัตต์ ราคารวม และลิงก์ร้าน Shopee Lazada JIB Advice Banana iHAVECPU',
+    h1: 'จัดสเปคคอม (PC Builder)',
+    intro: 'เลือกชิ้นส่วนรุ่นจริง ระบบเช็กซ็อกเก็ต แรม ขนาดเคส และวัตต์ให้อัตโนมัติ พร้อมลิงก์ไปร้านค้าไทย',
+    priority: 0.9,
+    changefreq: 'weekly',
+  },
+  {
     path: '/custom',
     title: 'สร้างอุปกรณ์เอง ใส่ขนาดและรูปได้ | JATTOE',
     description: 'เพิ่มอุปกรณ์ที่ไม่มีในรายการ กำหนดขนาด สี ราคา และรูป แล้วนำไปวางในฉาก 3D ของ JATTOE',

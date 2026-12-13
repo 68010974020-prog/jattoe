@@ -26,10 +26,13 @@ const EVENT_LABEL: Record<string, string> = {
   remix: 'Remix เซ็ตอัปชุมชน',
   publish: 'แชร์สู่ชุมชน',
   register: 'สมัครสมาชิก',
+  pc_share: 'แชร์สเปคคอม (PC Builder)',
+  pc_preset: 'โหลดสเปคแนะนำ (PC Builder)',
+  pc_to_designer: 'วางคอมที่จัดสเปคบนโต๊ะ 3D',
 }
 
 const PAGE_LABEL = (p: string) =>
-  ({ '/': 'หน้าแรก', '/designer': 'ออกแบบ 3D', '/equipment': 'อุปกรณ์', '/budget': 'งบประมาณ', '/community': 'ชุมชน', '/guides': 'คู่มือ', '/about': 'เกี่ยวกับเรา', '/contact': 'ติดต่อ' } as Record<string, string>)[p]
+  ({ '/': 'หน้าแรก', '/designer': 'ออกแบบ 3D', '/equipment': 'อุปกรณ์', '/budget': 'งบประมาณ', '/pc-builder': 'จัดสเปคคอม', '/community': 'ชุมชน', '/guides': 'คู่มือ', '/about': 'เกี่ยวกับเรา', '/contact': 'ติดต่อ' } as Record<string, string>)[p]
 
 const ERRORS: Record<string, string> = {
   wrong_password: 'รหัสผ่านไม่ถูกต้อง',

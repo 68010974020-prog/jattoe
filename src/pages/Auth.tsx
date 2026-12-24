@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff, Info, LogIn, UserPlus } from 'lucide-react'
@@ -21,7 +22,7 @@ function AuthShell({ title, sub, notice, children }: { title: string; sub: strin
           </div>
         )}
         {children}
-        <DemoNotice className="mt-6">บัญชีเดโม: ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น อย่าใช้รหัสผ่านจริง</DemoNotice>
+        <DemoNotice className="mt-6">{tr('บัญชีเดโม: ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น อย่าใช้รหัสผ่านจริง')}</DemoNotice>
       </div>
     </div>
   )
@@ -37,7 +38,7 @@ function PasswordInput({ id, value, onChange, autoComplete, minLength }: { id: s
         type="button"
         className="btn-icon absolute right-0.5 top-1/2 -translate-y-1/2 text-slate-400"
         onClick={() => setShow((s) => !s)}
-        aria-label={show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+        aria-label={show ? tr('ซ่อนรหัสผ่าน') : tr('แสดงรหัสผ่าน')}
         aria-pressed={show}
       >
         {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -63,7 +64,7 @@ export function Login() {
     setErr('')
     try {
       const u = await login(email, pw)
-      toast(`ยินดีต้อนรับกลับ ${u.displayName}`)
+      toast(tr('ยินดีต้อนรับกลับ {0}', u.displayName))
       nav(params.get('next') ?? '/profile')
     } catch (e) {
       setErr((e as Error).message)
@@ -71,20 +72,20 @@ export function Login() {
     }
   }
   return (
-    <AuthShell title="เข้าสู่ระบบ" sub="เข้าสู่ระบบเพื่อจัดการดีไซน์และบุ๊กมาร์กของคุณ" notice={params.get('next') ? 'กรุณาเข้าสู่ระบบเพื่อไปต่อ' : undefined}>
+    <AuthShell title={tr('เข้าสู่ระบบ')} sub={tr('เข้าสู่ระบบเพื่อจัดการดีไซน์และบุ๊กมาร์กของคุณ')} notice={params.get('next') ? tr('กรุณาเข้าสู่ระบบเพื่อไปต่อ') : undefined}>
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <label className="label" htmlFor="email">อีเมล</label>
+          <label className="label" htmlFor="email">{tr('อีเมล')}</label>
           <input id="email" type="email" autoComplete="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
         <div>
-          <label className="label" htmlFor="pw">รหัสผ่าน</label>
+          <label className="label" htmlFor="pw">{tr('รหัสผ่าน')}</label>
           <PasswordInput id="pw" autoComplete="current-password" value={pw} onChange={setPw} />
         </div>
         {err && <ErrorBox text={err} />}
-        <button className="btn-primary w-full" disabled={busy}><LogIn className="h-4 w-4" /> {busy ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}</button>
+        <button className="btn-primary w-full" disabled={busy}><LogIn className="h-4 w-4" /> {busy ? tr('กำลังเข้าสู่ระบบ...') : tr('เข้าสู่ระบบ')}</button>
       </form>
-      <p className="mt-5 text-center text-sm text-slate-400">ยังไม่มีบัญชี? <Link to="/register" className="inline-block py-1 font-medium text-primary-light hover:underline">สมัครสมาชิก</Link></p>
+      <p className="mt-5 text-center text-sm text-slate-400">{tr('ยังไม่มีบัญชี?')}{' '}<Link to="/register" className="inline-block py-1 font-medium text-primary-light hover:underline">{tr('สมัครสมาชิก')}</Link></p>
     </AuthShell>
   )
 }
@@ -103,12 +104,12 @@ export function Register() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (pw !== pw2) return setErr('รหัสผ่านทั้งสองช่องไม่ตรงกัน')
+    if (pw !== pw2) return setErr(tr('รหัสผ่านทั้งสองช่องไม่ตรงกัน'))
     setBusy(true)
     setErr('')
     try {
       const u = await register(email, pw, name)
-      toast(`สมัครสมาชิกสำเร็จ ยินดีต้อนรับ ${u.displayName}`)
+      toast(tr('สมัครสมาชิกสำเร็จ ยินดีต้อนรับ {0}', u.displayName))
       trackEvent('register')
       nav('/profile')
     } catch (e) {
@@ -117,30 +118,30 @@ export function Register() {
     }
   }
   return (
-    <AuthShell title="สมัครสมาชิก" sub="สร้างบัญชีเพื่อบันทึกดีไซน์ บุ๊กมาร์ก และคลังอุปกรณ์ของคุณ">
+    <AuthShell title={tr('สมัครสมาชิก')} sub={tr('สร้างบัญชีเพื่อบันทึกดีไซน์ บุ๊กมาร์ก และคลังอุปกรณ์ของคุณ')}>
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <label className="label" htmlFor="name">ชื่อที่แสดง</label>
+          <label className="label" htmlFor="name">{tr('ชื่อที่แสดง')}</label>
           <input id="name" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />
         </div>
         <div>
-          <label className="label" htmlFor="remail">อีเมล</label>
+          <label className="label" htmlFor="remail">{tr('อีเมล')}</label>
           <input id="remail" type="email" autoComplete="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
           <div>
-            <label className="label" htmlFor="rpw">รหัสผ่าน (6+ ตัว)</label>
+            <label className="label" htmlFor="rpw">{tr('รหัสผ่าน (6+ ตัว)')}</label>
             <PasswordInput id="rpw" autoComplete="new-password" value={pw} onChange={setPw} minLength={6} />
           </div>
           <div>
-            <label className="label" htmlFor="rpw2">ยืนยันรหัสผ่าน</label>
+            <label className="label" htmlFor="rpw2">{tr('ยืนยันรหัสผ่าน')}</label>
             <PasswordInput id="rpw2" autoComplete="new-password" value={pw2} onChange={setPw2} />
           </div>
         </div>
         {err && <ErrorBox text={err} />}
-        <button className="btn-primary w-full" disabled={busy}><UserPlus className="h-4 w-4" /> {busy ? 'กำลังสมัคร...' : 'สมัครสมาชิก'}</button>
+        <button className="btn-primary w-full" disabled={busy}><UserPlus className="h-4 w-4" /> {busy ? tr('กำลังสมัคร...') : tr('สมัครสมาชิก')}</button>
       </form>
-      <p className="mt-5 text-center text-sm text-slate-400">มีบัญชีแล้ว? <Link to="/login" className="inline-block py-1 font-medium text-primary-light hover:underline">เข้าสู่ระบบ</Link></p>
+      <p className="mt-5 text-center text-sm text-slate-400">{tr('มีบัญชีแล้ว?')}{' '}<Link to="/login" className="inline-block py-1 font-medium text-primary-light hover:underline">{tr('เข้าสู่ระบบ')}</Link></p>
     </AuthShell>
   )
 }

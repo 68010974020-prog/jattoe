@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { toast } from './toastStore'
@@ -56,7 +57,7 @@ const safeStorage = createJSONStorage(() => ({
     } catch {
       if (Date.now() - warnedFull > 15000) {
         warnedFull = Date.now()
-        toast('พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม ห้องล่าสุดยังไม่ถูกบันทึก ลองลบรูปที่อัปโหลดเองหรือดีไซน์เก่าที่ไม่ใช้', 'error')
+        toast(tr('พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม ห้องล่าสุดยังไม่ถูกบันทึก ลองลบรูปที่อัปโหลดเองหรือดีไซน์เก่าที่ไม่ใช้'), 'error')
       }
     }
   },
@@ -83,7 +84,7 @@ export const useDesigner = create<DesignerState>()(
         past: [],
         future: [],
         designId: null,
-        designName: 'ดีไซน์ใหม่ของฉัน',
+        designName: tr('ดีไซน์ใหม่ของฉัน'),
         budget: 50000,
         gizmo: 'translate',
         dirty: false,

@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { create } from 'zustand'
 import type { User } from '../types'
 import { authService } from '../services/authService'
@@ -31,7 +32,7 @@ export const useAuth = create<AuthState>()((set, get) => ({
   },
   update: async (patch) => {
     const u = get().user
-    if (!u) throw new Error('กรุณาเข้าสู่ระบบ')
+    if (!u) throw new Error(tr('กรุณาเข้าสู่ระบบ'))
     set({ user: await authService.updateProfile(u.id, patch) })
   },
 }))

@@ -1,6 +1,7 @@
+import { tr } from '../../i18n'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
-import { Environment, Grid, Html, Lightformer, OrbitControls, TransformControls } from '@react-three/drei'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Environment, Grid, Html, Lightformer, OrbitControls, PerformanceMonitor, TransformControls } from '@react-three/drei'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import * as THREE from 'three'
 import { Copy, Palette, RotateCcw, RotateCw, SlidersHorizontal, Trash2 } from 'lucide-react'
 import type { LightPreset, RoomSettings, SceneItem } from '../../types'
@@ -12,6 +13,8 @@ import { useSiteTheme } from '../../lib/theme'
 import { PLINTH_H, WallAware } from './Room'
 import { Room } from './Room'
 import { NO_ROOM, ROOM_BACK, SURFACE_KINDS, clampToRoom, footprint, isWallItem, onWall, roomBounds, walls } from '../../lib/room'
+
+const SceneEffects = lazy(() => import('./SceneEffects'))
 
 const BG = '#141414'
 
@@ -87,13 +90,15 @@ type Mood = {
   blue: number
   pink: number
   env: number
+  /** Strength of the glow around lamps, neon and RGB parts. */
+  glow: number
   /** Fog distance multiplier (day: open studio, night: closer, cosier). */
   fog: number
 }
 const LIGHTS: Record<LightPreset, Mood> = {
-  day: { bg: '#e8e5e0', floor: '#dedad4', grid: ['#cfcac2', '#bcb5ab'], ambient: 0.32, hemi: ['#ffffff', '#a8977f', 0.85], sun: ['#fff1dc', 3.6], lamp: 0, purple: 0, blue: 0, pink: 0, env: 1, fog: 1.6 },
-  night: { bg: BG, floor: '#171716', grid: ['#262626', '#3a332c'], ambient: 0.16, hemi: ['#b8c4e0', '#1a1612', 0.35], sun: ['#aebde0', 0.55], lamp: 5, purple: 1.2, blue: 0, pink: 0, env: 0.35, fog: 1 },
-  gaming: { bg: '#0c0a10', floor: '#100e14', grid: ['#1f1b29', '#3b2f5a'], ambient: 0.22, hemi: ['#6b4cff', '#12051f', 0.35], sun: ['#9db4ff', 0.45], lamp: 1, purple: 14, blue: 10, pink: 8, env: 0.35, fog: 1 },
+  day: { bg: '#e8e5e0', floor: '#dedad4', grid: ['#cfcac2', '#bcb5ab'], ambient: 0.32, hemi: ['#ffffff', '#a8977f', 0.85], sun: ['#fff1dc', 3.6], lamp: 0, purple: 0, blue: 0, pink: 0, env: 1, glow: 0.35, fog: 1.6 },
+  night: { bg: BG, floor: '#171716', grid: ['#262626', '#3a332c'], ambient: 0.16, hemi: ['#b8c4e0', '#1a1612', 0.35], sun: ['#aebde0', 0.55], lamp: 5, purple: 1.2, blue: 0, pink: 0, env: 0.35, glow: 0.8, fog: 1 },
+  gaming: { bg: '#0c0a10', floor: '#100e14', grid: ['#1f1b29', '#3b2f5a'], ambient: 0.22, hemi: ['#6b4cff', '#12051f', 0.35], sun: ['#9db4ff', 0.45], lamp: 1, purple: 14, blue: 10, pink: 8, env: 0.35, glow: 0.8, fog: 1 },
 }
 
 
@@ -546,7 +551,35 @@ const STUDIO = {
   light: { top: '#d6cfc5', horizon: '#efebe5', ground: '#e6e0d7', grid: ['#d3ccc1', '#bfb6a8'] as [string, string] },
 }
 
-function Studio({ theme, groundY }: { theme: 'dark' | 'light'; groundY: number }) {
+/**
+ * The backdrop has fixed colours, but the finishing pass runs film tone over the whole picture.
+ * This gives the value that comes out as the wanted colour after that pass (per channel).
+ */
+function beforeFilmTone(c: THREE.Color) {
+  const film = (x: number) => (x * (x + 0.0245786) - 0.000090537) / (x * (0.983729 * x + 0.432951) + 0.238081)
+  const inv = (y: number) => {
+    let lo = 0
+    let hi = 60
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2
+      if (film(mid / 0.6) < y) lo = mid
+      else hi = mid
+    }
+    return lo
+  }
+  return c.setRGB(inv(c.r), inv(c.g), inv(c.b))
+}
+/** The colour as it looked without the finishing pass (the shaders write it unconverted). */
+const plainColor = (hex: string, fx: boolean) => {
+  const c = new THREE.Color(hex)
+  return fx ? beforeFilmTone(c.convertSRGBToLinear()) : c
+}
+
+/** Finishing effects: 2 = full, 1 = lighter (phones, slower devices), 0 = off (very slow devices). */
+type FxTier = 0 | 1 | 2
+const firstTier = (): FxTier => (typeof window !== 'undefined' && (window.innerWidth < 768 || (navigator.hardwareConcurrency || 8) <= 4) ? 1 : 2)
+
+function Studio({ theme, groundY, fx }: { theme: 'dark' | 'light'; groundY: number; fx: boolean }) {
   const c = STUDIO[theme]
   const sky = useMemo(
     () =>
@@ -574,10 +607,10 @@ function Studio({ theme, groundY }: { theme: 'dark' | 'light'; groundY: number }
       }),
     [],
   )
-  sky.uniforms.uTop.value.set(c.top)
-  sky.uniforms.uHorizon.value.set(c.horizon)
-  floor.uniforms.uGround.value.set(c.ground)
-  floor.uniforms.uHorizon.value.set(c.horizon)
+  sky.uniforms.uTop.value.copy(plainColor(c.top, fx))
+  sky.uniforms.uHorizon.value.copy(plainColor(c.horizon, fx))
+  floor.uniforms.uGround.value.copy(plainColor(c.ground, fx))
+  floor.uniforms.uHorizon.value.copy(plainColor(c.horizon, fx))
   useEffect(() => () => {
     sky.dispose()
     floor.dispose()
@@ -596,6 +629,7 @@ function Studio({ theme, groundY }: { theme: 'dark' | 'light'; groundY: number }
 
 function Stage({ children, autoRotate, room, items, editor }: { children: ReactNode; autoRotate?: boolean; room: RoomSettings; items: SceneItem[]; editor?: { view: ViewMode; api?: RefObject<CameraApi | null>; letterKeys: boolean; onLook?: (on: boolean) => void } }) {
   const theme = useSiteTheme()
+  const [tier, setTier] = useState<FxTier>(firstTier)
   // The room keeps its own light (bright by default); the site theme only changes the backdrop.
   const L = LIGHTS[room.light] ?? LIGHTS.day
   const studio = STUDIO[theme]
@@ -612,7 +646,7 @@ function Stage({ children, autoRotate, room, items, editor }: { children: ReactN
     <>
       <color attach="background" args={[horizon]} />
       <fog attach="fog" args={[horizon, fogBase[0], fogBase[1]]} />
-      <Studio theme={theme} groundY={groundY} />
+      <Studio theme={theme} groundY={groundY} fx={tier > 0} />
       {editor ? <CameraRig view={editor.view} api={editor.api} letterKeys={editor.letterKeys} onLook={editor.onLook} /> : <FitCamera />}
       {/* Studio-style reflections generated locally (no HDR download). */}
       <Environment resolution={128} frames={1} environmentIntensity={L.env}>
@@ -659,6 +693,12 @@ function Stage({ children, autoRotate, room, items, editor }: { children: ReactN
         infiniteGrid
       />}
       {children}
+      {tier > 0 && (
+        <Suspense fallback={null}>
+          <PerformanceMonitor ms={400} iterations={8} bounds={() => [24, 60]} flipflops={1} onDecline={() => document.visibilityState === 'visible' && setTier((t) => (t > 0 ? ((t - 1) as FxTier) : t))} />
+          <SceneEffects high={tier === 2} glow={L.glow} />
+        </Suspense>
+      )}
       {editor ? (
         <OrbitControls
           makeDefault
@@ -1129,7 +1169,7 @@ function ActionBar({ item, onEditDetails }: { item: SceneItem; onEditDetails?: (
         onContextMenu={stop}
       >
         {colors && (
-          <div className="absolute bottom-full left-1/2 mb-2 grid w-max -translate-x-1/2 grid-cols-6 group-data-[pop=below]:bottom-auto group-data-[pop=below]:top-full group-data-[pop=below]:mb-0 group-data-[pop=below]:mt-2 gap-1.5 rounded-2xl border border-white/10 bg-ink-900 p-2 shadow-2xl shadow-black/60" role="group" aria-label="เลือกสี">
+          <div className="absolute bottom-full left-1/2 mb-2 grid w-max -translate-x-1/2 grid-cols-6 group-data-[pop=below]:bottom-auto group-data-[pop=below]:top-full group-data-[pop=below]:mb-0 group-data-[pop=below]:mt-2 gap-1.5 rounded-2xl border border-white/10 bg-ink-900 p-2 shadow-2xl shadow-black/60" role="group" aria-label={tr('เลือกสี')}>
             {SWATCHES.map((c) => (
               <button
                 key={c}
@@ -1139,30 +1179,30 @@ function ActionBar({ item, onEditDetails }: { item: SceneItem; onEditDetails?: (
                 }}
                 className={`h-8 w-8 rounded-lg border transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary motion-reduce:transform-none ${item.color.toLowerCase() === c ? 'border-white ring-2 ring-primary' : 'border-white/20'}`}
                 style={{ background: c }}
-                aria-label={`เปลี่ยนสีเป็น ${c}`}
+                aria-label={tr('เปลี่ยนสีเป็น {0}', c)}
               />
             ))}
           </div>
         )}
         <div
           role="toolbar"
-          aria-label={`เครื่องมือของ ${item.name}`}
+          aria-label={tr('เครื่องมือของ {0}', item.name)}
           className="flex animate-[fade-up_0.16s_ease-out] items-center gap-0.5 whitespace-nowrap rounded-2xl border border-white/10 bg-ink-900/95 p-1 shadow-xl shadow-black/50 backdrop-blur motion-reduce:animate-none"
         >
-          <button className={btn} onClick={() => rotate(1)} disabled={wallLocked} aria-label="หมุนซ้าย 90 องศา" title="หมุนซ้าย 90°"><RotateCcw className="h-[18px] w-[18px]" /></button>
-          <button className={btn} onClick={() => rotate(-1)} disabled={wallLocked} aria-label="หมุนขวา 90 องศา" title="หมุนขวา 90°"><RotateCw className="h-[18px] w-[18px]" /></button>
-          <button className={btn} onClick={() => useDesigner.getState().duplicateItem(item.uid)} aria-label="ทำซ้ำ (Ctrl+D)" title="ทำซ้ำ (Ctrl+D)"><Copy className="h-[18px] w-[18px]" /></button>
-          <button className={`${btn} ${colors ? 'bg-white/10 text-white' : ''}`} onClick={() => setColors((v) => !v)} aria-label="เปลี่ยนสี" aria-expanded={colors} title="เปลี่ยนสี">
+          <button className={btn} onClick={() => rotate(1)} disabled={wallLocked} aria-label={tr('หมุนซ้าย 90 องศา')} title={tr('หมุนซ้าย 90°')}><RotateCcw className="h-[18px] w-[18px]" /></button>
+          <button className={btn} onClick={() => rotate(-1)} disabled={wallLocked} aria-label={tr('หมุนขวา 90 องศา')} title={tr('หมุนขวา 90°')}><RotateCw className="h-[18px] w-[18px]" /></button>
+          <button className={btn} onClick={() => useDesigner.getState().duplicateItem(item.uid)} aria-label={tr('ทำซ้ำ (Ctrl+D)')} title={tr('ทำซ้ำ (Ctrl+D)')}><Copy className="h-[18px] w-[18px]" /></button>
+          <button className={`${btn} ${colors ? 'bg-white/10 text-white' : ''}`} onClick={() => setColors((v) => !v)} aria-label={tr('เปลี่ยนสี')} aria-expanded={colors} title={tr('เปลี่ยนสี')}>
             <span className="relative">
               <Palette className="h-[18px] w-[18px]" />
               <span className="absolute -bottom-1 -right-1 h-2.5 w-2.5 rounded-full border border-ink-900" style={{ background: item.color }} aria-hidden />
             </span>
           </button>
           {onEditDetails && (
-            <button className={btn} onClick={onEditDetails} aria-label="แก้ไขละเอียด" title="แก้ไขละเอียด"><SlidersHorizontal className="h-[18px] w-[18px]" /></button>
+            <button className={btn} onClick={onEditDetails} aria-label={tr('แก้ไขละเอียด')} title={tr('แก้ไขละเอียด')}><SlidersHorizontal className="h-[18px] w-[18px]" /></button>
           )}
           <span className="mx-0.5 h-6 w-px bg-white/10" aria-hidden />
-          <button className={`${btn} text-red-300 hover:bg-red-500/15 hover:text-red-200`} onClick={() => useDesigner.getState().removeItem(item.uid)} aria-label="ลบ (Delete)" title="ลบ (Delete)"><Trash2 className="h-[18px] w-[18px]" /></button>
+          <button className={`${btn} text-red-300 hover:bg-red-500/15 hover:text-red-200`} onClick={() => useDesigner.getState().removeItem(item.uid)} aria-label={tr('ลบ (Delete)')} title={tr('ลบ (Delete)')}><Trash2 className="h-[18px] w-[18px]" /></button>
         </div>
       </div>
     </Html>
@@ -1396,7 +1436,7 @@ function EditableItems({ advanced, hideUi, onEditDetails }: { advanced: boolean;
         useCarry.setState({ placedUid: item.uid })
         uid = null
         useCarry.getState().end()
-        toast(`ติด "${product.name}" ที่ผนังแล้ว`)
+        toast(tr('ติด "{0}" ที่ผนังแล้ว', product.name))
         return
       }
       uid = item.uid
@@ -1412,7 +1452,7 @@ function EditableItems({ advanced, hideUi, onEditDetails }: { advanced: boolean;
         setActive(null)
         setOrbit(true)
         setCursor('')
-        toast(`วาง "${product.name}" แล้ว`)
+        toast(tr('วาง "{0}" แล้ว', product.name))
       }
       uid = null
     }
@@ -1489,7 +1529,7 @@ function EditableItems({ advanced, hideUi, onEditDetails }: { advanced: boolean;
       {floorItem && (
         <Html key="floor-hint" position={[floorItem.position[0], 0, floorItem.position[2]]} center zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
           <div className="mt-8 whitespace-nowrap rounded-full border border-cyan-300/50 bg-ink-900/95 px-2.5 py-1 font-sans text-xs font-medium text-cyan-200 shadow-lg shadow-black/40" role="status">
-            วางบนพื้น
+            {tr('วางบนพื้น')}
           </div>
         </Html>
       )}

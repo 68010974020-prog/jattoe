@@ -1,8 +1,10 @@
+import { basename, tr } from './i18n'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useSetupShots } from './store/setupShotStore'
 import { BrowserRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
+import LanguageHint from './components/layout/LanguageHint'
 import SeoManager from './components/SeoManager'
 import { Spinner, Toaster } from './components/ui'
 import Home from './pages/Home'
@@ -70,14 +72,14 @@ function SiteLayout() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename()}>
       <ScrollManager />
       <SeoManager />
       <Routes>
         <Route
           path="/designer"
           element={
-            <Suspense fallback={<div className="grid h-screen place-items-center"><Spinner label="กำลังโหลด 3D Designer..." /></div>}>
+            <Suspense fallback={<div className="grid h-screen place-items-center"><Spinner label={tr('กำลังโหลด 3D Designer...')} /></div>}>
               <Designer />
             </Suspense>
           }
@@ -104,6 +106,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
+      <LanguageHint />
       <Toaster />
     </BrowserRouter>
   )

@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { CommunitySetup } from '../types'
@@ -31,13 +32,13 @@ export function useSetupActions(setup: CommunitySetup | null) {
     },
     toggleBookmark: () => {
       const on = communityService.toggleBookmark(actorId, setup.id)
-      toast(on ? 'บันทึกไว้ในบุ๊กมาร์กแล้ว' : 'นำออกจากบุ๊กมาร์กแล้ว', 'info')
+      toast(on ? tr('บันทึกไว้ในบุ๊กมาร์กแล้ว') : tr('นำออกจากบุ๊กมาร์กแล้ว'), 'info')
       rerender()
     },
     /** Copy the setup into the designer; the original setup is never modified. */
     remix: () => {
       useDesigner.getState().loadItems(cloneItems(setup.items), { designId: null, designName: `Remix: ${setup.title}`, room: sanitizeRoom(setup.room) })
-      toast(`Remix "${setup.title}" ไปที่ Designer แล้ว`)
+      toast(tr('Remix "{0}" ไปที่ Designer แล้ว', setup.title))
       trackEvent('remix', setup.title)
       nav('/designer')
     },

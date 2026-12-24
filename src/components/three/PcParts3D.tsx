@@ -4,6 +4,7 @@
  * Orientation, as installed in the case: +x = out of the motherboard toward the glass side panel,
  * +y = up, +z = toward the front of the case. The same models are used for the part thumbnails.
  */
+import { tr } from '../../i18n'
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -705,7 +706,7 @@ export function PcBuildModel({ r, hover, setHover, onSlot, lights = true }: { r:
         k={k}
         ghost={!k}
         onPointer={setHover && {
-          onPointerOver: (e) => { e.stopPropagation(); setHover({ slot: 'case', label: k?.name ?? 'เคส' }); document.body.style.cursor = 'pointer' },
+          onPointerOver: (e) => { e.stopPropagation(); setHover({ slot: 'case', label: k?.name ?? tr('เคส') }); document.body.style.cursor = 'pointer' },
           onPointerOut: () => { setHover(null); document.body.style.cursor = '' },
           onClick: (e) => { e.stopPropagation(); onSlot?.('case') },
         }}
@@ -733,12 +734,12 @@ export function PcBuildModel({ r, hover, setHover, onSlot, lights = true }: { r:
       ) : (
         r.cpu?.boxCooler && (
           <group position={[sock[0] + 0.006, sock[1], sock[2]]}>
-            <Part slot="cooler" label="พัดลมที่แถมมากับซีพียู" {...P}><StockCooler /></Part>
+            <Part slot="cooler" label={tr('พัดลมที่แถมมากับซีพียู')} {...P}><StockCooler /></Part>
           </group>
         )
       )}
       {r.cooler?.kind === 'aio' && (
-        <Part slot="cooler" label={`${r.cooler.name} (หม้อน้ำ)`} {...P}>
+        <Part slot="cooler" label={tr('{0} (หม้อน้ำ)', r.cooler.name)} {...P}>
           {/* top-mounted radiator; when the case has no room it is drawn red */}
           <group position={[Math.max(trayX + 0.07, Math.min(0, W / 2 - 0.07)), H - 0.006, Math.max(-D / 2 + 0.03, Math.min(rear + 0.01, D / 2 - 0.03 - (r.cooler.size / 1000 + 0.035)))]}>
             <Radiator c={r.cooler} bad={coolBad} />

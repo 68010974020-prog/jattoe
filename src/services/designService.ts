@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import type { Design, RoomSettings, SceneItem } from '../types'
 import { itemsTotal, sanitizeItems, uid } from '../lib/items'
 import { sanitizeRoom } from '../lib/room'
@@ -26,7 +27,7 @@ export const designService = {
   async save(input: { id?: string; ownerId: string; name: string; items: SceneItem[]; room?: RoomSettings; budget?: number }): Promise<Design> {
     await delay()
     const name = input.name.trim()
-    if (!name) throw new Error('กรุณาตั้งชื่อดีไซน์')
+    if (!name) throw new Error(tr('กรุณาตั้งชื่อดีไซน์'))
     const designs = all()
     const now = Date.now()
     const existing = input.id ? designs.find((d) => d.id === input.id && d.ownerId === input.ownerId) : undefined
@@ -47,7 +48,7 @@ export const designService = {
 
   async rename(id: string, name: string): Promise<void> {
     await delay()
-    if (!name.trim()) throw new Error('ชื่อต้องไม่ว่าง')
+    if (!name.trim()) throw new Error(tr('ชื่อต้องไม่ว่าง'))
     write(KEY, all().map((d) => (d.id === id ? { ...d, name: name.trim().slice(0, 60), updatedAt: Date.now() } : d)))
   },
 

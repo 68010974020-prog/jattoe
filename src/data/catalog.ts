@@ -1,3 +1,4 @@
+import { lang, tr } from '../i18n'
 import type { Category, Product } from '../types'
 
 /**
@@ -21,7 +22,16 @@ export const CATEGORIES: { id: Category; label: string; en: string }[] = [
   { id: 'room', label: 'ตกแต่งห้อง', en: 'Room' },
 ]
 
-export const categoryLabel = (c: Category) => CATEGORIES.find((x) => x.id === c)?.label ?? c
+export const categoryLabel = (c: Category) => tr(CATEGORIES.find((x) => x.id === c)?.label ?? c)
+
+/**
+ * Real product (or shop search words) close to a catalogue item. Written for Thai shops; on the other
+ * sites only brand + model is kept ("AULA F75 สีขาว" → "AULA F75") and plain Thai words are dropped.
+ */
+export function similarProduct(p: { shop?: string }): string | undefined {
+  if (!p.shop || lang() === 'th' || !/[\u0e00-\u0e7f]/.test(p.shop)) return p.shop
+  return /^[A-Z]/.test(p.shop) ? p.shop.replace(/\s*[\u0e00-\u0e7f].*$/, '') : undefined
+}
 
 export const PRODUCTS: Product[] = [
   // Room furniture: everything for furnishing a whole room

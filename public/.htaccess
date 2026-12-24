@@ -25,7 +25,7 @@ DirectorySlash Off
   RewriteRule ^ - [L]
 
   # Setups that people publish live only in their browser: let the app open them
-  RewriteRule ^community/ index.html [L]
+  RewriteRule ^((?:en|zh|ja|ko|es)/)?community/ $1index.html [L]
 </IfModule>
 
 # Any other unknown address is a real 404 (search engines drop it instead of indexing a copy of the home page)

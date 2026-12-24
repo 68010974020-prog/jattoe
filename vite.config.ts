@@ -3,7 +3,8 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { NOT_FOUND, PAGES, headTags, metaFor, robotsTxt, sitemapXml, staticBody } from './src/seo'
+import { LANGS, headTags, inLang, metaFor, notFound, pages, robotsTxt, sitemapXml, staticBody } from './src/seo'
+import { langPath, type Dict } from './src/i18n'
 
 const SEO_BLOCK = /<!--seo-->[\s\S]*?<!--\/seo-->/
 
@@ -25,17 +26,23 @@ function seo(): Plugin {
     },
     closeBundle() {
       const template = readFileSync(join(outDir, 'index.html'), 'utf8')
-      for (const page of PAGES) {
-        const html = template
-          .replace(SEO_BLOCK, `<!--seo-->\n    ${headTags(page)}\n    <!--/seo-->`)
-          .replace('<!--app-->', staticBody(page))
-        const file = page.path === '/' ? join(outDir, 'index.html') : join(outDir, page.path, 'index.html')
-        mkdirSync(dirname(file), { recursive: true })
-        writeFileSync(file, html)
+      for (const l of LANGS) {
+        const dict: Dict = l.id === 'th' ? {} : JSON.parse(readFileSync(`src/locales/${l.id}.json`, 'utf8'))
+        inLang(l.id, dict, () => {
+          const base = template.replace('<html lang="th">', `<html lang="${l.html}">`)
+          for (const page of pages()) {
+            const html = base
+              .replace(SEO_BLOCK, () => `<!--seo-->\n    ${headTags(page)}\n    <!--/seo-->`)
+              .replace('<!--app-->', () => staticBody(page))
+            const file = join(outDir, langPath(l.id, page.path), 'index.html')
+            mkdirSync(dirname(file), { recursive: true })
+            writeFileSync(file, html)
+          }
+        })
       }
       writeFileSync(
         join(outDir, '404.html'),
-        template.replace(SEO_BLOCK, `<!--seo-->\n    ${headTags(NOT_FOUND)}\n    <!--/seo-->`).replace('<!--app-->', staticBody(NOT_FOUND)),
+        template.replace(SEO_BLOCK, () => `<!--seo-->\n    ${headTags(notFound())}\n    <!--/seo-->`).replace('<!--app-->', () => staticBody(notFound())),
       )
       writeFileSync(join(outDir, 'sitemap.xml'), sitemapXml())
       writeFileSync(join(outDir, 'robots.txt'), robotsTxt())

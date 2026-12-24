@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 /**
  * Thin localStorage wrapper. Every service in this folder goes through it and exposes an
  * async API, so the whole layer can later be swapped for Supabase without touching the UI.
@@ -20,7 +21,7 @@ export function write<T>(key: string, value: T): void {
     localStorage.setItem(PREFIX + key, JSON.stringify(value))
   } catch (e) {
     throw new StorageError(
-      'พื้นที่จัดเก็บในเบราว์เซอร์เต็มหรือถูกปิดไว้ ไม่สามารถบันทึกข้อมูลได้',
+      tr('พื้นที่จัดเก็บในเบราว์เซอร์เต็มหรือถูกปิดไว้ ไม่สามารถบันทึกข้อมูลได้'),
     )
   }
 }

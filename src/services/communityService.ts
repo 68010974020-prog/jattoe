@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { SAMPLE_SETUPS } from '../data/setups'
 import type { Comment, CommunitySetup, Design } from '../types'
 import { uid } from '../lib/items'
@@ -45,7 +46,7 @@ export const communityService = {
       creator,
       creatorId,
       style: 'Minimal',
-      description: description.trim() || 'เซ็ตอัปจากผู้ใช้ JATTOE',
+      description: description.trim() || tr('เซ็ตอัปจากผู้ใช้ JATTOE'),
       items: design.items,
       room: design.room,
       baseLikes: 0,
@@ -72,7 +73,7 @@ export const communityService = {
   async addComment(setupId: string, authorId: string, authorName: string, text: string): Promise<Comment> {
     await delay(100)
     const t = text.trim()
-    if (!t) throw new Error('กรุณาพิมพ์ความคิดเห็น')
+    if (!t) throw new Error(tr('กรุณาพิมพ์ความคิดเห็น'))
     const c: Comment = { id: uid('c'), setupId, authorId, authorName, text: t.slice(0, 500), createdAt: Date.now() }
     write(COMMENTS, [...read<Comment[]>(COMMENTS, []), c])
     return c

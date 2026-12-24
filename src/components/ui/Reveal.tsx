@@ -1,3 +1,4 @@
+import { locale } from '../../i18n'
 import { useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react'
 
 /** True once the element has scrolled into view (stays true). Visible immediately if IntersectionObserver is missing. */
@@ -44,7 +45,7 @@ export function Reveal({ as, children, className = '', delay = 0, id }: { as?: E
 }
 
 /** Counts from 0 up to `value` once visible. Shows the final value straight away when motion is reduced. */
-export function CountUp({ value, duration = 1400, format = (n: number) => Math.round(n).toLocaleString('th-TH'), className = '' }: { value: number; duration?: number; format?: (n: number) => string; className?: string }) {
+export function CountUp({ value, duration = 1400, format = (n: number) => Math.round(n).toLocaleString(locale()), className = '' }: { value: number; duration?: number; format?: (n: number) => string; className?: string }) {
   const { ref, inView } = useInView<HTMLSpanElement>()
   const [n, setN] = useState(0)
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import { flushSync } from 'react-dom'
 import { Moon, Sun } from 'lucide-react'
 import { getTheme, setTheme, useSiteTheme, type Theme } from '../../lib/theme'
@@ -26,7 +27,7 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
     doc.startViewTransition(change)
   }
 
-  const label = theme === 'dark' ? 'เปลี่ยนเป็นโหมดกลางวัน' : 'เปลี่ยนเป็นโหมดกลางคืน'
+  const label = theme === 'dark' ? tr('เปลี่ยนเป็นโหมดกลางวัน') : tr('เปลี่ยนเป็นโหมดกลางคืน')
   return (
     <button
       type="button"

@@ -1,3 +1,4 @@
+import { lang, locale, tr } from '../i18n'
 import { getProduct } from '../data/catalog'
 import type { Product, RoomSettings, SceneItem, Vec3 } from '../types'
 import { NO_ROOM, ROOM_BACK, WALL_KINDS, clampToRoom, onWall, roomBounds, wallHeight, walls } from './room'
@@ -111,8 +112,17 @@ export const cloneItems = (items: SceneItem[]): SceneItem[] =>
 export const itemsTotal = (items: SceneItem[]) =>
   items.reduce((sum, i) => sum + Math.max(0, i.price) * Math.max(0, i.qty), 0)
 
-export const formatTHB = (n: number) =>
-  '฿' + Math.round(n).toLocaleString('th-TH', { maximumFractionDigits: 0 })
+/** Prices are kept in baht. Other languages show approximate US dollars at this fixed rate. */
+const THB_PER_USD = 34
+export const currency = () => (lang() === 'th' ? { sign: '฿', code: 'THB', rate: 1 } : { sign: '$', code: 'USD', rate: THB_PER_USD })
+/** Baht → the currency on screen (whole units), and back for prices people type in. */
+export const toShown = (thb: number) => Math.round(thb / currency().rate)
+export const fromShown = (n: number) => Math.round(n * currency().rate)
+
+export const formatPrice = (thb: number) => {
+  const n = toShown(thb)
+  return (n < 0 ? '-' : '') + currency().sign + Math.abs(n).toLocaleString(locale())
+}
 
 export function calcBudget(items: SceneItem[], max: number) {
   const used = itemsTotal(items)
@@ -134,7 +144,7 @@ export function sanitizeItems(raw: unknown): SceneItem[] {
       return {
         uid: typeof r.uid === 'string' ? r.uid : uid('item'),
         productId: String(r.productId ?? 'custom'),
-        name: String(r.name ?? 'อุปกรณ์').slice(0, 80),
+        name: String(r.name ?? tr('อุปกรณ์')).slice(0, 80),
         category: (r.category as SceneItem['category']) ?? 'decoration',
         kind: (r.kind as SceneItem['kind']) ?? 'box',
         price: Math.max(0, num(r.price, 0)),

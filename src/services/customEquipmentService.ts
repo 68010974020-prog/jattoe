@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import type { Category, Product } from '../types'
 import { uid } from '../lib/items'
 import { delay, read, write } from './storage'
@@ -24,10 +25,10 @@ export const customEquipmentService = {
 
   async add(ownerId: string, input: CustomInput): Promise<Product> {
     await delay()
-    if (!input.name.trim()) throw new Error('กรุณาตั้งชื่ออุปกรณ์')
-    if (!(input.price >= 0)) throw new Error('ราคาต้องเป็นตัวเลขตั้งแต่ 0 ขึ้นไป')
-    for (const [k, v] of [['กว้าง', input.w], ['สูง', input.h], ['ลึก', input.d]] as const)
-      if (!(v > 0 && v <= 500)) throw new Error(`ขนาด${k}ต้องอยู่ระหว่าง 0.1–500 ซม.`)
+    if (!input.name.trim()) throw new Error(tr('กรุณาตั้งชื่ออุปกรณ์'))
+    if (!(input.price >= 0)) throw new Error(tr('ราคาต้องเป็นตัวเลขตั้งแต่ 0 ขึ้นไป'))
+    for (const [k, v] of [[tr('กว้าง'), input.w], [tr('สูง'), input.h], [tr('ลึก'), input.d]] as const)
+      if (!(v > 0 && v <= 500)) throw new Error(tr('ขนาด{0}ต้องอยู่ระหว่าง 0.1–500 ซม.', k))
     const p: Product = {
       id: uid('custom'),
       name: input.name.trim().slice(0, 60),

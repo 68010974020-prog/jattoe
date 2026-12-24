@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import type { User } from '../types'
 import { uid } from '../lib/items'
 import { delay, read, write, remove } from './storage'
@@ -38,11 +39,11 @@ export const authService = {
   async register(email: string, password: string, displayName: string): Promise<User> {
     await delay()
     email = email.trim().toLowerCase()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('รูปแบบอีเมลไม่ถูกต้อง')
-    if (password.length < 6) throw new Error('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร')
-    if (!displayName.trim()) throw new Error('กรุณากรอกชื่อที่แสดง')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error(tr('รูปแบบอีเมลไม่ถูกต้อง'))
+    if (password.length < 6) throw new Error(tr('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'))
+    if (!displayName.trim()) throw new Error(tr('กรุณากรอกชื่อที่แสดง'))
     const users = read<StoredUser[]>(USERS, [])
-    if (users.some((u) => u.email === email)) throw new Error('อีเมลนี้ถูกใช้สมัครแล้วในเบราว์เซอร์นี้')
+    if (users.some((u) => u.email === email)) throw new Error(tr('อีเมลนี้ถูกใช้สมัครแล้วในเบราว์เซอร์นี้'))
     const user: StoredUser = {
       id: uid('user'),
       email,
@@ -63,7 +64,7 @@ export const authService = {
     const users = read<StoredUser[]>(USERS, [])
     const u = users.find((x) => x.email === email)
     if (!u || u.passwordHash !== (await hash(password)))
-      throw new Error('อีเมลหรือรหัสผ่านไม่ถูกต้อง')
+      throw new Error(tr('อีเมลหรือรหัสผ่านไม่ถูกต้อง'))
     write(SESSION, u.id)
     return strip(u)
   },
@@ -83,9 +84,9 @@ export const authService = {
     await delay()
     const users = read<StoredUser[]>(USERS, [])
     const idx = users.findIndex((u) => u.id === id)
-    if (idx < 0) throw new Error('ไม่พบบัญชีผู้ใช้')
+    if (idx < 0) throw new Error(tr('ไม่พบบัญชีผู้ใช้'))
     if (patch.displayName !== undefined && !patch.displayName.trim())
-      throw new Error('ชื่อที่แสดงต้องไม่ว่าง')
+      throw new Error(tr('ชื่อที่แสดงต้องไม่ว่าง'))
     users[idx] = {
       ...users[idx],
       ...patch,

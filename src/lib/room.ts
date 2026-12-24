@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import type { FloorStyle, LightPreset, ModelKind, RoomSettings, SceneItem } from '../types'
 
 /** z of the back wall (metres). Desks at z = 0 stand just in front of it. */
@@ -19,19 +20,19 @@ export const DEFAULT_ROOM: RoomSettings = {
 export const NO_ROOM: RoomSettings = { ...DEFAULT_ROOM, enabled: false }
 
 export const FLOOR_STYLES: { id: FloorStyle; label: string; color: string }[] = [
-  { id: 'wood', label: 'ไม้อ่อน', color: '#a87a52' },
-  { id: 'darkwood', label: 'ไม้เข้ม', color: '#5a3c2a' },
-  { id: 'tile', label: 'กระเบื้อง', color: '#c9ccd3' },
-  { id: 'carpet', label: 'พรมปูพื้น', color: '#3b4054' },
-  { id: 'concrete', label: 'ปูนเปลือย', color: '#7d8088' },
+  { id: 'wood', label: tr('ไม้อ่อน'), color: '#a87a52' },
+  { id: 'darkwood', label: tr('ไม้เข้ม'), color: '#5a3c2a' },
+  { id: 'tile', label: tr('กระเบื้อง'), color: '#c9ccd3' },
+  { id: 'carpet', label: tr('พรมปูพื้น'), color: '#3b4054' },
+  { id: 'concrete', label: tr('ปูนเปลือย'), color: '#7d8088' },
 ]
 
 export const WALL_COLORS = ['#ece7df', '#e9e5dd', '#2a3150', '#1a1d2b', '#c8d3e0', '#d9c7b5', '#3b2f4f', '#2f4a43', '#f2d7d9']
 
 export const LIGHT_PRESETS: { id: LightPreset; label: string }[] = [
-  { id: 'day', label: 'กลางวัน' },
-  { id: 'night', label: 'กลางคืน' },
-  { id: 'gaming', label: 'RGB เกมมิ่ง' },
+  { id: 'day', label: tr('กลางวัน') },
+  { id: 'night', label: tr('กลางคืน') },
+  { id: 'gaming', label: tr('RGB เกมมิ่ง') },
 ]
 
 /** Items that hang on a wall: dragged along the walls instead of the floor. */

@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import { imageUrl, isOwnImage, saveImage } from '../../lib/imageStore'
 import { Link, useNavigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
@@ -7,7 +8,7 @@ import { toast } from '../../store/toastStore'
 import { resolve } from '../../lib/pcBuild'
 import { usePcBuild } from '../../store/pcBuildStore'
 import { useDesigner } from '../../store/designerStore'
-import { calcBudget, formatTHB } from '../../lib/items'
+import { calcBudget, currency, formatPrice, fromShown, toShown } from '../../lib/items'
 import { categoryLabel } from '../../data/catalog'
 import { CategoryIcon, ShopLinks } from '../ui'
 import { NumField } from './NumField'
@@ -44,36 +45,36 @@ function PictureSection({ item, onPick }: { item: SceneItem; onPick: (image: str
     `relative aspect-[16/10] overflow-hidden rounded-lg ring-2 transition ${active ? 'ring-primary' : 'ring-transparent hover:ring-white/30'}`
   const upload = async (f?: File) => {
     if (!f) return
-    if (!f.type.startsWith('image/')) return toast('เลือกไฟล์รูปภาพนะ (JPG, PNG, WebP)', 'error')
+    if (!f.type.startsWith('image/')) return toast(tr('เลือกไฟล์รูปภาพนะ (JPG, PNG, WebP)'), 'error')
     try {
       onPick(await saveImage(await fileToArt(f)))
-      toast('ใส่รูปของคุณแล้ว', 'success')
+      toast(tr('ใส่รูปของคุณแล้ว'), 'success')
     } catch {
-      toast('อ่านไฟล์รูปนี้ไม่ได้ ลองรูปอื่นดูนะ', 'error')
+      toast(tr('อ่านไฟล์รูปนี้ไม่ได้ ลองรูปอื่นดูนะ'), 'error')
     }
   }
   return (
     <section>
-      <h3 className="mb-2 text-xs font-semibold text-slate-300">{screen ? 'วอลเปเปอร์หน้าจอ' : 'ภาพในกรอบ'}</h3>
+      <h3 className="mb-2 text-xs font-semibold text-slate-300">{screen ? tr('วอลเปเปอร์หน้าจอ') : tr('ภาพในกรอบ')}</h3>
       <div className="grid grid-cols-3 gap-1.5">
-        <button className={`${tile(!item.image)} grid place-items-center bg-white/[0.05] text-[10px] text-slate-300`} onClick={() => onPick(undefined)} title="ค่าเริ่มต้น">
-          ค่าเริ่มต้น
+        <button className={`${tile(!item.image)} grid place-items-center bg-white/[0.05] text-[10px] text-slate-300`} onClick={() => onPick(undefined)} title={tr('ค่าเริ่มต้น')}>
+          {tr('ค่าเริ่มต้น')}
         </button>
         {ART_PRESETS.map((a) => (
-          <button key={a.id} className={tile(item.image === a.id)} onClick={() => onPick(a.id)} title={a.label} aria-label={a.label}>
+          <button key={a.id} className={tile(item.image === a.id)} onClick={() => onPick(a.id)} title={tr(a.label)} aria-label={tr(a.label)}>
             <img src={artThumb(a.id)} alt="" className="h-full w-full object-cover" draggable={false} />
           </button>
         ))}
         <button
           className={`${tile(!!own)} grid place-items-center bg-white/[0.05] text-slate-300`}
           onClick={() => file.current?.click()}
-          title="ใช้รูปของคุณเอง"
+          title={tr('ใช้รูปของคุณเอง')}
         >
-          {own && ownUrl ? <img src={ownUrl} alt="" className="h-full w-full object-cover" draggable={false} /> : <span className="flex flex-col items-center gap-0.5 text-[10px]"><ImagePlus className="h-4 w-4" />รูปของคุณ</span>}
+          {own && ownUrl ? <img src={ownUrl} alt="" className="h-full w-full object-cover" draggable={false} /> : <span className="flex flex-col items-center gap-0.5 text-[10px]"><ImagePlus className="h-4 w-4" />{tr('รูปของคุณ')}</span>}
         </button>
       </div>
       <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} />
-      <p className="mt-1.5 text-[11px] text-slate-500">รูปของคุณเก็บไว้ในเครื่องนี้เท่านั้น ไม่ได้อัปโหลดขึ้นเซิร์ฟเวอร์</p>
+      <p className="mt-1.5 text-[11px] text-slate-500">{tr('รูปของคุณเก็บไว้ในเครื่องนี้เท่านั้น ไม่ได้อัปโหลดขึ้นเซิร์ฟเวอร์')}</p>
     </section>
   )
 }
@@ -91,12 +92,12 @@ function PcBuildSection({ item }: { item: SceneItem }) {
   }
   return (
     <section>
-      <h3 className="mb-2 text-xs font-semibold text-slate-300">ชิ้นส่วนในเครื่อง</h3>
+      <h3 className="mb-2 text-xs font-semibold text-slate-300">{tr('ชิ้นส่วนในเครื่อง')}</h3>
       <ul className="mb-3 space-y-1 text-xs text-slate-300">
-        {parts.map((p, i) => <li key={`${p.id}-${i}`} className="truncate">{p.name}</li>)}
+        {parts.map((p, i) => <li key={`${p.id}-${i}`} className="truncate">{tr(p.name)}</li>)}
       </ul>
-      <button className="btn-secondary w-full" onClick={edit}><Cpu className="h-4 w-4" />แก้สเปคเครื่องนี้</button>
-      <p className="mt-1.5 text-[11px] text-slate-500">ลิงก์ร้านค้าของแต่ละชิ้นอยู่ในหน้าจัดสเปคคอม</p>
+      <button className="btn-secondary w-full" onClick={edit}><Cpu className="h-4 w-4" />{tr('แก้สเปคเครื่องนี้')}</button>
+      <p className="mt-1.5 text-[11px] text-slate-500">{tr('ลิงก์ร้านค้าของแต่ละชิ้นอยู่ในหน้าจัดสเปคคอม')}</p>
     </section>
   )
 }
@@ -109,33 +110,33 @@ function SceneSummary() {
   return (
     <div className="flex h-full flex-col">
       <div className="border-b border-white/[0.06] p-4">
-        <div className="flex items-center gap-2 text-sm text-slate-400"><MousePointer2 className="h-4 w-4" /> คลิกที่อุปกรณ์ในฉากเพื่อแก้ไข</div>
+        <div className="flex items-center gap-2 text-sm text-slate-400"><MousePointer2 className="h-4 w-4" />{' '}{tr('คลิกที่อุปกรณ์ในฉากเพื่อแก้ไข')}</div>
       </div>
       <div className="border-b border-white/[0.06] p-4">
         <div className="mb-1 flex items-center justify-between text-xs text-slate-400">
-          <span>ราคารวมโดยประมาณ</span>
-          <Link to="/budget" className="flex items-center gap-1 text-primary-light hover:underline"><Wallet className="h-3.5 w-3.5" /> วางแผนงบ</Link>
+          <span>{tr('ราคารวมโดยประมาณ')}</span>
+          <Link to="/budget" className="flex items-center gap-1 text-primary-light hover:underline"><Wallet className="h-3.5 w-3.5" />{' '}{tr('วางแผนงบ')}</Link>
         </div>
-        <div className="text-2xl font-bold">{formatTHB(b.used)}</div>
+        <div className="text-2xl font-bold">{formatPrice(b.used)}</div>
         {budget > 0 && (
           <>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
               <div className={`h-full rounded-full ${b.over ? 'bg-red-500' : 'bg-gradient-to-r from-primary to-secondary'}`} style={{ width: `${Math.min(100, b.percent)}%` }} />
             </div>
             <div className={`mt-1.5 text-xs ${b.over ? 'text-red-300' : 'text-slate-400'}`}>
-              {b.over ? `เกินงบ ${formatTHB(-b.remaining)}` : `เหลือ ${formatTHB(b.remaining)} จากงบ ${formatTHB(budget)}`}
+              {b.over ? tr('เกินงบ {0}', formatPrice(-b.remaining)) : tr('เหลือ {0} จากงบ {1}', formatPrice(b.remaining), formatPrice(budget))}
             </div>
           </>
         )}
       </div>
-      <div className="px-4 pb-1 pt-3 text-xs font-medium text-slate-400">อุปกรณ์ในฉาก ({items.length})</div>
+      <div className="px-4 pb-1 pt-3 text-xs font-medium text-slate-400">{tr('อุปกรณ์ในฉาก ({0})', items.length)}</div>
       <div className="scrollbar-thin min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-3">
-        {items.length === 0 && <p className="p-3 text-center text-xs text-slate-400">ฉากว่างเปล่า เลือกอุปกรณ์จากแผงด้านซ้ายเพื่อเริ่มออกแบบ</p>}
+        {items.length === 0 && <p className="p-3 text-center text-xs text-slate-400">{tr('ฉากว่างเปล่า เลือกอุปกรณ์จากแผงด้านซ้ายเพื่อเริ่มออกแบบ')}</p>}
         {items.map((i) => (
           <button key={i.uid} onClick={() => select(i.uid)} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs transition hover:bg-white/[0.07] hover:text-white">
             <span className="h-3 w-3 shrink-0 rounded-full border border-white/20" style={{ background: i.color }} />
-            <span className="flex-1 truncate">{i.name}</span>
-            <span className="shrink-0 text-slate-400">{formatTHB(i.price * i.qty)}</span>
+            <span className="flex-1 truncate">{tr(i.name)}</span>
+            <span className="shrink-0 text-slate-400">{formatPrice(i.price * i.qty)}</span>
           </button>
         ))}
       </div>
@@ -149,7 +150,7 @@ function SideTabs() {
   return (
     <div className="flex h-full flex-col">
       <div className="flex gap-1 border-b border-white/[0.06] p-2" role="tablist">
-        {([['summary', 'สรุปฉาก'], ['room', 'ห้อง & แสง']] as const).map(([id, label]) => (
+        {([['summary', tr('สรุปฉาก')], ['room', tr('ห้อง & แสง')]] as const).map(([id, label]) => (
           <button
             key={id}
             role="tab"
@@ -191,9 +192,9 @@ export default function PropertiesPanel() {
             className="w-full truncate rounded-md bg-transparent text-sm font-semibold outline-none focus:bg-white/5"
             defaultValue={item.name}
             onBlur={(e) => e.target.value.trim() && e.target.value !== item.name && set({ name: e.target.value.trim().slice(0, 80) })}
-            aria-label="ชื่ออุปกรณ์"
+            aria-label={tr('ชื่ออุปกรณ์')}
           />
-          <div className="text-xs text-slate-400">{categoryLabel(item.category)}{item.custom ? ' · สร้างเอง' : ''}</div>
+          <div className="text-xs text-slate-400">{categoryLabel(item.category)}{item.custom ? tr(' · สร้างเอง') : ''}</div>
         </div>
       </div>
 
@@ -203,31 +204,31 @@ export default function PropertiesPanel() {
 
       {item.kind !== 'window' && !item.pcBuild && (
         <section>
-          <h3 className="mb-2 text-xs font-semibold text-slate-300">ซื้อของจริง</h3>
+          <h3 className="mb-2 text-xs font-semibold text-slate-300">{tr('ซื้อของจริง')}</h3>
           <ShopLinks item={item} />
         </section>
       )}
 
       <section>
-        <h3 className="mb-2 text-xs font-semibold text-slate-300">ราคา (ตัวอย่าง)</h3>
+        <h3 className="mb-2 text-xs font-semibold text-slate-300">{tr('ราคา (ตัวอย่าง)')}</h3>
         <div className="grid grid-cols-2 gap-2">
-          <NumField label="ราคาต่อชิ้น" suffix="฿" value={item.price} min={0} step={100} decimals={0} onCommit={(v) => set({ price: v })} />
-          <NumField label="จำนวน" value={item.qty} min={1} max={99} decimals={0} onCommit={(v) => set({ qty: Math.round(v) })} />
+          <NumField label={tr('ราคาต่อชิ้น')} suffix={currency().sign} value={toShown(item.price)} min={0} step={currency().rate > 1 ? 5 : 100} decimals={0} onCommit={(v) => set({ price: fromShown(v) })} />
+          <NumField label={tr('จำนวน')} value={item.qty} min={1} max={99} decimals={0} onCommit={(v) => set({ qty: Math.round(v) })} />
         </div>
-        <div className="mt-1.5 text-right text-xs text-slate-400">รวม <span className="font-semibold text-white">{formatTHB(item.price * item.qty)}</span></div>
+        <div className="mt-1.5 text-right text-xs text-slate-400">{tr('รวม')}{' '}<span className="font-semibold text-white">{formatPrice(item.price * item.qty)}</span></div>
       </section>
 
       <section>
-        <h3 className="mb-2 text-xs font-semibold text-slate-300">ขนาด (ซม.)</h3>
+        <h3 className="mb-2 text-xs font-semibold text-slate-300">{tr('ขนาด (ซม.)')}</h3>
         <div className="grid grid-cols-3 gap-2">
-          <NumField label="กว้าง W" value={item.size.w} min={0.1} max={500} onCommit={(v) => set({ size: { ...item.size, w: v } })} />
-          <NumField label="สูง H" value={item.size.h} min={0.1} max={500} onCommit={(v) => set({ size: { ...item.size, h: v } })} />
-          <NumField label="ลึก D" value={item.size.d} min={0.1} max={500} onCommit={(v) => set({ size: { ...item.size, d: v } })} />
+          <NumField label={tr('กว้าง W')} value={item.size.w} min={0.1} max={500} onCommit={(v) => set({ size: { ...item.size, w: v } })} />
+          <NumField label={tr('สูง H')} value={item.size.h} min={0.1} max={500} onCommit={(v) => set({ size: { ...item.size, h: v } })} />
+          <NumField label={tr('ลึก D')} value={item.size.d} min={0.1} max={500} onCommit={(v) => set({ size: { ...item.size, d: v } })} />
         </div>
       </section>
 
       <section>
-        <h3 className="mb-2 text-xs font-semibold text-slate-300">ตำแหน่ง (ซม.)</h3>
+        <h3 className="mb-2 text-xs font-semibold text-slate-300">{tr('ตำแหน่ง (ซม.)')}</h3>
         <div className="grid grid-cols-3 gap-2">
           {(['X', 'Y', 'Z'] as const).map((a, i) => (
             <NumField key={a} label={a} value={item.position[i] * 100} min={i === 1 ? 0 : -450} max={450} onCommit={(v) => setVec('position', i, v / 100)} />
@@ -236,7 +237,7 @@ export default function PropertiesPanel() {
       </section>
 
       <section>
-        <h3 className="mb-2 text-xs font-semibold text-slate-300">การหมุน (องศา)</h3>
+        <h3 className="mb-2 text-xs font-semibold text-slate-300">{tr('การหมุน (องศา)')}</h3>
         <div className="grid grid-cols-3 gap-2">
           {(['X', 'Y', 'Z'] as const).map((a, i) => (
             <NumField key={a} label={a} step={15} value={item.rotation[i] * DEG} decimals={0} onCommit={(v) => setVec('rotation', i, v / DEG)} />
@@ -252,17 +253,17 @@ export default function PropertiesPanel() {
       </section>
 
       <section>
-        <h3 className="mb-2 text-xs font-semibold text-slate-300">สเกล</h3>
+        <h3 className="mb-2 text-xs font-semibold text-slate-300">{tr('สเกล')}</h3>
         <div className="grid grid-cols-3 gap-2">
           {(['X', 'Y', 'Z'] as const).map((a, i) => (
             <NumField key={a} label={a} step={0.1} min={0.05} max={10} decimals={2} value={item.scale[i]} onCommit={(v) => setVec('scale', i, v)} />
           ))}
         </div>
-        <button className="btn-ghost mt-1 px-2 py-1.5 text-xs" onClick={() => set({ scale: [1, 1, 1] })}>รีเซ็ตสเกล</button>
+        <button className="btn-ghost mt-1 px-2 py-1.5 text-xs" onClick={() => set({ scale: [1, 1, 1] })}>{tr('รีเซ็ตสเกล')}</button>
       </section>
 
       <section>
-        <h3 className="mb-2 text-xs font-semibold text-slate-300">สี</h3>
+        <h3 className="mb-2 text-xs font-semibold text-slate-300">{tr('สี')}</h3>
         <div className="flex flex-wrap items-center gap-1.5">
           {SWATCHES.map((c) => (
             <button
@@ -270,19 +271,19 @@ export default function PropertiesPanel() {
               onClick={() => set({ color: c })}
               className={`h-7 w-7 rounded-lg border transition hover:scale-110 ${item.color.toLowerCase() === c ? 'border-white ring-2 ring-primary' : 'border-white/20'}`}
               style={{ background: c }}
-              aria-label={`เปลี่ยนสีเป็น ${c}`}
+              aria-label={tr('เปลี่ยนสีเป็น {0}', c)}
             />
           ))}
-          <label className="relative h-7 w-7 cursor-pointer overflow-hidden rounded-lg border border-dashed border-white/30" title="เลือกสีเอง">
-            <input type="color" value={item.color} onChange={(e) => set({ color: e.target.value })} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="เลือกสีเอง" />
+          <label className="relative h-7 w-7 cursor-pointer overflow-hidden rounded-lg border border-dashed border-white/30" title={tr('เลือกสีเอง')}>
+            <input type="color" value={item.color} onChange={(e) => set({ color: e.target.value })} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label={tr('เลือกสีเอง')} />
             <span className="grid h-full w-full place-items-center text-xs text-slate-400">+</span>
           </label>
         </div>
       </section>
 
       <div className="grid grid-cols-2 gap-2 pt-1">
-        <button className="btn-secondary py-2 text-xs" onClick={() => duplicate(item.uid)}><Copy className="h-3.5 w-3.5" /> ทำซ้ำ</button>
-        <button className="btn-danger py-2 text-xs" onClick={() => remove(item.uid)}><Trash2 className="h-3.5 w-3.5" /> ลบ</button>
+        <button className="btn-secondary py-2 text-xs" onClick={() => duplicate(item.uid)}><Copy className="h-3.5 w-3.5" />{' '}{tr('ทำซ้ำ')}</button>
+        <button className="btn-danger py-2 text-xs" onClick={() => remove(item.uid)}><Trash2 className="h-3.5 w-3.5" />{' '}{tr('ลบ')}</button>
       </div>
     </div>
   )

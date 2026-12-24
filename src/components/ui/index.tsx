@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -6,7 +7,7 @@ import {
 import type { Category } from '../../types'
 import { useToast } from '../../store/toastStore'
 import { useThumbs } from '../../store/thumbStore'
-import { lazadaUrl, shopKeyword, shopeeUrl } from '../../lib/shop'
+import { deskShops, shopKeyword } from '../../lib/shop'
 import { trackEvent } from '../../lib/analytics'
 
 /** The JatToe desk mark: the desk's two front faces form the letters J and T. */
@@ -25,7 +26,7 @@ export function LogoMark({ className = 'h-9 w-9' }: { className?: string }) {
 
 export function Logo({ size = 'md' }: { size?: 'sm' | 'md' }) {
   return (
-    <Link to="/" className="flex items-center gap-2" aria-label="JatToe หน้าแรก">
+    <Link to="/" className="flex shrink-0 items-center gap-2 whitespace-nowrap" aria-label={tr('JatToe หน้าแรก')}>
       <LogoMark className={size === 'sm' ? 'h-8 w-8' : 'h-10 w-10'} />
       <span className="font-logo text-[1.45rem] leading-none tracking-tight text-white">
         JatT
@@ -112,7 +113,7 @@ export function ErrorBox({ text, onRetry }: { text: string; onRetry?: () => void
       <div className="flex-1">{text}</div>
       {onRetry && (
         <button className="-my-1 min-h-8 shrink-0 text-red-100 underline" onClick={onRetry}>
-          ลองใหม่
+          {tr('ลองใหม่')}
         </button>
       )}
     </div>
@@ -187,7 +188,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
       >
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
-          <button className="btn-icon" onClick={onClose} aria-label="ปิด">
+          <button className="btn-icon" onClick={onClose} aria-label={tr('ปิด')}>
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -236,7 +237,7 @@ export function PageHeader({ eyebrow, title, text, actions }: { eyebrow?: string
   )
 }
 
-/** "Buy the real thing" links: opens a Shopee / Lazada search for a matching real product in a new tab. */
+/** "Buy the real thing" links: opens a shop search for a matching real product in a new tab. */
 export function ShopLinks({ item, compact = false, className = '' }: { item: { productId?: string; id?: string; name: string; shop?: string; custom?: boolean }; compact?: boolean; className?: string }) {
   const q = shopKeyword(item)
   const click = (store: string) => () => trackEvent('shop_click', `${store}: ${q}`)
@@ -244,20 +245,22 @@ export function ShopLinks({ item, compact = false, className = '' }: { item: { p
   if (compact)
     return (
       <span className={`inline-flex gap-1 ${className}`}>
-        <a href={shopeeUrl(q)} onClick={click('Shopee')} target="_blank" rel="noopener noreferrer" title={`ค้นหา "${q}" บน Shopee`} className={`${base} bg-[#ee4d2d] min-h-7 px-2 py-1 text-xs text-snow`}>Shopee</a>
-        <a href={lazadaUrl(q)} onClick={click('Lazada')} target="_blank" rel="noopener noreferrer" title={`ค้นหา "${q}" บน Lazada`} className={`${base} bg-[#0f146d] min-h-7 px-2 py-1 text-xs text-snow ring-1 ring-white/20`}>Lazada</a>
+        {deskShops().map((s) => (
+          <a key={s.id} href={s.url(q)} onClick={click(s.label)} target="_blank" rel="noopener noreferrer" title={tr('ค้นหา "{0}" ที่ {1}', q, s.label)} className={`${base} min-h-7 px-2 py-1 text-xs text-snow ring-1 ring-white/20`} style={{ background: s.color }}>{s.label}</a>
+        ))}
       </span>
     )
   return (
     <div className={className}>
       <div className="mb-1.5 text-xs text-slate-400">
-        สินค้าจริงที่ใกล้เคียง: <span className="text-slate-200">{q}</span>
+        {tr('สินค้าจริงที่ใกล้เคียง:')}{' '}<span className="text-slate-200">{tr(q)}</span>
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        <a href={shopeeUrl(q)} onClick={click('Shopee')} target="_blank" rel="noopener noreferrer" className={`${base} bg-[#ee4d2d] min-h-11 px-3 py-2.5 text-sm text-snow`}>ดูบน Shopee ↗</a>
-        <a href={lazadaUrl(q)} onClick={click('Lazada')} target="_blank" rel="noopener noreferrer" className={`${base} bg-[#0f146d] min-h-11 px-3 py-2.5 text-sm text-snow ring-1 ring-white/20`}>ดูบน Lazada ↗</a>
+      <div className="grid auto-cols-fr grid-flow-col gap-2">
+        {deskShops().map((s) => (
+          <a key={s.id} href={s.url(q)} onClick={click(s.label)} target="_blank" rel="noopener noreferrer" className={`${base} min-h-11 px-3 py-2.5 text-sm text-snow ring-1 ring-white/20`} style={{ background: s.color }}>{tr('ดูบน {0} ↗', s.label)}</a>
+        ))}
       </div>
-      <p className="mt-1.5 text-xs text-slate-400">ลิงก์ค้นหาในร้านค้า ราคาจริงดูได้ในหน้าร้าน (ราคาในเว็บนี้เป็นตัวอย่าง)</p>
+      <p className="mt-1.5 text-xs text-slate-400">{tr('ลิงก์ค้นหาในร้านค้า ราคาจริงดูได้ในหน้าร้าน (ราคาในเว็บนี้เป็นตัวอย่าง)')}</p>
     </div>
   )
 }

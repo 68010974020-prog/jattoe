@@ -69,10 +69,10 @@ export function GuideDetail() {
       {g.sections.map((s) => (
         <section key={s.h2} className="mt-9">
           <h2 className="text-xl font-semibold">{tr(s.h2)}</h2>
-          {s.p.map((t, i) => <p key={i} className="mt-3 leading-relaxed text-slate-300">{t}</p>)}
+          {s.p.map((t, i) => <p key={i} className="mt-3 leading-relaxed text-slate-300">{tr(t)}</p>)}
           {s.list && (
             <ul className="mt-3 list-disc space-y-1.5 pl-6 text-slate-300 marker:text-primary-light">
-              {s.list.map((t) => <li key={t}>{t}</li>)}
+              {s.list.map((t) => <li key={t}>{tr(t)}</li>)}
             </ul>
           )}
         </section>
@@ -96,7 +96,7 @@ export function GuideDetail() {
       <section className="card mt-10 p-5">
         <h2 className="font-semibold">{tr('ลิงก์ที่เกี่ยวข้อง')}</h2>
         <div className="mt-3 flex flex-wrap gap-2">
-          {g.related.map((r) => <Link key={r.to} to={r.to} className="btn-secondary text-sm">{r.label}</Link>)}
+          {g.related.map((r) => <Link key={r.to} to={r.to} className="btn-secondary text-sm">{tr(r.label)}</Link>)}
         </div>
       </section>
 

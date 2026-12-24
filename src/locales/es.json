@@ -819,7 +819,7 @@
  "โดย {0}": "De {0}",
  "ถูกใจ ({0})": "Me gusta ({0})",
  "ความคิดเห็น ({0})": "Comentarios ({0})",
- "บุ๊กมาร์ก": "Guardar",
+ "บุ๊กมาร์ก": "Favoritos",
  "โหลดเซ็ตอัปไม่สำเร็จ": "No se pudieron cargar los setups",
  "ชุมชนเซ็ตอัป": "Comunidad de setups",
  "ดูไอเดียจัดโต๊ะ กดถูกใจ บุ๊กมาร์ก คอมเมนต์ และ Remix ไปแต่งต่อใน Designer (ต้นฉบับไม่ถูกแก้ไข)": "Explora ideas, da me gusta, guarda, comenta y haz remix en el diseñador (el original no cambia)",
@@ -1359,5 +1359,11 @@
  "ดูบน {0} ↗": "Ver en {0} ↗",
  "ลิงก์ค้นหาในร้านค้า ราคาจริงดูได้ในหน้าร้าน (ราคาในเว็บนี้เป็นตัวอย่าง)": "Enlace de búsqueda. El precio real está en la tienda (los de aquí son de ejemplo).",
  "เปลี่ยนเป็นโหมดกลางวัน": "Cambiar a modo claro",
- "เปลี่ยนเป็นโหมดกลางคืน": "Cambiar a modo oscuro"
+ "เปลี่ยนเป็นโหมดกลางคืน": "Cambiar a modo oscuro",
+ "อัตโนมัติ": "Auto",
+ "ต่ำ (ลื่น)": "Baja (fluida)",
+ "คุณภาพภาพ 3D": "Calidad 3D",
+ "ถ้าเครื่องกระตุกให้เลือก “ต่ำ” ระบบจำค่านี้ไว้ในเครื่องนี้": "Si va a tirones, elige «Baja». La opción se guarda en este dispositivo.",
+ "โหมดภาพเบา (เครื่องไม่แรง)": "Gráficos ligeros (equipos lentos)",
+ "ละเอียดสูง": "Alta"
 }

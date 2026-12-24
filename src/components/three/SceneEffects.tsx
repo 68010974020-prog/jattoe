@@ -47,7 +47,12 @@ export default function SceneEffects({ high = true, glow = 1 }: { high?: boolean
     })
     bloom.selection.set(lit)
   }
+  const near = useRef(camera.near)
   useFrame((_, dt) => {
+    if (near.current !== camera.near) {
+      near.current = camera.near
+      bloom.mainCamera = camera // re-reads the depth range
+    }
     next.current -= dt
     if (next.current > 0) return
     next.current = 0.4

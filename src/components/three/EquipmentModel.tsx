@@ -7,6 +7,7 @@ import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import { clothFinish, woodFinish, type Axis } from './surfaces'
 import { beanbag, cactus, curtainPanel, cushion, duvet, foliage } from './softShapes'
+import { isLow, useQuality } from '../../store/qualityStore'
 import type { ModelKind, Size } from '../../types'
 import type { PcBuild } from '../../lib/pcBuild'
 
@@ -76,10 +77,11 @@ const TOY_METAL = 0.55
 const TOY_MIN_ROUGH = 0.32
 
 function Mat({ c, rough = 0.55, metal = 0.1, grain, ...rest }: { c: string; rough?: number; metal?: number; grain?: Axis } & Partial<THREE.MeshStandardMaterialParameters>) {
+  const low = useQuality(isLow)
   // Matt, non-metal parts are cloth; wood-coloured parts get grain along their longest side.
   const finish = metal === 0 && rough >= 0.8 ? 'cloth' : grain !== undefined && woody(c) ? `wood${grain}` : 'plain'
-  const surface = finish === 'cloth' ? clothFinish : finish === 'plain' ? null : woodFinish(grain!)
-  return <meshStandardMaterial key={finish} color={c} roughness={Math.max(rough, TOY_MIN_ROUGH)} metalness={(finish.startsWith('wood') ? 0 : metal) * TOY_METAL} {...surface} {...(rest as object)} />
+  const surface = low || finish === 'plain' ? null : finish === 'cloth' ? clothFinish : woodFinish(grain!)
+  return <meshStandardMaterial key={low ? 'low' : finish} color={c} roughness={Math.max(rough, TOY_MIN_ROUGH)} metalness={(finish.startsWith('wood') ? 0 : metal) * TOY_METAL} {...surface} {...(rest as object)} />
 }
 
 /** Direction of a part's longest side: wood grain runs along it. */
@@ -1661,13 +1663,13 @@ function PosterPanel({ x, pw, h, d, frame, color, seed, i, panels }: { x: number
     <group position={[x, 0, 0]}>
       <RBox s={[pw, h, d]} p={[0, h / 2, 0]} c={frame} r={0.004} rough={0.4} />
       {/* white mat board around the print */}
-      <Box s={[pw - 0.024, h - 0.024, 0.001]} p={[0, h / 2, d / 2 + 0.0004]} c="#f4f1ea" rough={0.9} />
-      <mesh position={[0, h / 2, d / 2 + 0.0012]}>
+      <Box s={[pw - 0.024, h - 0.024, 0.001]} p={[0, h / 2, d / 2 + 0.0012]} c="#f4f1ea" rough={0.9} />
+      <mesh position={[0, h / 2, d / 2 + 0.0034]}>
         <planeGeometry args={[pw - 0.05, h - 0.05]} />
         <meshStandardMaterial map={pic ?? artTexture(color, seed + i, pw / h)} roughness={0.55} />
       </mesh>
       {/* glass in front of the print */}
-      <mesh position={[0, h / 2, d / 2 + 0.003]}>
+      <mesh position={[0, h / 2, d / 2 + 0.006]}>
         <planeGeometry args={[pw - 0.024, h - 0.024]} />
         <meshStandardMaterial color="#ffffff" transparent opacity={0.06} roughness={0.05} metalness={0.2} depthWrite={false} />
       </mesh>

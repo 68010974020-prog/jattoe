@@ -6,7 +6,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import type * as THREE from 'three'
 import {
   Download, Eye, EyeOff, FolderOpen, Layers, Move, Redo2, RotateCcw, RotateCw, Rotate3d, Save, Scale3d,
-  Share2, Trash2, Undo2, X, Check, Copy, House, MoreHorizontal, CircleHelp, Wrench, ZoomIn, ZoomOut,
+  Share2, Trash2, Undo2, X, Check, Copy, Gauge, House, MoreHorizontal, CircleHelp, Wrench, ZoomIn, ZoomOut,
   Maximize, Box, Crosshair, Wallet, ListChecks, LayoutGrid, Armchair,
 } from 'lucide-react'
 import DeskScene, { type CameraApi, type ViewMode } from '../components/three/DeskScene'
@@ -14,6 +14,7 @@ import LibraryPanel, { type LibraryTab } from '../components/designer/LibraryPan
 import PropertiesPanel from '../components/designer/PropertiesPanel'
 import RoomPanel from '../components/designer/RoomPanel'
 import { CategoryIcon, DemoNotice, ErrorBox, Logo, Modal, Spinner } from '../components/ui'
+import { isLow, useQuality } from '../store/qualityStore'
 import { useDesigner, type GizmoMode } from '../store/designerStore'
 import { useActorId, useAuth } from '../store/authStore'
 import { designService } from '../services/designService'
@@ -657,6 +658,8 @@ export default function Designer() {
     return () => window.removeEventListener('keydown', onKey)
   }, [modal, preview, left, rightOpen, advanced, seated])
 
+  const low = useQuality(isLow)
+  const setQuality = useQuality((s) => s.setMode)
   const exportPng = () => {
     const gl = glRef.current
     if (!gl) return toast(tr('ฉาก 3D ยังโหลดไม่เสร็จ'), 'error')
@@ -687,6 +690,7 @@ export default function Designer() {
   ]
 
   const moreActions: MenuAction[] = [
+    { key: 'quality', label: tr('โหมดภาพเบา (เครื่องไม่แรง)'), icon: <Gauge className="h-4 w-4" />, onClick: () => setQuality(!low ? 'low' : useQuality.getState().mode === 'low' ? 'auto' : 'high'), active: low },
     { key: 'load', label: tr('เปิดดีไซน์ที่บันทึกไว้'), icon: <FolderOpen className="h-4 w-4" />, onClick: () => setModal('load') },
     { key: 'export', label: tr('ส่งออกภาพ PNG'), icon: <Download className="h-4 w-4" />, onClick: exportPng },
     { key: 'preview', label: tr('โหมดพรีวิว (ซ่อนแผง)'), icon: <Eye className="h-4 w-4" />, onClick: () => { setPreview(true); setLeft(''); setRightOpen(false); select(null) } },

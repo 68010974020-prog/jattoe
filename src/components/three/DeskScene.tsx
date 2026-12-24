@@ -14,6 +14,8 @@ import { PLINTH_H, WallAware } from './Room'
 import { Room } from './Room'
 import { NO_ROOM, ROOM_BACK, SURFACE_KINDS, clampToRoom, footprint, isWallItem, onWall, roomBounds, walls } from '../../lib/room'
 
+import { fxTier, isLow, useQuality } from '../../store/qualityStore'
+
 const SceneEffects = lazy(() => import('./SceneEffects'))
 
 const BG = '#141414'
@@ -575,10 +577,6 @@ const plainColor = (hex: string, fx: boolean) => {
   return fx ? beforeFilmTone(c.convertSRGBToLinear()) : c
 }
 
-/** Finishing effects: 2 = full, 1 = lighter (phones, slower devices), 0 = off (very slow devices). */
-type FxTier = 0 | 1 | 2
-const firstTier = (): FxTier => (typeof window !== 'undefined' && (window.innerWidth < 768 || (navigator.hardwareConcurrency || 8) <= 4) ? 1 : 2)
-
 function Studio({ theme, groundY, fx }: { theme: 'dark' | 'light'; groundY: number; fx: boolean }) {
   const c = STUDIO[theme]
   const sky = useMemo(
@@ -627,9 +625,28 @@ function Studio({ theme, groundY, fx }: { theme: 'dark' | 'light'; groundY: numb
   )
 }
 
+/**
+ * Moves the camera's near limit out when the whole room is seen from afar. Depth is then precise
+ * enough to keep thin layers apart (posters, screens, rugs), which otherwise flicker in stripes.
+ */
+function DepthRange() {
+  useFrame(({ camera, controls }) => {
+    if (!(camera as THREE.PerspectiveCamera).isPerspectiveCamera) return
+    const target = (controls as unknown as { target?: THREE.Vector3 } | null)?.target
+    const away = target ? camera.position.distanceTo(target) : 0
+    // 7 m: nothing in the largest room (10 × 10 m) reaches closer to the camera than this.
+    const near = away > 7.5 ? Math.min(1, (away - 7) * 0.4) : 0.05
+    if (Math.abs(near - camera.near) < camera.near * 0.15) return
+    camera.near = near
+    camera.updateProjectionMatrix()
+  })
+  return null
+}
+
 function Stage({ children, autoRotate, room, items, editor }: { children: ReactNode; autoRotate?: boolean; room: RoomSettings; items: SceneItem[]; editor?: { view: ViewMode; api?: RefObject<CameraApi | null>; letterKeys: boolean; onLook?: (on: boolean) => void } }) {
   const theme = useSiteTheme()
-  const [tier, setTier] = useState<FxTier>(firstTier)
+  const tier = useQuality(fxTier)
+  const auto = useQuality((s) => s.mode === 'auto')
   // The room keeps its own light (bright by default); the site theme only changes the backdrop.
   const L = LIGHTS[room.light] ?? LIGHTS.day
   const studio = STUDIO[theme]
@@ -647,6 +664,7 @@ function Stage({ children, autoRotate, room, items, editor }: { children: ReactN
       <color attach="background" args={[horizon]} />
       <fog attach="fog" args={[horizon, fogBase[0], fogBase[1]]} />
       <Studio theme={theme} groundY={groundY} fx={tier > 0} />
+      <DepthRange />
       {editor ? <CameraRig view={editor.view} api={editor.api} letterKeys={editor.letterKeys} onLook={editor.onLook} /> : <FitCamera />}
       {/* Studio-style reflections generated locally (no HDR download). */}
       <Environment resolution={128} frames={1} environmentIntensity={L.env}>
@@ -695,7 +713,8 @@ function Stage({ children, autoRotate, room, items, editor }: { children: ReactN
       {children}
       {tier > 0 && (
         <Suspense fallback={null}>
-          <PerformanceMonitor ms={400} iterations={8} bounds={() => [24, 60]} flipflops={1} onDecline={() => document.visibilityState === 'visible' && setTier((t) => (t > 0 ? ((t - 1) as FxTier) : t))} />
+          {/* Keeps measuring for the whole visit (no upper bound, no give-up count): a room can get heavy later. */}
+          {auto && <PerformanceMonitor ms={400} iterations={8} bounds={() => [26, Infinity]} flipflops={Infinity} onDecline={() => document.visibilityState === 'visible' && useQuality.getState().stepDown()} />}
           <SceneEffects high={tier === 2} glow={L.glow} />
         </Suspense>
       )}
@@ -1593,10 +1612,11 @@ interface Props {
 export default function DeskScene({ editable, items = [], room, autoRotate, onReady, view = 'free', cameraApi, advanced = false, onEditDetails, hideUi = false, onLook }: Props) {
   const storeRoom = useDesigner((s) => s.room)
   const storeItems = useDesigner((s) => s.items)
+  const low = useQuality(isLow)
   const activeRoom = editable ? storeRoom : room ?? NO_ROOM
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={low ? 1 : [1, 2]}
       camera={editable ? { position: editCameraPosition, fov: EDIT_FOV, near: 0.05, far: 120 } : { position: [1.6, 1.55, 2.0], fov: 45, near: 0.05, far: 120 }}
       gl={{ preserveDrawingBuffer: true, antialias: true }}
       onCreated={({ gl }) => onReady?.(gl)}

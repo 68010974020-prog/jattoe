@@ -90,7 +90,7 @@ export function ItemThumb({ category, color, image, thumb, className = 'h-32', i
 export function Spinner({ label = 'กำลังโหลด...' }: { label?: string }) {
   return (
     <div className="flex items-center justify-center gap-2 py-16 text-slate-400" role="status">
-      <LoaderCircle className="h-5 w-5 animate-spin text-primary" /> {label}
+      <LoaderCircle className="h-5 w-5 animate-spin text-primary" /> {tr(label)}
     </div>
   )
 }

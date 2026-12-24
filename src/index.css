@@ -329,7 +329,11 @@ html[data-theme='light'] {
   --color-red-100: #991b1b;
   --color-red-200: #b91c1c;
   --color-red-300: #c62828;
+  --color-red-900: #f0a5a5;
+  --color-red-950: #fde8e8;
   --color-emerald-100: #065f46;
+  --color-emerald-200: #065f46;
+  --color-emerald-950: #dcf5e8;
   --color-emerald-300: #047857;
   --color-amber-100: #92400e;
   --color-amber-200: #a16207;

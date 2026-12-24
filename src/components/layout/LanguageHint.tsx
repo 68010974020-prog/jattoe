@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { LANGS, lang, type Lang } from '../../i18n'
 import { Flag, LANG_KEY, rememberLang, useLangHref } from './LanguageMenu'
@@ -30,7 +31,9 @@ function suggestion(): Lang | null {
 export default function LanguageHint() {
   const [to, setTo] = useState(suggestion)
   const href = useLangHref()
-  if (!to) return null
+  const { pathname } = useLocation()
+  // The designer fills the screen with tools down to the bottom edge; its header has the language menu.
+  if (!to || pathname.startsWith('/designer')) return null
   const close = () => {
     rememberLang(lang())
     setTo(null)

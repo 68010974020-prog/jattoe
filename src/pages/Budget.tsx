@@ -147,7 +147,7 @@ export default function Budget() {
               min={0}
               step={currency().rate > 1 ? 50 : 1000}
               className="input text-lg font-semibold"
-              value={budget || ''}
+              value={toShown(budget) || ''}
               placeholder={tr('เช่น {0}', toShown(30000))}
               onChange={(e) => setBudget(fromShown(parseFloat(e.target.value) || 0))}
             />

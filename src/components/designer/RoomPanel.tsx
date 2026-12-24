@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Gamepad2, Moon, Sun } from 'lucide-react'
 import { useDesigner } from '../../store/designerStore'
 import { DEFAULT_ROOM, FLOOR_STYLES, LIGHT_PRESETS, WALL_COLORS } from '../../lib/room'
+import { useQuality, type Quality } from '../../store/qualityStore'
 import type { LightPreset } from '../../types'
 
 /** Ready-made room sizes (metres) so a big room is one tap away. */
@@ -19,6 +20,12 @@ const LIGHT_ICONS: Record<LightPreset, ReactNode> = {
   night: <Moon className="h-4 w-4" />,
   gaming: <Gamepad2 className="h-4 w-4" />,
 }
+
+const QUALITIES: { id: Quality; label: string }[] = [
+  { id: 'auto', label: tr('อัตโนมัติ') },
+  { id: 'high', label: tr('ละเอียดสูง') },
+  { id: 'low', label: tr('ต่ำ (ลื่น)') },
+]
 
 function Slider({ label, value, min, max, step, onChange }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
   return (
@@ -56,6 +63,7 @@ function Swatches({ colors, value, onChange, label }: { colors: string[]; value:
 export default function RoomPanel() {
   const room = useDesigner((s) => s.room)
   const setRoom = useDesigner((s) => s.setRoom)
+  const { mode, setMode } = useQuality()
 
   return (
     <div className="scrollbar-thin h-full space-y-5 overflow-y-auto p-4">
@@ -75,6 +83,23 @@ export default function RoomPanel() {
           ))}
         </div>
         <p className="mt-1.5 text-xs text-slate-400">{tr('กลางคืนและ RGB จะเห็นแสงโคมไฟ จอ และไฟ LED ชัดขึ้น · ปุ่มพระอาทิตย์/พระจันทร์ด้านบนเปลี่ยนแค่สีเว็บและฉากหลัง')}</p>
+      </section>
+
+      <section>
+        <h3 className="mb-2 text-xs font-semibold text-slate-300">{tr('คุณภาพภาพ 3D')}</h3>
+        <div className="grid grid-cols-3 gap-1.5">
+          {QUALITIES.map((q) => (
+            <button
+              key={q.id}
+              onClick={() => setMode(q.id)}
+              aria-pressed={mode === q.id}
+              className={`rounded-xl border px-1 py-2.5 text-xs transition ${mode === q.id ? 'border-primary/60 bg-primary/15 text-white' : 'border-white/10 text-slate-400 hover:bg-white/5 hover:text-white'}`}
+            >
+              {q.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1.5 text-xs text-slate-400">{tr('ถ้าเครื่องกระตุกให้เลือก “ต่ำ” ระบบจำค่านี้ไว้ในเครื่องนี้')}</p>
       </section>
 
       <section className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] p-3">

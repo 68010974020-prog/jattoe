@@ -1359,5 +1359,11 @@
  "ดูบน {0} ↗": "See on {0} ↗",
  "ลิงก์ค้นหาในร้านค้า ราคาจริงดูได้ในหน้าร้าน (ราคาในเว็บนี้เป็นตัวอย่าง)": "A shop search link. See the real price in the shop (prices here are samples).",
  "เปลี่ยนเป็นโหมดกลางวัน": "Switch to light mode",
- "เปลี่ยนเป็นโหมดกลางคืน": "Switch to dark mode"
+ "เปลี่ยนเป็นโหมดกลางคืน": "Switch to dark mode",
+ "อัตโนมัติ": "Auto",
+ "ต่ำ (ลื่น)": "Low (smooth)",
+ "คุณภาพภาพ 3D": "3D picture quality",
+ "ถ้าเครื่องกระตุกให้เลือก “ต่ำ” ระบบจำค่านี้ไว้ในเครื่องนี้": "If the scene stutters, choose “Low”. Your choice is remembered on this device.",
+ "โหมดภาพเบา (เครื่องไม่แรง)": "Light graphics (slower devices)",
+ "ละเอียดสูง": "High"
 }

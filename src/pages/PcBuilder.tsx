@@ -242,7 +242,7 @@ function Picker({ slot, r, current, onPick, onClose }: { slot: PcSlot; r: Resolv
             <input autoFocus className="input pl-9" placeholder={tr('ค้นหารุ่น เช่น 9800X3D, 5070, DDR5 6000…')} value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
           <select className="input sm:w-40" value={brand} onChange={(e) => setBrand(e.target.value)} aria-label={tr('ยี่ห้อ')}>
-            {brands.map((b) => <option key={b}>{b}</option>)}
+            {brands.map((b) => <option key={b} value={b}>{tr(b)}</option>)}
           </select>
           <select className="input sm:w-44" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label={tr('เรียงตาม')}>
             <option value="price">{tr('ราคา ต่ำ → สูง')}</option>
@@ -458,7 +458,7 @@ export default function PcBuilder() {
               <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
                 <div className="rounded-lg bg-ink-950/70 px-2.5 py-1.5 text-xs text-slate-300 backdrop-blur">
                   {hover ? (
-                    <><span className="text-slate-500">{SLOTS.find((x) => x.id === hover.slot)?.label} · </span><span className="text-slate-100">{hover.label}</span><span className="text-primary-light">{' '}{tr('· คลิกเพื่อเปลี่ยน')}</span></>
+                    <><span className="text-slate-500">{tr(SLOTS.find((x) => x.id === hover.slot)?.label ?? '')} · </span><span className="text-slate-100">{hover.label}</span><span className="text-primary-light">{' '}{tr('· คลิกเพื่อเปลี่ยน')}</span></>
                   ) : r.case ? (
                     <>{r.case.name}{!r.case.glass && <span className="text-slate-500">{' '}{tr('(แผงข้างทึบ โชว์โปร่งเพื่อให้เห็นภายใน)')}</span>}</>
                   ) : (
@@ -623,7 +623,7 @@ export default function PcBuilder() {
                 {chosen.map(({ slot, part }, i) => (
                   <li key={`${part.id}-${i}`} className="border-t border-white/5 pt-3 first:border-0 first:pt-0">
                     <div className="flex items-baseline justify-between gap-2 text-xs">
-                      <span className="text-slate-500">{SLOTS.find((s) => s.id === slot)!.label}</span>
+                      <span className="text-slate-500">{tr(SLOTS.find((s) => s.id === slot)!.label)}</span>
                       <span className="tabular-nums text-slate-300">{formatPrice(part.price)}</span>
                     </div>
                     <div className="text-sm text-slate-100">{tr(part.name)}</div>

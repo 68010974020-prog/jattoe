@@ -9,7 +9,7 @@ const enabled = () =>
   typeof window !== 'undefined' &&
   import.meta.env.PROD &&
   !/^(localhost|127\.|\[::1\])/.test(location.hostname) &&
-  !location.pathname.startsWith('/admin')
+  !/^(\/[a-z]{2})?\/admin/.test(location.pathname)
 
 function send(body: object) {
   if (!enabled()) return

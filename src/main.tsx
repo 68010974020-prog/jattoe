@@ -9,7 +9,11 @@ const dictionaries = import.meta.glob<{ default: Dict }>('./locales/*.json')
 async function start() {
   const { lang } = splitPath(location.pathname)
   const load = dictionaries[`./locales/${lang}.json`]
-  if (load) setLang(lang, (await load()).default)
+  if (load) {
+    // Without its dictionary the page still works at its own address, in the source language.
+    const words = await load().catch(() => load()).catch(() => null)
+    setLang(lang, words?.default ?? {})
+  }
   document.documentElement.lang = langInfo().html
   const { default: App } = await import('./App')
   createRoot(document.getElementById('root')!).render(

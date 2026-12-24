@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import { imageUrl, isImageRef } from '../../lib/imageStore'
 import * as THREE from 'three'
 
@@ -488,7 +489,7 @@ export function fileToArt(file: File, max = 800): Promise<string> {
     }
     img.onerror = () => {
       URL.revokeObjectURL(url)
-      reject(new Error('อ่านไฟล์รูปไม่ได้'))
+      reject(new Error(tr('อ่านไฟล์รูปไม่ได้')))
     }
     img.src = url
   })
